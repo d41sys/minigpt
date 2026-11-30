@@ -28,11 +28,12 @@ def test_behavior_logps_come_from_the_tempered_sampling_distribution() -> None:
     model = Table([math.log(4.0), 0.0])  # T=1: p = (4/5, 1/5); T=0.5: logits / 0.5 -> (16/17, 1/17)
     args = ([[1]], [[0, 1]])
     cold = sampler_logps(model, *args, pad_id=0, temperature=0.5)
-    assert cold.tolist() == pytest.approx([math.log(16 / 17), math.log(1 / 17)], abs=1e-6)
+    assert cold.flatten().tolist() == pytest.approx([math.log(16 / 17), math.log(1 / 17)], abs=1e-6)
     plain = sampler_logps(model, *args, pad_id=0)
-    assert plain.tolist() == pytest.approx([math.log(4 / 5), math.log(1 / 5)], abs=1e-6)
-    with pytest.raises(ValueError, match="temperature > 0"):
-        sampler_logps(model, *args, pad_id=0, temperature=0.0)
+    assert plain.flatten().tolist() == pytest.approx([math.log(4 / 5), math.log(1 / 5)], abs=1e-6)
+    for bad in (0.0, -1.0):
+        with pytest.raises(ValueError, match="temperature > 0"):
+            sampler_logps(model, *args, pad_id=0, temperature=bad)
 
 
 def _step(is_mask: tuple[float, float] | None) -> tuple[Table, dict[str, float]]:

@@ -83,6 +83,8 @@ or network):
 
 **Isolation:** `--unshare-user --unshare-pid --unshare-net --unshare-ipc --unshare-uts
 --die-with-parent --new-session --cap-drop ALL --clearenv` (only `PATH=/usr/bin`, `HOME=/tmp`).
+bwrap's root tmpfs is writable until told otherwise, so `--remount-ro /` closes it last; without
+it the probe finds `/`, `/etc` and `/dev` writable.
 The interpreter is the system `python3 -I -S -B`, not the training Python: no torch, no
 site-packages, no CUDA. `/usr/bin/python3` is often a link into `/etc/alternatives`, which the
 sandbox does not mount, so the argument vector names its resolved real path (for example

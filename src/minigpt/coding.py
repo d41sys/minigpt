@@ -498,6 +498,8 @@ def _bwrap_argv(bwrap: str, indir: Path, limits: SandboxLimits, info_fd: int) ->
         "--ro-bind",
         str(indir),
         "/sandbox",
+        "--remount-ro",
+        "/",
         "--chdir",
         "/tmp",
         "--info-fd",
