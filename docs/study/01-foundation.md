@@ -359,13 +359,15 @@ only when $\pi_\theta\neq\pi_{\mathrm{old}}$:
 
 | Setting | Does $\rho$ move? |
 |---|---|
-| One optimizer step per rollout batch, old log-probs taken before it (minigpt default, `--mu 1`) | No: exactly 1 |
+| One optimizer step per rollout batch, rollouts sampled by the current policy at temperature 1 (`--lag 0`), old log-probs taken before the step (minigpt default, `--mu 1`) | No: exactly 1 |
 | Several inner steps on one batch (`--mu` > 1), or minibatches updated in turn | From the second step or minibatch on |
-| Stale rollouts, sampled by an earlier policy | Yes, by the staleness |
+| Stale rollouts, sampled by an earlier policy (`--lag` > 0), or sampled at a temperature other than 1 | Yes, by the staleness or the tempering, even at `--mu 1` |
 | Dropout on in one forward pass and off in the other | Yes, but noise, not policy change |
 
 `grpo_step` takes `old_logps` under `no_grad` with `policy.eval()` before any inner step, so `--mu 1` gives
-exactly 1 by construction (its docstring says so). Discussion #848 measured, in its setup, a spread of $\rho$
+exactly 1 by construction when the sampler is the current policy at temperature 1, the minigpt default
+(its docstring says so; with `--lag` > 0 or `--temperature` != 1 the denominator is the sampler's own
+log-probability and the ratio is not 1). Discussion #848 measured, in its setup, a spread of $\rho$
 with dropout 0.1 in training mode and PPO clip firing on 75.5% of tokens from noise alone, and exactly 1 again
 in eval mode. Not everything is inert at $\mu=1$: `--unbiased-kl` multiplies the KL term by $\rho$, which is
 1 in value but not in gradient.
@@ -406,7 +408,7 @@ GRPO section (20 min); [minimind Discussion #848](https://github.com/jingyaogong
 2. Which of model, optimizer, step, scheduler, RNG states and data position does minigpt's `train()` save?
 3. Compute MFU for 300,000 tokens/s with $F_{\mathrm{tok}}=2.5\times10^8$ on a 165.2 TFLOPS peak.
 4. Why is a paired comparison tighter, and why can a 3-seed against 3-seed range rule never reach 5%?
-5. With `--mu 1`, why is the ratio exactly 1, and what do the docs report about `--mu 4` clip rates?
+5. With `--mu 1` at lag 0 and temperature 1, why is the ratio exactly 1, and what do the docs report about `--mu 4` clip rates?
 
 <details>
 <summary>Answers</summary>
@@ -416,7 +418,8 @@ GRPO section (20 min); [minimind Discussion #848](https://github.com/jingyaogong
 3. $300{,}000\times2.5\times10^8/165.2\times10^{12}=0.454$, about 45%.
 4. Models fail on the same hard items (correlation above 0), which cancels in the difference. With no true
    gap the smallest two-sided probability of non-overlap is $2/\binom63=0.10$.
-5. Old log-probs come from the same weights before any step. `clip` was logged only for the CISPO cap sweep at
+5. Old log-probs come from the same weights before any step (true only at lag 0 and temperature 1; a lagged
+   or tempered sampler gives a ratio that is not 1). `clip` was logged only for the CISPO cap sweep at
    `mu 4` (at most 0.003), not for GRPO, GSPO, DAPO or Magistral.
 
 </details>

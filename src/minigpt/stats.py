@@ -90,6 +90,79 @@ def paired_difference(
     )
 
 
+def _betacf(a: float, b: float, x: float) -> float:
+    """Continued fraction of the incomplete beta function (modified Lentz)."""
+    tiny = 1e-300
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    d = 1.0 / (d if abs(d) > tiny else tiny)
+    h = d
+    for m in range(1, 1000):
+        m2 = 2 * m
+        for num in (
+            m * (b - m) * x / ((qam + m2) * (a + m2)),
+            -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)),
+        ):
+            d = 1.0 + num * d
+            d = 1.0 / (d if abs(d) > tiny else tiny)
+            c = 1.0 + num / c
+            c = c if abs(c) > tiny else tiny
+            h *= d * c
+        if abs(d * c - 1.0) < 1e-15:
+            break
+    return h
+
+
+def _betainc(a: float, b: float, x: float) -> float:
+    """Regularised incomplete beta function I_x(a, b)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    front = math.exp(
+        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+    )
+    if x < (a + 1.0) / (a + b + 2.0):
+        return front * _betacf(a, b, x) / a
+    return 1.0 - front * _betacf(b, a, 1.0 - x) / b
+
+
+def t_quantile(p: float, df: float) -> float:
+    """Quantile of Student's t distribution with `df` degrees of freedom: the t with P(T <= t) = p.
+
+    Needs 0 < p < 1 and df >= 1. No scipy: the tail probability is the regularised incomplete
+    beta function, P(T > t) = I_x(df/2, 1/2) / 2 with x = df / (df + t^2), inverted by bisection.
+    With 3 degrees of freedom the 97.5% quantile is 3.18 against the normal 1.96, which is why a
+    4-seed interval or bound must use this and not `Z_ALPHA`.
+    """
+    if not 0.0 < p < 1.0:
+        raise ValueError(f"p must be in (0, 1), got {p}")
+    if df < 1:
+        raise ValueError(f"df must be at least 1, got {df}")
+    if p == 0.5:
+        return 0.0
+    if p < 0.5:
+        return -t_quantile(1.0 - p, df)
+    tail = 1.0 - p
+
+    def upper(t: float) -> float:
+        return 0.5 * _betainc(df / 2.0, 0.5, df / (df + t * t))
+
+    lo, hi = 0.0, 1.0
+    while upper(hi) > tail:
+        lo, hi = hi, hi * 2.0
+        if hi > 1e300:
+            raise ValueError(f"t quantile for p={p}, df={df} overflows")
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if upper(mid) > tail:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def pass_all(n: int, c: int, k: int) -> float:
     """Finite-sample pass^k: chance that all `k` of `k` samples drawn without replacement from
     `n` attempts with `c` correct are correct, choose(c, k) / choose(n, k).

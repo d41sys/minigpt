@@ -128,8 +128,9 @@ rule is in the paper, not here.
 
 *Why the ratio only matters with more than one update per batch.* In `grpo_step`
 (`src/minigpt/grpo.py`) the old log-probabilities are recomputed by the trainer, dropout off, before
-the first inner step, and the docstring says the ratio starts at exactly 1. With the default
-`--mu 1` there is one step, so the ratio is 1 for the whole run, the clip never fires and the
+the first inner step, and the docstring says the ratio starts at exactly 1 for an on-policy sampler
+(`--lag 0`, temperature 1). With the default `--mu 1` there is one step, so then the ratio is 1 for
+the whole run, the clip never fires and the
 gradient is the advantage times the gradient of the log-probability: REINFORCE with a group
 baseline. `rl-losses.md` ran its loss variants at `--mu 4` for that reason. Two consequences. The
 recomputed log-probabilities describe the current policy, not a lagged sampler, so a staleness
@@ -426,7 +427,7 @@ the survey's other open items (litgpt #1822, axolotl #3998) are the fallback.
 
 ## Self-check: can you answer these before running?
 
-1. In `grpo` with `--mu 1`, what is the importance ratio, and what does the loss reduce to?
+1. In `grpo` with `--mu 1`, `--lag 0` and temperature 1, what is the importance ratio, and what does the loss reduce to?
 2. Why must a lagged-sampler experiment store log-probabilities with the rollouts?
 3. Name two ways a coding policy can fool a verifier, and one guard for each.
 4. Why report bits per byte rather than loss per token for quantized models?
@@ -437,7 +438,8 @@ the survey's other open items (litgpt #1822, axolotl #3998) are the fallback.
 <details>
 <summary>Answers</summary>
 
-1. Exactly 1 on every token, because the old log-probabilities come from the same weights before the
+1. Exactly 1 on every token when the sampler is the current policy at temperature 1 (`--lag 0`),
+   because the old log-probabilities come from the same weights before the
    single update; the loss is advantage times log-probability gradient (REINFORCE with a group baseline).
 2. The trainer recomputes them from the current weights, so they describe the current policy.
 3. Editing or reading the tests (hidden, read-only tests); special-casing visible examples (score
