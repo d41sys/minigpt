@@ -66,7 +66,7 @@ $$\mathrm{bpb} = \frac{L_{\mathrm{nats}}}{\ln 2}\cdot\frac{N_{\mathrm{tokens}}}{
 the loss is an upper bound on the negative log-likelihood, so its bits per byte is too.
 
 **Paired seeds.** Seed $s$ fixes data order and evaluation windows for every arm; each arm is scored by
-$d_s = \mathrm{bpb}_{\mathrm{arm}}(s) - \mathrm{bpb}_{\mathrm{base}}(s)$. Arms that only add pieces can also share
+$`d_s = \mathrm{bpb}_{\mathrm{arm}}(s) - \mathrm{bpb}_{\mathrm{base}}(s)`$. Arms that only add pieces can also share
 initial weights, as the Rudy Labs authors did. With $n$ seeds and paired-difference standard deviation
 $s_d$, a two-sided 5% test with 80% power detects about
 
