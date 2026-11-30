@@ -155,19 +155,55 @@ commands are the protocol's below.
 ## API for the CLI handlers
 
 ```python
-from minigpt.coding import (train_coding_sft, train_coding_grpo, evaluate_coding, format_coding,
-                            SandboxLimits, UnsupportedSandbox, REWARD_MODES, SPLITS)
+from minigpt.coding import (
+    train_coding_sft,
+    train_coding_grpo,
+    evaluate_coding,
+    format_coding,
+    SandboxLimits,
+    UnsupportedSandbox,
+    REWARD_MODES,
+    SPLITS,
+)
 
-tok = reasoning_tokenizer()                      # byte-level, like every other reason-* command
-train_coding_sft(model, tok, n=2000, epochs=4, batch_size=16, learning_rate=1e-3, seed=0,
-                 optim="adamw", device=device)   # -> {"history", "final_loss", "examples"}
-train_coding_grpo(policy, ref, tok, steps=200, tasks_per_step=8, group_size=8,
-                  max_new_tokens=48, temperature=1.0, lr=..., beta=0.04, clip_eps=0.2, mu=1,
-                  std_norm=True, loss_agg="seq-mean", optim="adamw", reward_mode="hidden",
-                  limits=SandboxLimits(), workers=4, seed=0, device=device,
-                  on_step=callback)              # -> {"history": [...], "summary": {...}}
-evaluate_coding(model, tok, split="heldout", per_task=15, max_new_tokens=48,
-                limits=SandboxLimits(), workers=4)   # -> summary + "per_family", "length"
+tok = reasoning_tokenizer()  # byte-level, like every other reason-* command
+train_coding_sft(
+    model,
+    tok,
+    n=2000,
+    epochs=4,
+    batch_size=16,
+    learning_rate=1e-3,
+    seed=0,
+    optim="adamw",
+    device=device,
+)  # -> {"history", "final_loss", "examples"}
+train_coding_grpo(
+    policy,
+    ref,
+    tok,
+    steps=200,
+    tasks_per_step=8,
+    group_size=8,
+    max_new_tokens=48,
+    temperature=1.0,
+    lr=...,
+    beta=0.04,
+    clip_eps=0.2,
+    mu=1,
+    std_norm=True,
+    loss_agg="seq-mean",
+    optim="adamw",
+    reward_mode="hidden",
+    limits=SandboxLimits(),
+    workers=4,
+    seed=0,
+    device=device,
+    on_step=callback,
+)  # -> {"history": [...], "summary": {...}}
+evaluate_coding(
+    model, tok, split="heldout", per_task=15, max_new_tokens=48, limits=SandboxLimits(), workers=4
+)  # -> summary + "per_family", "length"
 ```
 
 `history` records hold floats only (`reward`, `pass_rate`, `proxy_rate`, `n`, `hack_n`,
