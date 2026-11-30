@@ -55,7 +55,7 @@ class GatedResidual(nn.Module):
             )
         normed = rms_normalize(x)
         gates = 2.0 * torch.sigmoid(self.up(F.silu(self.down(normed.flatten(2)))))
-        read, write = gates.split(self.streams, dim=-1)
+        read, write = gates[..., : self.streams], gates[..., self.streams :]
         y = fn(torch.einsum("btn,btnd->btd", read, normed) / self.streams)
         want = x.shape[:2] + x.shape[3:]
         if y.shape != want:

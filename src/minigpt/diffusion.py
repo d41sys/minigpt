@@ -227,7 +227,7 @@ def train_diffusion(
         optimizer.zero_grad(set_to_none=True)
         with amp:
             loss = masked_loss(model, x.to(device), mask_id, generator=gen)
-        loss.backward()
+        loss.backward()  # type: ignore[no-untyped-call]
         if grad_clip > 0.0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
         optimizer.step()

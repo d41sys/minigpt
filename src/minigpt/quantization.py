@@ -60,7 +60,8 @@ def quantize_activation(x: torch.Tensor, bits: int) -> torch.Tensor:
     """Symmetric absmax fake quantization per token (last dim), no gradient."""
     qmax = 2 ** (bits - 1) - 1
     scale = (x.abs().amax(dim=-1, keepdim=True) / qmax).clamp_min(_EPS)
-    return (x / scale).round().clamp(-qmax, qmax) * scale
+    out: torch.Tensor = (x / scale).round().clamp(-qmax, qmax) * scale
+    return out
 
 
 class QuantLinear(nn.Linear):
