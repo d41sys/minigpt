@@ -818,9 +818,10 @@ class GPTModel(nn.Module):
 
         x = self.wte(idx)
         if cfg.pos_encoding == "learned":
-            if position_ids is None:
-                position_ids = torch.arange(start, start + t, dtype=torch.long, device=device)
-            x = x + self.wpe(position_ids)
+            pos = position_ids
+            if pos is None:
+                pos = torch.arange(start, start + t, dtype=torch.long, device=device)
+            x = x + self.wpe(pos)
         x = self.drop(x)
         x0 = x
         history = [x]  # AttnRes reads: the embedding, then each layer's update
