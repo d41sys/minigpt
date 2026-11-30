@@ -112,7 +112,7 @@ nothing. This is a small automated research loop, with public precedents such as
 
 | Decision | Status | Consequence |
 |---|---|---|
-| Download an open model | Approved: Qwen3-1.7B, about 3.4 GB of weights | The verl/slime run may proceed in an isolated environment within the shared server's disk budget |
+| Download an open model | Approved: Qwen3-1.7B, about 4.1 GB of bf16 weights | The verl/slime run may proceed in an isolated environment within the shared server's disk budget |
 | Add another language | Approved: Vietnamese with English, instead of Chinese | Train a mixed-language tokenizer and check dataset licences; [issue #85](https://github.com/d41sys/minigpt/issues/85) |
 | Publish weights | Not approved; TinyStories and Dolly carry share-alike terms that need review | Training permission is not permission to release checkpoints |
 

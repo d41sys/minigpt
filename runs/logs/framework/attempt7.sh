@@ -21,9 +21,12 @@ echo "gpus=$gpus start=$(date -Is)" > "$R/launch.txt"
 sampler=$!
 MG_RUN=$R MG_GPUS=$gpus setsid bash "$HOME/mg/run_smoke.sh" > "$R/logs/run7.out" 2>&1 &
 pid=$!
-( sleep 1800; kill -0 "$pid" 2>/dev/null && echo timeout >> "$R/launch.txt" && pkill -TERM -s "$pid" ) &
+( sleep 1800; kill -0 "$pid" 2>/dev/null && echo timeout >> "$R/launch.txt" && pkill -TERM -s "$pid" \
+  && sleep 15 && pkill -KILL -s "$pid" ) &
 cap=$!
 wait "$pid"; code=$?
 kill "$cap" "$sampler" 2>/dev/null
 sleep 20; pkill -TERM -s "$pid" 2>/dev/null  # session-scoped: leftover Ray workers of this run only
+sleep 15; pkill -KILL -s "$pid" 2>/dev/null
+nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv,noheader > "$R/logs/gpu_after.txt"
 echo "$code" > "$R/done"
