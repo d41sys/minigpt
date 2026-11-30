@@ -28,7 +28,9 @@ One test per function in `tests/test_minigpt_rl_losses.py`.
 
 Two honest notes on what can differ at all:
 
-- With `--mu 1` the importance ratio is exactly 1 in value, so no clip ever fires and GSPO
+- With `--mu 1` and the default `--lag 0 --temperature 1` the importance ratio is exactly 1 in
+  value (with `--lag > 0` or a temperature other than 1 it is not, see
+  [off-policy.md](off-policy.md)), so no clip ever fires and GSPO
   reduces to GRPO (same gradient: `A/|y| * sum grad log pi`), and CISPO to token-mean
   REINFORCE. The clipping variants only mean something with `--mu > 1`, so the experiment uses
   `--mu 4` (four optimizer steps per batch) for everything except RLOO. That makes the shared

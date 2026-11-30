@@ -4,7 +4,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from minigpt.stats import Z_ALPHA, Z_POWER, paired_difference, pass_all
+from minigpt.stats import Z_ALPHA, Z_POWER, paired_difference, pass_all, t_quantile
 
 ARM = [1, 0, 1, 1]
 BASE = [0, 0, 1, 0]
@@ -96,3 +96,38 @@ def test_pass_all_is_stable_for_large_n() -> None:
 def test_pass_all_rejects_out_of_range_counts(n: int, c: int, k: int) -> None:
     with pytest.raises(ValueError):
         pass_all(n, c, k)
+
+
+@pytest.mark.parametrize(
+    ("p", "df", "want"),
+    [
+        (0.975, 1, 12.7062047),
+        (0.975, 2, 4.3026527),
+        (0.975, 3, 3.1824463),
+        (0.995, 3, 5.8409093),
+        (0.95, 10, 1.8124611),
+        (0.975, 30, 2.0422725),
+    ],
+)
+def test_t_quantile_matches_published_tables(p: float, df: int, want: float) -> None:
+    assert t_quantile(p, df) == pytest.approx(want, abs=1e-6)
+
+
+def test_t_quantile_has_closed_forms_and_tends_to_the_normal() -> None:
+    assert t_quantile(0.9999, 1) == pytest.approx(math.tan(math.pi * 0.4999), rel=1e-9)  # Cauchy
+    assert t_quantile(0.995, 2) == pytest.approx(0.99 / math.sqrt(2 * 0.995 * 0.005), rel=1e-9)
+    assert t_quantile(0.975, 1_000_000) == pytest.approx(Z_ALPHA, abs=1e-5)
+    assert t_quantile(0.975, 3) > Z_ALPHA + 1  # the 4-seed normal bound is anti-conservative
+
+
+def test_t_quantile_is_odd_and_monotone() -> None:
+    assert t_quantile(0.5, 4) == 0.0
+    assert t_quantile(0.1, 4) == pytest.approx(-t_quantile(0.9, 4))
+    assert t_quantile(0.9, 3) < t_quantile(0.95, 3) < t_quantile(0.99, 3)
+    assert t_quantile(0.95, 3) > t_quantile(0.95, 30)
+
+
+@pytest.mark.parametrize(("p", "df"), [(0.0, 3), (1.0, 3), (1.5, 3), (0.9, 0), (0.9, 0.5)])
+def test_t_quantile_rejects_invalid_arguments(p: float, df: float) -> None:
+    with pytest.raises(ValueError):
+        t_quantile(p, df)

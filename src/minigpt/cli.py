@@ -27,7 +27,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from minigpt import distributed
+from minigpt import distributed, experiment
 from minigpt.bpe import BPETokenizer
 from minigpt.cai import (
     JudgeError,
@@ -38,6 +38,15 @@ from minigpt.cai import (
     revise_rows,
     sample_responses,
     split_prompts,
+)
+from minigpt.coding import (
+    REWARD_MODES,
+    UnsupportedSandbox,
+    check_sandbox,
+    evaluate_coding,
+    format_coding,
+    train_coding_grpo,
+    train_coding_sft,
 )
 from minigpt.data import MixedLoader, create_dataloader, hf_rows, split_val_test, tokenize_cached
 from minigpt.dpo import (
@@ -173,6 +182,8 @@ TOKENIZER_PATH = Path("runs/tokenizer.json")
 PRETRAIN_CKPT = Path("runs/pretrain/ckpt.pt")
 SFT_CKPT = Path("runs/sft/ckpt.pt")
 DPO_CKPT = Path("runs/dpo/ckpt.pt")
+CODING_SFT_CKPT = Path("runs/coding_sft/ckpt.pt")
+CODING_GRPO_CKPT = Path("runs/coding_grpo/ckpt.pt")
 REASON_PRETRAIN_CKPT = Path("runs/reason_pretrain/ckpt.pt")
 REASON_SFT_CKPT = Path("runs/reason_sft/ckpt.pt")
 GRPO_CKPT = Path("runs/grpo/ckpt.pt")
@@ -1552,6 +1563,15 @@ def parse_floats(s: str) -> tuple[float, ...]:
     return tuple(float(x) for x in s.split(",")) if s else ()
 
 
+def is_mask_band(args: argparse.Namespace) -> tuple[float, float] | None:
+    """`--is-mask-low L --is-mask-high H` -> (L, H); both or neither."""
+    if args.is_mask_low is None and args.is_mask_high is None:
+        return None
+    if args.is_mask_low is None or args.is_mask_high is None:
+        sys.exit("--is-mask-low and --is-mask-high go together")
+    return (args.is_mask_low, args.is_mask_high)
+
+
 def run_grpo(
     args: argparse.Namespace,
     reward_fn: RewardFn,
@@ -1571,7 +1591,7 @@ def run_grpo(
         f"unbiased_kl={args.unbiased_kl} fill_batch={args.fill_batch} "
         f"policy_loss={args.policy_loss} advantage={args.advantage} "
         f"clip=[{args.clip_eps},{args.clip_eps_high}] beta={args.beta} mu={args.mu} "
-        f"ref_reset_every={args.ref_reset_every}"
+        f"ref_reset_every={args.ref_reset_every} lag={args.lag} is_mask={is_mask_band(args)}"
     )
     budgets = None
     if args.budget_tau:
@@ -1633,6 +1653,8 @@ def run_grpo(
         clip_eps_high=args.clip_eps_high,
         advantage=args.advantage,
         ref_reset_every=args.ref_reset_every,
+        lag=args.lag,
+        is_mask=is_mask_band(args),
         optim=args.optim,
         observe=observe,
         on_step=log,
@@ -1654,6 +1676,8 @@ def run_grpo(
 
 def cmd_grpo(args: argparse.Namespace) -> None:
     if args.chain:
+        if args.lag or is_mask_band(args):
+            sys.exit("--lag and --is-mask-low/--is-mask-high do not apply to --chain")
         run_chain_grpo(args)
         return
     reward_fn: RewardFn = default_reward
@@ -1841,6 +1865,26 @@ def add_grpo_args(s: argparse.ArgumentParser, out: Path) -> None:
     add_optim_arg(s)
     add_lora_args(s)
     add_ops_arg(s)
+    s.add_argument(
+        "--lag",
+        type=int,
+        default=0,
+        help="rollouts come from the policy as it was LAG optimizer updates ago, with the "
+        "sampler's own log-probs as the ratio denominator (docs/recipes/off-policy.md)",
+    )
+    s.add_argument(
+        "--is-mask-low",
+        type=float,
+        default=None,
+        help="importance-sampling mask: drop tokens whose ratio is below this (with "
+        "--is-mask-high; default no mask)",
+    )
+    s.add_argument(
+        "--is-mask-high",
+        type=float,
+        default=None,
+        help="importance-sampling mask: drop tokens whose ratio is above this",
+    )
     s.add_argument("--out", default=str(out))
 
 
@@ -2127,6 +2171,116 @@ def cmd_leaderboard_add(args: argparse.Namespace) -> None:
     record = json.loads(Path(args.record).read_text(encoding="utf-8"))
     append_record(args.ledger, record)
     print(f"recorded {record['arm']} seed={record['seed']} status={record['status']}")
+
+
+def cmd_coding_sft(args: argparse.Namespace) -> None:
+    seed_everything(args.seed)
+    device = get_device()
+    tok = reasoning_tokenizer()
+    model = load_model(require(Path(args.base), "reason-pretrain"))
+    res = train_coding_sft(
+        model,
+        tok,
+        n=args.n,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        learning_rate=args.lr,
+        seed=args.seed,
+        optim=args.optim,
+        device=device,
+    )
+    print(f"device={device} examples={res['examples']}")
+    for row in res["history"]:
+        print(f"epoch {row['epoch']} loss {row['loss']:.4f}")
+    save_checkpoint(Path(args.out), model, None, step=args.epochs, val_loss=res["final_loss"])
+    print(f"checkpoint -> {args.out}")
+
+
+def require_sandbox() -> None:
+    """Candidate code only ever runs in the sandbox: stop before any work when it is missing."""
+    try:
+        check_sandbox()
+    except UnsupportedSandbox as err:
+        sys.exit(f"coding sandbox unavailable: {err}")
+
+
+def cmd_coding_grpo(args: argparse.Namespace) -> None:
+    require_sandbox()
+    seed_everything(args.seed)
+    device = get_device()
+    tok = reasoning_tokenizer()
+    policy = load_model(require(Path(args.base), "coding-sft"))
+    ref = load_model(args.base)
+    print(f"device={device} reward_mode={args.reward_mode} mu={args.mu} loss_agg={args.loss_agg}")
+
+    def log(rec: dict[str, float]) -> None:
+        if int(rec["step"]) % args.log_every == 0:
+            skip = ("step", "n", "hack_n", "flagged_n", "caught_n")
+            shown = " ".join(f"{k} {v:.3f}" for k, v in rec.items() if k not in skip)
+            print(f"step {int(rec['step']):4d} {shown}")
+
+    def score(model: GPTModel) -> dict[str, Any]:
+        return evaluate_coding(
+            model.to(device),
+            tok,
+            "heldout",
+            args.eval_per_task,
+            args.max_new_tokens,
+            workers=args.workers,
+        )
+
+    start = score(ref)
+    res = train_coding_grpo(
+        policy,
+        ref,
+        tok,
+        steps=args.steps,
+        tasks_per_step=args.tasks,
+        group_size=args.group,
+        max_new_tokens=args.max_new_tokens,
+        temperature=args.temperature,
+        lr=args.lr,
+        beta=args.beta,
+        clip_eps=args.clip_eps,
+        mu=args.mu,
+        std_norm=not args.no_std_norm,
+        loss_agg=args.loss_agg,
+        optim=args.optim,
+        reward_mode=args.reward_mode,
+        workers=args.workers,
+        seed=args.seed,
+        device=device,
+        on_step=log,
+    )
+    out = Path(args.out)
+    save_checkpoint(out, policy, None, step=args.steps, val_loss=float("nan"))
+    (out.parent / "history.json").write_text(json.dumps(res["history"]), encoding="utf-8")
+    print(f"training samples: {res['summary']}")
+    print("held-out, SFT start:")
+    print(format_coding(start))
+    print("held-out, after RL:")
+    print(format_coding(score(policy)))
+    print(f"checkpoint -> {out}")
+
+
+def cmd_coding_eval(args: argparse.Namespace) -> None:
+    require_sandbox()
+    device = get_device()
+    model = load_model(require(Path(args.checkpoint), "coding-sft")).to(device)
+    res = evaluate_coding(
+        model, reasoning_tokenizer(), args.split, args.per_task, args.max_new_tokens,
+        workers=args.workers,
+    )  # fmt: skip
+    print(format_coding(res))
+    if args.json_out:
+        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json_out).write_text(json.dumps(res, indent=1), encoding="utf-8")
+
+
+def cmd_experiment(args: argparse.Namespace) -> None:
+    code = experiment.run_command(args)
+    if code:
+        sys.exit(code)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2729,6 +2883,66 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--record", required=True, help="JSON result, including status, arm and commit")
     s.add_argument("--ledger", required=True)
     s.set_defaults(func=cmd_leaderboard_add)
+
+    s = sub.add_parser("coding-sft", help="SFT on canonical solutions of coding tasks")
+    s.add_argument("--base", default=str(REASON_PRETRAIN_CKPT), help="a reason-pretrain checkpoint")
+    s.add_argument("--n", type=int, default=2000, help="training-split tasks")
+    s.add_argument("--epochs", type=int, default=4)
+    s.add_argument("--batch-size", type=int, default=16)
+    s.add_argument("--lr", type=float, default=1e-3)
+    s.add_argument("--seed", type=int, default=0)
+    add_optim_arg(s)
+    s.add_argument("--out", default=str(CODING_SFT_CKPT))
+    s.set_defaults(func=cmd_coding_sft)
+
+    s = sub.add_parser("coding-grpo", help="GRPO on coding tasks with a sandboxed test reward")
+    s.add_argument("--base", default=str(CODING_SFT_CKPT))
+    s.add_argument("--steps", type=int, default=200)
+    s.add_argument("--tasks", type=int, default=8, help="tasks sampled per step (B)")
+    s.add_argument("--group", type=int, default=8, help="completions per task (G)")
+    s.add_argument("--max-new-tokens", type=int, default=48)
+    s.add_argument("--temperature", type=float, default=1.0)
+    s.add_argument("--lr", type=float, default=1e-4)
+    s.add_argument("--beta", type=float, default=0.04, help="weight of the KL to the SFT model")
+    s.add_argument("--clip-eps", type=float, default=0.2)
+    s.add_argument("--mu", type=int, default=1, help="inner optimizer steps per batch")
+    s.add_argument("--no-std-norm", action="store_true", help="no group std division (Dr. GRPO)")
+    s.add_argument(
+        "--loss-agg",
+        choices=["seq-mean", "token-sum", "token-mean", "group-mean"],
+        default="seq-mean",
+    )
+    s.add_argument(
+        "--reward-mode",
+        choices=REWARD_MODES,
+        default="hidden",
+        help="hidden: public + hidden tests; proxy: the one public example (hackable); "
+        "proxy_guard: the public example and the independent guard set",
+    )
+    s.add_argument("--workers", type=int, default=4, help="parallel sandbox runs")
+    s.add_argument("--eval-per-task", type=int, default=15, help="held-out variants per task")
+    s.add_argument("--log-every", type=int, default=10)
+    s.add_argument("--seed", type=int, default=0)
+    add_optim_arg(s)
+    s.add_argument("--out", default=str(CODING_GRPO_CKPT))
+    s.set_defaults(func=cmd_coding_grpo)
+
+    s = sub.add_parser("coding-eval", help="greedy held-out pass rate, graded in the sandbox")
+    s.add_argument("--checkpoint", default=str(CODING_SFT_CKPT))
+    s.add_argument("--split", choices=["train", "heldout"], default="heldout")
+    s.add_argument("--per-task", type=int, default=15, help="variants per (family, parameter)")
+    s.add_argument("--max-new-tokens", type=int, default=48)
+    s.add_argument("--workers", type=int, default=4, help="parallel sandbox runs")
+    s.add_argument("--json-out", default=None)
+    s.set_defaults(func=cmd_coding_eval)
+
+    s = sub.add_parser(
+        "experiment",
+        help="automated experiment loop: init, calibrate, run, report, finalize "
+        "(its --tokenizer replaces the one before the command)",
+    )
+    experiment.add_commands(s.add_subparsers(dest="experiment_command", required=True))
+    s.set_defaults(func=cmd_experiment)
 
     return p
 
