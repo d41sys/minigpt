@@ -23,6 +23,7 @@ reward) and `guard_ok` (an independent hidden set, the guard against the hack).
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import random
@@ -532,10 +533,8 @@ def _drain(fd: int) -> bytes:
 
 def _kill(proc: subprocess.Popen[bytes]) -> None:
     # Killing bwrap kills the namespace's init (--die-with-parent), which kills every descendant.
-    try:
+    with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(proc.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
-        pass
     proc.kill()
     proc.wait()
 

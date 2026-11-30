@@ -662,7 +662,7 @@ def test_finalize_scores_once_after_sealing_and_the_test_never_reaches_the_loop(
     assert agent_vs_base["delta_bpb"] < -0.1 and agent_vs_base["n_seeds"] == 2
     assert final["comparisons"]["noop_vs_baseline"] == {"identical_config": True, "delta_bpb": 0.0}
     assert final["test"]["docs"] == len(HELD_OUT) and final["inferential"] is False
-    with pytest.raises(ex.ExperimentError, match="already claimed.*final.json"):
+    with pytest.raises(ex.ExperimentError, match=r"already claimed.*final\.json"):
         ex.finalize(root, held)  # a resume cannot reveal the test again
     with pytest.raises(ex.ExperimentError, match="claimed"):
         ex.run_arm(root, "agent", Scripted([LR]))

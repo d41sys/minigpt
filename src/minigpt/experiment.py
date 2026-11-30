@@ -809,12 +809,15 @@ def _ledger_row(
     return row | extra
 
 
+def _row_key(r: Mapping[str, Any]) -> tuple[Any, ...]:
+    return (r["arm"], r.get("trial"), r["seed"], r.get("role"))
+
+
 def _write_rows(path: Path, rows: Sequence[dict[str, Any]]) -> None:
     """Append the rows whose (arm, trial, seed, role) key is not in the ledger yet (idempotent)."""
-    key = lambda r: (r["arm"], r.get("trial"), r["seed"], r.get("role"))  # noqa: E731
-    have = {key(r) for r in _read_lines(path)}
+    have = {_row_key(r) for r in _read_lines(path)}
     for row in rows:
-        if key(row) not in have:
+        if _row_key(row) not in have:
             append_record(path, row)
 
 
@@ -1037,11 +1040,13 @@ def _check_config_view(
 def _history(records: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     return [
         {
-            "trial": r["trial"], "status": r["status"], "reason": r["reason"],
+            "trial": r["trial"],
+            "status": r["status"],
+            "reason": r["reason"],
             "proposal": r["proposal"],
             "delta_bpb": r["stats"]["delta_bpb"] if r["stats"] else None,
             "ci95": r["stats"]["ci95"] if r["stats"] else None,
-        }  # fmt: skip
+        }
         for r in records
     ]
 
