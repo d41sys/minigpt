@@ -20,6 +20,7 @@ Code-only changes and documentation fixes are not experiments.
 | 2026-11-27 | Input/output safety classifier versus activation probe? | The probe beats from-scratch classifiers. In the post-hoc same-exposure control, a policy-initialised output classifier beats the probe; the input classifier does not separate. | [Constitutional classifiers](recipes/constitutional-classifiers.md), [PR #51](https://github.com/d41sys/minigpt/pull/51) |
 | 2026-11-28 | Modern block versus GPT-2 block, then a 50M chat model? | Modern block improves held-out loss across four seeds. GQA does not separate. The one-seed chat model remains weak; SFT and pretrain do not separate on the four benchmarks. | [Chat model](recipes/chat-model.md), [PR #55](https://github.com/d41sys/minigpt/pull/55) |
 | 2026-11-28 | Does RL add to calculator-tool SFT? | No measurable difference from SFT. A no-tool control starts at the floor; longer SFT also reaches the RL arm's range. | [Tool RL](recipes/tool-rl.md), [PR #56](https://github.com/d41sys/minigpt/pull/56) |
+| 2026-11-30 | English-only versus 80/20 English/Vietnamese (by bytes) pretraining at 5M parameters, equal steps? | Mixed cuts Vietnamese test bits per byte by 1.91 on every seed. English cost +0.039 passes the committed paired rule but not the stricter range rule (gap 0.0125 < range 0.023). | [English/Vietnamese](recipes/english-vietnamese.md) |
 
 ## Adding an experiment
 
