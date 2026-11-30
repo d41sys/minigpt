@@ -1,0 +1,7 @@
+Could not override 'actor_rollout_ref.rollout.update_weights_bucket_megabytes'.
+To append to your config use +actor_rollout_ref.rollout.update_weights_bucket_megabytes=512
+Key 'update_weights_bucket_megabytes' is not in struct
+    full_key: actor_rollout_ref.rollout.update_weights_bucket_megabytes
+    object_type=dict
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
