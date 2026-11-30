@@ -32,7 +32,7 @@ class SlidingWindowDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
 
     def __init__(
         self,
-        ids: Sequence[int] | torch.Tensor,
+        ids: Sequence[int] | torch.Tensor | npt.NDArray[np.integer[Any]],
         context_length: int,
         stride: int | None = None,
     ) -> None:
@@ -139,7 +139,7 @@ def shard_sampler(loader: object) -> ShardSampler | None:
 
 
 def create_dataloader(
-    ids: Sequence[int] | torch.Tensor,
+    ids: Sequence[int] | torch.Tensor | npt.NDArray[np.integer[Any]],
     context_length: int,
     batch_size: int = 4,
     stride: int | None = None,

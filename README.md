@@ -52,6 +52,7 @@ Datasets are downloaded at run time from their sources. The only redistributed d
 | TinyStories (pretraining) | [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) | CDLA-Sharing-1.0 |
 | FineWeb-edu `sample-10BT` (chat-model pretraining, first 120,000 documents) | [HuggingFaceFW/fineweb-edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) | ODC-By 1.0, and Common Crawl's terms of use |
 | Dolly-15k (chat SFT) | [databricks/databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) | CC BY-SA 3.0 |
+| English/Vietnamese pretraining | [FineWeb `sample-10BT`](https://huggingface.co/datasets/HuggingFaceFW/fineweb), [FineWeb2 `vie_Latn`](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) | ODC-By 1.0 and Common Crawl terms; underlying page rights still apply |
 | ARC-Easy, PIQA, OpenBookQA, HellaSwag (evaluation only) | Hugging Face dataset cards, listed in [`docs/recipes/chat-model.md`](docs/recipes/chat-model.md) | ARC: CC BY-SA 4.0; the other three cards state no licence |
 
 ## Quickstart
@@ -449,6 +450,11 @@ Three additions made after comparing this repo with [jingyaogong/minimind](https
 ### Roadmap and study notes
 
 All four roadmap tracks are in scope. Foundation support is implemented; the experiment comparisons remain unrun unless a recipe explicitly reports measurements. [`docs/roadmap.md`](docs/roadmap.md) lists each item and its acceptance criteria. The rationale and dated source-read register are in [`docs/job-market.md`](docs/job-market.md); overlapping posting registers must not be added as unique-job counts.
+
+The [English/Vietnamese recipe](docs/recipes/english-vietnamese.md) covers corpus rights,
+NFC/document splits, a shared tokenizer, matched mini-model training and separate EN/VI
+bits-per-byte results. Acquisition and tiny functional checks are complete; the four-seed
+training comparison is not yet a result.
 
 ![minigpt roadmap: four tracks in order, foundation, architectures, job-specific work and an automated experiment loop, each listing its items and its study page](docs/diagrams/minigpt-roadmap.svg)
 
