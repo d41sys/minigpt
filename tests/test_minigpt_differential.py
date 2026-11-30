@@ -28,7 +28,7 @@ def make(layer_idx: int | None = None, seed: int = 0, **extra: Any) -> Different
 
 def reference(m: DifferentialAttention, x: torch.Tensor) -> torch.Tensor:
     """Per head: separate causal softmaxes, subtract, then RMS-norm. No rope, no cache."""
-    b, t, c = x.shape
+    _, t, c = x.shape
     e = m.head_dim
     qkv = m.c_attn(x)
     q, k, v = (qkv[..., i * c : (i + 1) * c] for i in range(3))

@@ -131,7 +131,7 @@ def test_old_checkpoint_config_loads_with_defaults(tmp_path: Path) -> None:
 
 def test_every_new_config_field_is_a_cli_flag() -> None:
     names = {f.name for f in fields(GPTConfig)}
-    assert ZOO_FIELDS <= names
+    assert names >= ZOO_FIELDS
     args = build_parser().parse_args(["pretrain"])
     for name in ZOO_FIELDS:
         assert getattr(args, name) == getattr(GPTConfig, name)
@@ -402,7 +402,7 @@ def test_continued_init_rejects_structure_changes_and_foreign_keys(tmp_path: Pat
         migrate_state_dict(base, {**state, "extra.weight": torch.zeros(1)})
     with pytest.raises(ValueError, match="shape_mismatch"):
         migrate_state_dict(base, {**state, "wte.weight": torch.zeros(3, 3)})
-    assert CONTINUE_FIELDS <= {f.name for f in fields(GPTConfig)}
+    assert {f.name for f in fields(GPTConfig)} >= CONTINUE_FIELDS
 
 
 def test_loop_costs_only_its_gates() -> None:

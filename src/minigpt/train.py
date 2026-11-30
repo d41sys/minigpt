@@ -166,7 +166,7 @@ def configure_optimizers(
     """
     if optim not in ("adamw", "muon"):
         raise ValueError(f"unknown optimizer {optim!r}: expected 'adamw' or 'muon'")
-    cfg = getattr(model, "config", None)
+    cfg: Any = getattr(model, "config", None)  # a bare nn.Module has none
     per_head = bool(getattr(cfg, "muon_per_head", False))
     if per_head and optim != "muon":
         raise ValueError("muon_per_head needs optim='muon'")

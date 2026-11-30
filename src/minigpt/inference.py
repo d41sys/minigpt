@@ -352,8 +352,16 @@ class _Run:
     n_prompt: int
     counts: dict[str, int] = field(
         default_factory=lambda: dict.fromkeys(
-            ("target_forwards", "verify_forwards", "plain_steps", "draft_forwards")
-            + ("drafted", "accepted", "rejected", "target_tokens"),
+            (
+                "target_forwards",
+                "verify_forwards",
+                "plain_steps",
+                "draft_forwards",
+                "drafted",
+                "accepted",
+                "rejected",
+                "target_tokens",
+            ),
             0,
         )
     )
