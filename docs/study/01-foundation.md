@@ -169,7 +169,7 @@ giving $F_{\mathrm{tok}}=251{,}658{,}240\approx2.5\times10^{8}$. The
 (appendix A, read as text) gives the RTX 4090 dense BF16 tensor peak with FP32 accumulate as 165.2 TFLOPS
 (330.4 with sparsity) and bandwidth as 1,008 GB/s. So the peak is
 $165.2\times10^{12}/2.517\times10^{8}\approx656{,}000$ tokens/s, and an invented 180,000 tokens/s would be
-an MFU of $180{,}000\times2.517\times10^{8}/165.2\times10^{12}\approx27\%$.
+an MFU of $180{,}000\times2.517\times10^{8}/165.2\times10^{12}\approx0.27$, or 27%.
 
 Tools, in the order to use them:
 - **Timing.** CUDA is asynchronous: `torch.cuda.synchronize()` before reading the clock, discard the first
@@ -223,7 +223,7 @@ popular evals can be over three times the naive ones, and frontier models' quest
 **How it works.** With $p$ the accuracy on $n$ independent items and $d_i=s_i^{A}-s_i^{B}$ the per-item gap:
 
 $$\mathrm{SE}=\sqrt{p(1-p)/n},\qquad \mathrm{SE}(\bar d)=\mathrm{sd}(d)/\sqrt n,\qquad
-\mathrm{Var}(\bar d)=\tfrac1n(\sigma_A^2+\sigma_B^2-2\rho\,\sigma_A\sigma_B)$$
+\mathrm{Var}(\bar d)=\tfrac1n(\sigma_A^2+\sigma_B^2-2\rho\thinspace \sigma_A\sigma_B)$$
 
 $\rho$ is the correlation of the two models' item scores. Models tend to fail on the same hard items, so
 $\rho>0$ and the paired SE is smaller than the unpaired one. Invented example: 200 items, $A$ right on 130 and
@@ -239,7 +239,7 @@ paired bootstrap must likewise resample whole clusters, not rows:
 $$\mathrm{SE}_{\mathrm{cl}}=\frac1N\sqrt{\sum_{c}\Big(\sum_{i\in c}e_i\Big)^{2}}$$
 
 **Minimum detectable effect (MDE).** The smallest true gap found with probability 80% at a 5% two-sided error:
-$\mathrm{MDE}\approx(1.96+0.84)\,\mathrm{SE}(\bar d)$. The table uses accuracy 0.5 (worst case for variance)
+$\mathrm{MDE}\approx(1.96+0.84)\thinspace \mathrm{SE}(\bar d)$. The table uses accuracy 0.5 (worst case for variance)
 and, for the paired columns, $\rho=0.5$, inside Anthropic's 0.3 to 0.7. minigpt's own $\rho$ is unknown.
 
 | $n$ items | SE of one accuracy | 95% half-width | SE of gap, unpaired | MDE, unpaired | SE of gap, paired | MDE, paired |
@@ -260,7 +260,7 @@ on one model pair, the MDE (how large a gap the eval could ever show), and per-s
 can be tested directly; the range rule stays useful for the seed noise that item statistics ignore.
 
 **pass@k and pass^k.** *pass@k* is the chance at least one of $k$ attempts works; *pass^k* is the chance all
-$k$ work (75% per-trial success gives $0.75^3\approx42\%$ for pass^3, per Anthropic's
+$k$ work (75% per-trial success gives $0.75^3\approx0.42$ for pass^3, per Anthropic's
 [agent-evals post](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)). From $n$ samples with
 $c$ correct, per task, then averaged (textbook; [pass@k](https://arxiv.org/abs/2107.03374), [pass^k](https://arxiv.org/abs/2406.12045)):
 
@@ -349,7 +349,7 @@ clip and CISPO clamp never fire and the losses have equal gradients.
 **How it works.** The surrogates as minigpt implements them (`grpo.py`, `grpo_loss`), with advantage $A$:
 
 $$\text{PPO: }\min\big(\rho A,\ \mathrm{clip}(\rho,1-\epsilon,1+\epsilon_h)A\big),\qquad
-\text{CISPO: }\mathrm{sg}\big(\mathrm{clip}(\rho,\cdot)\big)\,A\,\log\pi$$
+\text{CISPO: }\mathrm{sg}\big(\mathrm{clip}(\rho,\cdot)\big)\thinspace A\thinspace \log\pi$$
 
 At $\rho=1$ both gradients equal $A\nabla\log\pi$: plain policy gradient with a group baseline. The ratio moves
 only when $\pi_\theta\neq\pi_{\mathrm{old}}$:

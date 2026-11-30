@@ -431,7 +431,7 @@ Three additions made after comparing this repo with [jingyaogong/minimind](https
 
 ### Roadmap and study notes
 
-The next round is planned but not run. [`docs/roadmap.md`](docs/roadmap.md) lists the four tracks, what each item will measure and why it was chosen. The choice rests on a reading of about 120 job postings in full (and about 55 more as excerpts) and the labs' published training reports, summarised in [`docs/job-market.md`](docs/job-market.md). Nothing on these pages is a minigpt result.
+The next round is planned but not run. [`docs/roadmap.md`](docs/roadmap.md) lists the four tracks, what each item will measure and why it was chosen. The choice rests on a reading of about 135 job postings in full (and about 40 more as excerpts) and the labs' published training reports, summarised in [`docs/job-market.md`](docs/job-market.md). Nothing on these pages is a minigpt result.
 
 ![minigpt roadmap: four tracks in order, foundation, architectures, job-specific work and an automated experiment loop, each listing its items and its study page](docs/diagrams/minigpt-roadmap.svg)
 

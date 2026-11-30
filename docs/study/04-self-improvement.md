@@ -47,8 +47,8 @@ Google's statements reached me through reports, not through the documents. Treat
 |---|---|---|---|
 | Gemini 4 Argon safety report | Oct 2026 | "no significant end-to-end acceleration of AI R&D, AI-driven or otherwise"; the risk is "currently low". Most production code is over 75% AI-written. Fully delegated pull requests rose from 7.5% (April) to 11.9% (September), and about 88% still needed human steering. A capability index grew 0.091 points a month before 1 April 2026 and 0.118 after, a difference that was not statistically significant. | secondary: [TNW](https://thenextweb.com/news/sergey-brin-gemini-recursive-self-improvement-safety-report), [Pillitteri](https://pasqualepillitteri.it/en/news/37700/is-gemini-improving-itself-deepmind); primary [PDF](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf) named, not opened |
 | Sergey Brin, roundtable | 17 Oct 2026 | "starting to get onto that RSI treadmill"; "our researchers and the model work hand in hand to make the next version of the model". | secondary, same two links |
-| Koray Kavukcuoglu, DeepMind podcast | 19 Nov 2026 | Agents run experiments for the next Gemini and control part of the compute. On the full loop: "We are a bit far away from that". | secondary: [AI Buzz Wire](https://aibuzzwire.news/en/article/google-deepmind-kavukcuoglu-recursive-self-improvement-gemini-cadence-ft) |
-| Financial Times interview | 29 Nov 2026 | Credits self-improvement for recent capability gains. | secondary, same link |
+| Koray Kavukcuoglu, DeepMind podcast | 19 Nov 2026 | Agents run experiments for the next Gemini and control part of the compute. On the full loop: "We are a bit far away from that". | secondary: [Pillitteri](https://pasqualepillitteri.it/en/news/37700/is-gemini-improving-itself-deepmind); primary [podcast, from 24:40](https://www.youtube.com/watch?v=FORdPIWOH5k&t=1480s) named there, not opened |
+| Financial Times interview | 29 Nov 2026 | Credits self-improvement for recent capability gains. | secondary: [AI Buzz Wire](https://aibuzzwire.news/en/article/google-deepmind-kavukcuoglu-recursive-self-improvement-gemini-cadence-ft); primary [FT](https://www.ft.com/content/f39caa56-dcac-4a01-83d2-64979e5709b1) named in Pillitteri, not opened |
 
 The research notes on Google found no first-party Google statement that self-improvement loops
 generate training data, and they did not read the Gemini 4 safety report. The one first-party Google
@@ -93,7 +93,7 @@ report(evaluate(config, split=HELD_OUT_TEST))         # once, after the last tri
 The accept rule has two numbers. $\alpha/N$ is a Bonferroni split of the 5% error rate across the $N$
 trials, so the chance of accepting any change that does nothing stays near 5%. $\delta$ is a margin
 and should not be below the MDE of the validation set, because a smaller gain cannot be told from
-zero by that set: $\mathrm{MDE} \approx (1.96 + 0.84)\,\mathrm{SE}(\bar d)$ (page 1). The loop can
+zero by that set: $\mathrm{MDE} \approx (1.96 + 0.84)\thinspace \mathrm{SE}(\bar d)$ (page 1). The loop can
 therefore only find changes larger than the MDE, and a run of rejections may mean "no change this
 large exists", which is an acceptable outcome under the roadmap's rules.
 

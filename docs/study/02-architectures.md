@@ -70,7 +70,7 @@ $`d_s = \mathrm{bpb}_{\mathrm{arm}}(s) - \mathrm{bpb}_{\mathrm{base}}(s)`$. Arms
 initial weights, as the Rudy Labs authors did. With $n$ seeds and paired-difference standard deviation
 $s_d$, a two-sided 5% test with 80% power detects about
 
-$$\mathrm{MDE} \approx \frac{t_{0.975,\,n-1} + t_{0.80,\,n-1}}{\sqrt{n}}\, s_d$$
+$$\mathrm{MDE} \approx \frac{t_{0.975,\thinspace n-1} + t_{0.80,\thinspace n-1}}{\sqrt{n}}\thinspace  s_d$$
 
 (textbook; the multiplier is 3.10 for $n=3$, 1.66 for $n=5$, 0.99 for $n=10$). With a spread as large as
 Rudy Labs saw at 30M parameters ($s_d\approx0.02$ nats), three seeds detect only effects above about 0.06.
@@ -112,7 +112,7 @@ bits per byte at depth 8, shrinking to 0.0039 at depth 20 ([log](https://raw.git
 direction gets a step of the same size. For $W$ of shape $n\times m$ (as in `train.py`, $\mu=0.95$, $r=0.18$):
 
 $$M_t = \mu M_{t-1} + G_t,\qquad U_t = G_t + \mu M_t,\qquad O_t = \mathrm{NS}(U_t),\qquad
-W_t = (1-\eta\lambda)W_{t-1} - \eta\, r\sqrt{\max(n,m)}\,O_t$$
+W_t = (1-\eta\lambda)W_{t-1} - \eta\thinspace  r\sqrt{\max(n,m)}\thinspace O_t$$
 
 Newton–Schulz ($\mathrm{NS}$) starts at $X_0 = U/\lVert U\rVert_F$ and repeats
 $X \leftarrow aX + b(XX^{\top})X + c(XX^{\top})^2X$, pushing all singular values towards 1. minigpt runs 8 steps
@@ -199,7 +199,7 @@ with router vectors $w_i$, $k$ chosen:
 $$s_i = \sqrt{\mathrm{softplus}(w_i^{\top}x)},\quad \mathcal{T} = \text{the } k \text{ experts with largest } s_i + b_i,\quad
 y = \sum_{j\in\mathrm{shared}} E_j(x) + \sum_{i\in\mathcal{T}} \frac{s_i}{\sum_{l\in\mathcal{T}} s_l}E_i(x)$$
 
-The bias $b_i$ picks experts but gets no gradient. Each step $b_i \leftarrow b_i + \gamma\,\mathrm{sign}(\bar c - c_i)$,
+The bias $b_i$ picks experts but gets no gradient. Each step $b_i \leftarrow b_i + \gamma\thinspace \mathrm{sign}(\bar c - c_i)$,
 with $c_i$ the token count of expert $i$ and $\bar c$ the mean, so overloaded experts become less likely picks
 ("aux-loss-free" balancing). Active parameters are the total minus the $(E-k)$ unused routed experts per layer, as `count_parameters(active=True)` returns.
 
@@ -229,7 +229,7 @@ perplexity at GPT-2 scale ([abstract](https://arxiv.org/abs/2406.07524)). The co
 **How it works.** With a linear schedule a token is masked with probability $t$. The loss is the negative
 evidence lower bound (NELBO), an upper bound on negative log-likelihood:
 
-$$\mathcal{L} = \mathbb{E}_{t\sim U(0,1)}\;\mathbb{E}_{x_t}\Big[\frac{1}{t}\sum_{i:\;x_t^i=[\mathrm{MASK}]} -\log p_\theta\big(x_0^i \mid x_t\big)\Big]$$
+$$\mathcal{L} = \mathbb{E}_{t\sim U(0,1)}\enspace \mathbb{E}_{x_t}\Big[\frac{1}{t}\sum_{i:\enspace x_t^i=[\mathrm{MASK}]} -\log p_\theta\big(x_0^i \mid x_t\big)\Big]$$
 
 The $1/t$ is the MDLM weight $-\alpha_t'/(1-\alpha_t)$ at $\alpha_t=1-t$. Unmasked tokens are copied and add no
 loss. The network is a transformer without the causal mask. Sampling:
@@ -359,15 +359,15 @@ out = a * (W_V e)                                          # added to the residu
 Residual designs, with $R$ the stream, $F$ a sub-layer and $\hat R$ the RMS-normalised stream:
 
 ```math
-\text{pre-norm: } x_{l+1} = x_l + F(\mathrm{norm}(x_l)) \qquad \text{mHC: } X' = BX + c\odot F(aX),\; B \text{ doubly stochastic}
+\text{pre-norm: } x_{l+1} = x_l + F(\mathrm{norm}(x_l)) \qquad \text{mHC: } X' = BX + c\odot F(aX),\enspace  B \text{ doubly stochastic}
 ```
 
 ```math
-\text{Gated Residual: } x=\tfrac1n\sum_i G_i\odot\hat R_i,\;\; R_i \leftarrow R_i + s_i\,F(x),\;\; G=\sigma(W_u\,\mathrm{SiLU}(W_d\,\mathrm{vec}\hat R))
+\text{Gated Residual: } x=\tfrac1n\sum_i G_i\odot\hat R_i,\enspace \enspace  R_i \leftarrow R_i + s_i\thinspace F(x),\enspace \enspace  G=\sigma(W_u\thinspace \mathrm{SiLU}(W_d\thinspace \mathrm{vec}\hat R))
 ```
 
 ```math
-\text{AttnRes: } h_l = \sum_{i \lt l}\alpha_{i\to l}\,v_i,\qquad \alpha_{i\to l} = \mathrm{softmax}_i\big(w_l^{\top}\mathrm{RMSNorm}(v_i)\big)
+\text{AttnRes: } h_l = \sum_{i \lt l}\alpha_{i\to l}\thinspace v_i,\qquad \alpha_{i\to l} = \mathrm{softmax}_i\big(w_l^{\top}\mathrm{RMSNorm}(v_i)\big)
 ```
 
 In AttnRes the $v_i$ are the embedding and each earlier layer's output; $w_l$ is one vector per layer,
@@ -400,7 +400,7 @@ higher validation loss. The authors say this refutes nothing at the paper's scal
 
 **How it works.** Split the query and key projections into halves $(Q_1,Q_2)$ and $(K_1,K_2)$:
 
-$$\mathrm{DiffAttn}(X) = \Big(\mathrm{softmax}\big(\tfrac{Q_1K_1^{\top}}{\sqrt{d}}\big) - \lambda\,\mathrm{softmax}\big(\tfrac{Q_2K_2^{\top}}{\sqrt{d}}\big)\Big)V$$
+$$\mathrm{DiffAttn}(X) = \Big(\mathrm{softmax}\big(\tfrac{Q_1K_1^{\top}}{\sqrt{d}}\big) - \lambda\thinspace \mathrm{softmax}\big(\tfrac{Q_2K_2^{\top}}{\sqrt{d}}\big)\Big)V$$
 
 $\lambda$ is a learned scalar per layer (the paper re-parametrises it from small vectors and a
 depth-dependent constant); each head's output is then normalised and rescaled. Cost: two maps per head,
@@ -450,9 +450,9 @@ Can you answer these before running anything?
 
 1. Dense usually wins. minigpt measured MoE 5.0% better at equal active, but "all V4" lost to dense 13.03M at equal total by 0.035 to 0.041.
 2. About 3.1 times (80% power, 5% two-sided). The A/A run (baseline against itself, new seeds).
-3. $U=G+\mu M$, $O=\mathrm{NS}(U)$, $W\leftarrow(1-\eta\lambda)W-\eta r\sqrt{\max(n,m)}\,O$; Newton–Schulz pushes the singular values of $U$ towards 1. QK-clip multiplies both by $\sqrt{\tau/S_{\max}}$ when the largest logit exceeds $\tau$; QK-norm already bounds logits, so nothing would be left to clip. [INFERENCE]
+3. $U=G+\mu M$, $O=\mathrm{NS}(U)$, $W\leftarrow(1-\eta\lambda)W-\eta r\sqrt{\max(n,m)}\thinspace O$; Newton–Schulz pushes the singular values of $U$ towards 1. QK-clip multiplies both by $\sqrt{\tau/S_{\max}}$ when the largest logit exceeds $\tau$; QK-norm already bounds logits, so nothing would be left to clip. [INFERENCE]
 4. Continued training adds tokens. Without a continued, unlooped baseline the loop is credited for the extra steps.
-5. $\mathbb{E}_t\,\mathbb{E}_{x_t}\big[\tfrac1t\sum_{\text{masked}}-\log p_\theta\big]$. It is a negative ELBO, so it is at least the true negative log-likelihood.
+5. $\mathbb{E}_t\thinspace \mathbb{E}_{x_t}\big[\tfrac1t\sum_{\text{masked}}-\log p_\theta\big]$. It is a negative ELBO, so it is at least the true negative log-likelihood.
 6. As a null control: a published method with weak small-scale evidence. A reported win would reveal a false-positive problem.
 
 </details>

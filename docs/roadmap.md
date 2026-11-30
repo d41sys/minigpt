@@ -10,8 +10,8 @@ guesses. Every "measures" cell is a plan, not a result. Results will go to the R
 
 Three inputs, all gathered in late November 2026:
 
-1. **Job postings.** About 120 postings for roles that train, evaluate or optimise LLMs were read
-   in full across Western and Chinese companies, and about 55 more as excerpts. The most requested skills were RL and post-training,
+1. **Job postings.** About 135 postings for roles that train, evaluate or optimise LLMs were read
+   in full across Western and Chinese companies, and about 40 more as excerpts. The most requested skills were RL and post-training,
    evaluation, distributed training, profiling, data pipelines and inference. The tallies and
    their limits are in [`job-market.md`](job-market.md).
 2. **Published training reports.** DeepSeek, Anthropic and OpenAI are in [`labs.md`](labs.md).
