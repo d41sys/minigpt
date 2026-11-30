@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.request
 from collections.abc import Callable, Iterable
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from minigpt import distributed
 from minigpt.bpe import BPETokenizer
 from minigpt.cai import (
     JudgeError,
@@ -50,6 +52,7 @@ from minigpt.evaluate import (
     Judge,
     MockJudge,
     OllamaJudge,
+    compare_benchmarks,
     compute_perplexity,
     exact_match,
     holm_adjust,
@@ -79,7 +82,10 @@ from minigpt.grpo import (
     train_grpo,
 )
 from minigpt.guard import build_evals, format_runs, run_seed, train_policy
+from minigpt.hygiene import CleanConfig, HygieneError, clean_jsonl, format_summary
+from minigpt.leaderboard import append_record, git_commit, score_text
 from minigpt.lora import apply_lora, merge_lora
+from minigpt.manifest import build_manifest, file_sha256, write_manifest
 from minigpt.merge import task_arithmetic
 from minigpt.model import GPTConfig, GPTModel, MoEFeedForward, count_parameters
 from minigpt.monitor import lenient_reward, rollout_monitor, summarize_hack
@@ -99,8 +105,8 @@ from minigpt.reason import (
     Task,
     accuracy_reward,
     equation_corpus,
-    evaluate_pass_at_k,
     evaluate_reasoning,
+    evaluate_reliability,
     make_task,
     reasoning_tokenizer,
     sample_task,
@@ -398,18 +404,25 @@ def arch_kwargs(args: argparse.Namespace) -> dict[str, Any]:
 def cmd_pretrain(args: argparse.Namespace) -> None:
     seed_everything(args.seed)
     device = get_device()
+    if not distributed.is_main():
+        distributed.barrier()  # rank zero prepares shared token/data caches first
     tok = load_tokenizer()
     train_ids, held_ids = corpus_splits(args.corpus, tok)
     val_ids, test_ids = split_val_test(held_ids)
-    print(
-        f"device={device} train_tokens={len(train_ids):,} "
-        f"val_tokens={len(val_ids):,} test_tokens={len(test_ids):,}"
-    )
-    if args.init:  # continued pretraining: architecture comes from the checkpoint, not the flags
-        model = load_model(require(Path(args.init), "pretrain"))
+    if distributed.is_main():
+        print(
+            f"device={device} train_tokens={len(train_ids):,} "
+            f"val_tokens={len(val_ids):,} test_tokens={len(test_ids):,}"
+        )
+    resume = str(Path("runs") / args.name / "last.pt") if args.resume == "last" else args.resume
+    if resume and args.init:
+        raise ValueError("--init and --resume are mutually exclusive")
+    initial_checkpoint = resume or args.init
+    if initial_checkpoint:
+        model = load_model(require(Path(initial_checkpoint), "pretrain"))
         cfg = model.config
         if cfg.vocab_size != tok.vocab_size:
-            sys.exit(f"{args.init} has vocab {cfg.vocab_size}, tokenizer has {tok.vocab_size}")
+            raise ValueError("checkpoint vocabulary does not match the tokenizer")
     else:
         cfg = GPTConfig(
             vocab_size=tok.vocab_size,
@@ -423,9 +436,10 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
             **arch_kwargs(args),
         )
         model = GPTModel(cfg)
-    print(f"params={sum(p.numel() for p in model.parameters()):,}")
-    if cfg.n_experts:
-        print(f"active params={count_parameters(model, active=True):,}")
+    if distributed.is_main():
+        print(f"params={sum(p.numel() for p in model.parameters()):,}")
+        if cfg.n_experts:
+            print(f"active params={count_parameters(model, active=True):,}")
     stride = 1 if args.sampling == "random" else None
     replay_halves: dict[str, list[int]] = {}  # scored at the end; mixed into batches if frac > 0
     if args.replay_corpus:
@@ -434,13 +448,43 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         replay_halves = {"replay_val": replay_val, "replay_test": replay_test}
     elif args.replay_frac:
         sys.exit("--replay-frac needs --replay-corpus")
+    if distributed.is_main():
+        distributed.barrier()
+    if args.global_batch_size:
+        local_step = args.batch_size * distributed.world_size()
+        if args.global_batch_size < local_step or args.global_batch_size % local_step:
+            raise ValueError("--global-batch-size must be divisible by batch-size * world-size")
+        args.grad_accum = args.global_batch_size // local_step
+    seed_everything(args.seed)
+    if distributed.is_main():
+        paths = {
+            "tokenizer": TOKENIZER_PATH,
+            args.corpus: RAW_DIR / f"{args.corpus}.txt",
+        }
+        if args.replay_corpus:
+            paths[args.replay_corpus] = RAW_DIR / f"{args.replay_corpus}.txt"
+        manifest = build_manifest(
+            asdict(cfg),
+            {key: path for key, path in paths.items() if path.is_file()},
+            context={key: value for key, value in vars(args).items() if key != "func"},
+            seed=args.seed,
+        )
+        manifest_name = "resume-manifest.json" if resume else "manifest.json"
+        write_manifest(Path("runs") / args.name / manifest_name, manifest)
     if args.replay_frac > 0:
         train_loader: Iterable[tuple[torch.Tensor, torch.Tensor]] = MixedLoader(
             train_ids, replay_train, cfg.context_length, args.batch_size, args.replay_frac, stride
         )
     else:
         train_loader = create_dataloader(
-            train_ids, cfg.context_length, args.batch_size, stride=stride, shuffle=True
+            train_ids,
+            cfg.context_length,
+            args.batch_size,
+            stride=stride,
+            shuffle=True,
+            seed=args.seed,
+            rank=distributed.rank(),
+            world_size=distributed.world_size(),
         )
     val_loader = create_dataloader(
         val_ids, cfg.context_length, args.batch_size, shuffle=False, drop_last=False
@@ -460,10 +504,32 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         bf16=args.bf16,
         optim=args.optim,
         min_lr_ratio=1.0 if args.constant_lr else 0.1,
+        dtype=args.dtype,
+        compile_model=args.compile,
+        peak_flops=args.peak_tflops * 1e12 if args.peak_tflops else None,
+        profile_trace=args.profile_trace,
+        resume=resume,
+        stop_after=args.stop_after,
     )
     seconds = time.perf_counter() - t0
-    tokens = args.steps * args.grad_accum * args.batch_size * cfg.context_length
-    print(f"trained {args.steps} steps in {seconds:.0f}s: {tokens / seconds:,.0f} tokens/s")
+    if not distributed.is_main():
+        return
+    print(
+        f"trained {res['steps_run']} steps in {res['train_seconds']:.2f}s: "
+        f"{res['tokens_per_second'] or 0:,.0f} tokens/s"
+    )
+    for key in (
+        "dtype",
+        "world_size",
+        "tokens",
+        "train_seconds",
+        "warmup_seconds",
+        "tokens_per_second",
+        "cuda_peak_bytes",
+        "flops_per_token",
+        "mfu",
+    ):
+        print(f"{key}: {res[key]}")
     for row in res["history"]:
         print(
             f"step {int(row['step']):5d} train {row['train_loss']:.4f} "
@@ -474,7 +540,7 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
     print(f"checkpoint -> {res['checkpoint_path']}")
     if args.final:  # the model as training left it, not the val-selected checkpoint
         halves = {"train": train_ids, "val": val_ids, "test": test_ids} | replay_halves
-        payload, label = {"step": args.steps - 1}, "final model"
+        payload, label = {"step": res["next_step"] - 1}, "final model"
     else:
         ckpt = Path(res["checkpoint_path"])
         payload, label = load_checkpoint(ckpt, model, device=device), "val-selected checkpoint"
@@ -507,6 +573,21 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
             "params": count_parameters(model),
             "active_params": count_parameters(model, active=True),
             "train_seconds": seconds,
+            "training_metrics": {
+                key: res[key]
+                for key in (
+                    "tokens",
+                    "timed_tokens",
+                    "tokens_per_second",
+                    "cuda_peak_bytes",
+                    "mfu",
+                    "train_seconds",
+                    "warmup_seconds",
+                    "dtype",
+                    "world_size",
+                    "steps_run",
+                )
+            },
             # tokens routed to each expert in the last training step, one list per MoE layer
             "moe_load": [
                 b.mlp.last_load.tolist() for b in model.blocks if isinstance(b.mlp, MoEFeedForward)
@@ -1369,10 +1450,13 @@ def cmd_reason_eval(args: argparse.Namespace) -> None:
     print(report_reasoning(model, tok, args.n, args.seed, args.efforts, args.ops))
     if args.pass_k:
         seed_everything(args.seed)
-        for d, p in evaluate_pass_at_k(
+        for d, scores in evaluate_reliability(
             model, tok, args.n, args.pass_k, args.seed, ops=args.ops
         ).items():
-            print(f"{d} digits: pass@{args.pass_k} {p:.3f}")
+            print(
+                f"{d} digits: pass@{args.pass_k} {scores['pass_at_k']:.3f} "
+                f"pass^{args.pass_k} {scores['pass_all_k']:.3f}"
+            )
 
 
 def parse_floats(s: str) -> tuple[float, ...]:
@@ -1869,6 +1953,74 @@ def cmd_generate(args: argparse.Namespace) -> None:
     print(tok.decode(ids))
 
 
+def cmd_data_clean(args: argparse.Namespace) -> None:
+    """Filter JSONL training text, preserving an auditable report."""
+    config = CleanConfig(
+        field=args.field,
+        min_chars=args.min_chars,
+        jaccard=args.jaccard,
+        ngram=args.ngram,
+        seed=args.seed,
+    )
+    try:
+        result = clean_jsonl(
+            args.input, args.output, args.report, reference_path=args.reference, config=config
+        )
+    except HygieneError as error:
+        sys.exit(str(error))
+    print(format_summary(result))
+
+
+def cmd_benchmark_compare(args: argparse.Namespace) -> None:
+    """Paired arm-minus-baseline benchmark differences on identical items."""
+    comparisons = compare_benchmarks(args.baseline, args.arm)
+    result = {
+        task: {metric: asdict(summary) for metric, summary in scores.items()}
+        for task, scores in comparisons.items()
+    }
+    text = json.dumps(result, indent=2, allow_nan=False) + "\n"
+    print(text, end="")
+    if args.json_out:
+        Path(args.json_out).write_text(text, encoding="utf-8")
+
+
+def cmd_score_text(args: argparse.Namespace) -> None:
+    """Bits per UTF-8 byte on a fixed text file, with every target scored once."""
+    device = get_device()
+    tok = load_tokenizer()
+    model = load_model(args.checkpoint).to(device)
+    context = args.context_length or model.config.context_length
+    if context > model.config.context_length:
+        raise ValueError("--context-length exceeds the checkpoint's context length")
+    source = Path(args.text)
+    with source.open(encoding="utf-8", newline="") as stream:
+        result = score_text(model, tok, stream.read(), context, args.batch_size, device)
+    result.update(
+        arm=args.arm,
+        seed=args.seed,
+        commit=git_commit(),
+        status="keep",
+        checkpoint=str(args.checkpoint),
+        tokenizer=str(TOKENIZER_PATH),
+        checkpoint_sha256=file_sha256(args.checkpoint),
+        tokenizer_sha256=file_sha256(TOKENIZER_PATH) if TOKENIZER_PATH.is_file() else None,
+        params=count_parameters(model),
+        active_params=count_parameters(model, active=True),
+    )
+    print(json.dumps(result, indent=2))
+    if args.json_out:
+        Path(args.json_out).write_text(json.dumps(result) + "\n", encoding="utf-8")
+    if args.ledger:
+        append_record(args.ledger, result)
+
+
+def cmd_leaderboard_add(args: argparse.Namespace) -> None:
+    """Record a completed, rejected or failed trial without rewriting prior rows."""
+    record = json.loads(Path(args.record).read_text(encoding="utf-8"))
+    append_record(args.ledger, record)
+    print(f"recorded {record['arm']} seed={record['seed']} status={record['status']}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="minigpt", description="GPT from scratch.")
     p.add_argument(
@@ -1943,6 +2095,36 @@ def build_parser() -> argparse.ArgumentParser:
         "--final",
         action="store_true",
         help="score the final-step model (adds the train split), not the best-val checkpoint",
+    )
+    s.add_argument("--dtype", choices=["fp32", "bf16", "fp16"], default=None)
+    s.add_argument(
+        "--compile", action="store_true", help="compile the training forward with PyTorch"
+    )
+    s.add_argument(
+        "--global-batch-size",
+        type=int,
+        default=0,
+        help="derive accumulation for this global number of windows per optimizer step",
+    )
+    s.add_argument(
+        "--peak-tflops",
+        type=float,
+        default=None,
+        help="per-device dense peak at the selected dtype, only used to report MFU",
+    )
+    s.add_argument("--profile-trace", default=None, help="rank-zero Chrome trace, needs >=5 steps")
+    s.add_argument(
+        "--resume",
+        nargs="?",
+        const="last",
+        default=None,
+        help="resume from last.pt in --name, or from the supplied last checkpoint",
+    )
+    s.add_argument(
+        "--stop-after",
+        type=int,
+        default=None,
+        help="stop at this total step while retaining the --steps schedule horizon",
     )
     s.add_argument(
         "--init",
@@ -2233,7 +2415,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--n", type=int, default=50, help="tasks per digit count")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument(
-        "--pass-k", type=int, default=0, help="also print pass@k (1-3 digits, k samples at T=1)"
+        "--pass-k",
+        type=int,
+        default=0,
+        help="also print pass@k and pass^k (1-3 digits, k samples at T=1)",
     )
     s.add_argument("--efforts", type=parse_efforts, default=(), help="comma list, e.g. 1,9")
     s.add_argument(
@@ -2393,6 +2578,42 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--limit", type=int, default=0, help="first N rows per task (0 = all)")
     s.add_argument("--json-out", default=None, help="write results and per-row hits as JSON")
     s.set_defaults(func=cmd_benchmark)
+    s = sub.add_parser("data-clean", help="dedup/filter JSONL and check benchmark contamination")
+    s.add_argument("--input", required=True)
+    s.add_argument("--output", required=True)
+    s.add_argument("--report", required=True)
+    s.add_argument("--reference", default=None)
+    s.add_argument("--field", default="text")
+    s.add_argument("--min-chars", type=int, default=20)
+    s.add_argument("--jaccard", type=float, default=0.8)
+    s.add_argument("--ngram", type=int, default=8)
+    s.add_argument("--seed", type=int, default=0)
+    s.set_defaults(func=cmd_data_clean)
+
+    s = sub.add_parser("benchmark-compare", help="paired differences of two benchmark JSON files")
+    s.add_argument("--baseline", required=True)
+    s.add_argument("--arm", required=True)
+    s.add_argument("--json-out", default=None)
+    s.set_defaults(func=cmd_benchmark_compare)
+
+    s = sub.add_parser(
+        "score-text", help="score every token of a fixed UTF-8 text in bits per byte"
+    )
+    s.add_argument("--checkpoint", required=True)
+    s.add_argument("--text", required=True)
+    s.add_argument("--context-length", type=int, default=0, help="0 = checkpoint context length")
+    s.add_argument("--batch-size", type=int, default=8)
+    s.add_argument("--arm", default="baseline")
+    s.add_argument("--seed", type=int, default=0, help="training seed recorded in the result")
+    s.add_argument("--json-out", default=None)
+    s.add_argument("--ledger", default=None, help="append the score to this JSONL file")
+    s.set_defaults(func=cmd_score_text)
+
+    s = sub.add_parser("leaderboard-add", help="append a keep/discard/crash record to the ledger")
+    s.add_argument("--record", required=True, help="JSON result, including status, arm and commit")
+    s.add_argument("--ledger", required=True)
+    s.set_defaults(func=cmd_leaderboard_add)
+
     return p
 
 
@@ -2400,7 +2621,14 @@ def main(argv: list[str] | None = None) -> None:
     global TOKENIZER_PATH
     args = build_parser().parse_args(argv)
     TOKENIZER_PATH = Path(args.tokenizer)
-    args.func(args)
+    if args.command == "pretrain":
+        distributed.init_distributed()
+        try:
+            args.func(args)
+        finally:
+            distributed.destroy_distributed()
+    else:
+        args.func(args)
 
 
 if __name__ == "__main__":

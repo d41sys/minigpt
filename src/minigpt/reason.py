@@ -26,6 +26,7 @@ import torch.nn.functional as F
 from minigpt.bpe import BPETokenizer
 from minigpt.model import GPTModel
 from minigpt.sft import SFTDataset
+from minigpt.stats import pass_all
 
 ANSWER_RE = re.compile(r"<answer>(\d+)</answer>")
 FORMAT_RE = re.compile(r"<think>[^<]*</think><answer>\d+</answer>")
@@ -276,6 +277,53 @@ def evaluate_reasoning(
 
 
 @torch.no_grad()
+def evaluate_reliability(
+    model: GPTModel,
+    tok: BPETokenizer,
+    n_per_digit: int,
+    k: int,
+    seed: int = 0,
+    max_new_tokens: int = 100,
+    ops: Sequence[str] = "+",
+    max_digits: int = 3,
+) -> dict[int, dict[str, float | int]]:
+    """pass@k and pass^k per digit count 1..`max_digits` from the same `k` samples per task.
+
+    Each of `n_per_digit` fixed tasks (the same as `evaluate_reasoning` with the same seed) gets
+    `k` completions at temperature 1. With `c` correct, the task counts for `pass_at_k` when
+    c >= 1 (any sample right) and for `pass_all_k` as `pass_all(k, c, k)`, i.e. 1 when c == k
+    (every sample right, the reliability measure), else 0. Both are means over tasks, plus the
+    task count `n` and `k`. Tasks are sampled 20 at a time, so memory stays small on a shared GPU.
+    """
+    if n_per_digit < 1 or k < 1:
+        raise ValueError(f"need n_per_digit >= 1 and k >= 1, got {n_per_digit} and {k}")
+    rng = random.Random(seed)
+    eos = tok.eos_token_id
+    out: dict[int, dict[str, float | int]] = {}
+    for d in range(1, max_digits + 1):
+        tasks = [sample_task(rng, d, ops) for _ in range(n_per_digit)]
+        any_hits = 0
+        all_hits = 0.0
+        for lo in range(0, n_per_digit, 20):
+            chunk = tasks[lo : lo + 20]
+            ids = [tok.encode(t.prompt) for t in chunk]
+            rows = sample_batch(model, ids, k, max_new_tokens, eos)
+            for i, t in enumerate(chunk):
+                c = sum(
+                    accuracy_reward(t, decode_completion(tok, r)) == 1.0
+                    for r in rows[i * k : (i + 1) * k]
+                )
+                any_hits += c >= 1
+                all_hits += pass_all(k, c, k)
+        out[d] = {
+            "pass_at_k": any_hits / n_per_digit,
+            "pass_all_k": all_hits / n_per_digit,
+            "n": n_per_digit,
+            "k": k,
+        }
+    return out
+
+
 def evaluate_pass_at_k(
     model: GPTModel,
     tok: BPETokenizer,
@@ -287,23 +335,6 @@ def evaluate_pass_at_k(
     max_digits: int = 3,
 ) -> dict[int, float]:
     """pass@k per digit count 1..`max_digits`: share of fixed tasks with a correct answer among
-    `k` samples at temperature 1 (same tasks as `evaluate_reasoning` with the same seed).
-    Tasks are sampled 20 at a time, so memory stays small on a shared GPU."""
-    rng = random.Random(seed)
-    eos = tok.eos_token_id
-    out: dict[int, float] = {}
-    for d in range(1, max_digits + 1):
-        tasks = [sample_task(rng, d, ops) for _ in range(n_per_digit)]
-        hits = 0
-        for lo in range(0, n_per_digit, 20):
-            chunk = tasks[lo : lo + 20]
-            ids = [tok.encode(t.prompt) for t in chunk]
-            rows = sample_batch(model, ids, k, max_new_tokens, eos)
-            hits += sum(
-                any(
-                    accuracy_reward(t, decode_completion(tok, r)) for r in rows[i * k : (i + 1) * k]
-                )
-                for i, t in enumerate(chunk)
-            )
-        out[d] = hits / n_per_digit
-    return out
+    `k` samples at temperature 1 (see `evaluate_reliability`, which also reports pass^k)."""
+    rel = evaluate_reliability(model, tok, n_per_digit, k, seed, max_new_tokens, ops, max_digits)
+    return {d: float(v["pass_at_k"]) for d, v in rel.items()}

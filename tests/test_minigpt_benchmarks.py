@@ -10,7 +10,14 @@ import torch.nn as nn
 import minigpt.data as data
 from minigpt.bpe import BPETokenizer
 from minigpt.data import hf_rows, tokenize_cached
-from minigpt.evaluate import score_multiple_choice, to_mc_item
+from minigpt.evaluate import (
+    compare_benchmarks,
+    ids_fingerprint,
+    item_id,
+    score_multiple_choice,
+    to_mc_item,
+)
+from minigpt.stats import paired_difference
 
 
 class Favour(nn.Module):
@@ -98,3 +105,102 @@ def test_hf_rows_pages_by_100(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(data.urllib.request, "urlopen", fake_urlopen)
     assert len(list(hf_rows("d", "c", "s", 500, pause=0))) == 120
     assert len(urls) == 2 and "length=100" in urls[1]
+
+
+def test_scorer_returns_aligned_per_item_hits_and_stable_ids() -> None:
+    tok = BPETokenizer()
+    tok.initialize()
+    model = Favour(ord("a"), tok.vocab_size)
+    items = [("Q:", ["a", "b"], 0), ("Q:", ["b", "a"], 1), ("Q:", ["b", "a"], 0)]
+    cpu = torch.device("cpu")
+    r = score_multiple_choice(model, tok, items, cpu, max_length=16)
+    assert r["correct_norm"] == [1, 1, 0] and r["acc_norm"] == pytest.approx(2 / 3)
+    assert len(r["ids"]) == 3 and len(set(r["ids"])) == 3
+    assert r["ids"] == [item_id(item) for item in items]
+    assert r["fingerprint"] == ids_fingerprint(r["ids"])
+    # a json round trip (the benchmark cache) turns tuples into lists but keeps the ids
+    cached = json.loads(json.dumps(items))
+    assert score_multiple_choice(model, tok, cached, cpu, 16)["ids"] == r["ids"]
+    # the same items in another order are a different benchmark
+    flipped = score_multiple_choice(model, tok, items[::-1], cpu, 16)
+    assert flipped["fingerprint"] != r["fingerprint"] and flipped["ids"] == r["ids"][::-1]
+    # an item with another label is another item
+    assert item_id(("Q:", ["a", "b"], 1)) != item_id(("Q:", ["a", "b"], 0))
+
+
+def test_scorer_rejects_an_empty_benchmark() -> None:
+    tok = BPETokenizer()
+    tok.initialize()
+    model = Favour(ord("a"), tok.vocab_size)
+    with pytest.raises(ValueError, match="no items"):
+        score_multiple_choice(model, tok, [], torch.device("cpu"), max_length=16)
+
+
+def _result(ids: list[str], hits: list[int], hits_norm: list[int]) -> dict[str, Any]:
+    n = len(ids)
+    return {
+        "n": n,
+        "acc": sum(hits) / n,
+        "acc_norm": sum(hits_norm) / n,
+        "correct": hits,
+        "correct_norm": hits_norm,
+        "ids": ids,
+        "fingerprint": ids_fingerprint(ids),
+    }
+
+
+def _save(path: Path, results: dict[str, dict[str, Any]]) -> Path:
+    path.write_text(json.dumps(results), encoding="utf-8")
+    return path
+
+
+IDS = ["a", "b", "c", "d"]
+
+
+def test_compare_benchmarks_pairs_raw_and_normalised_hits(tmp_path: Path) -> None:
+    base = _save(tmp_path / "base.json", {"arc_easy": _result(IDS, [0, 0, 1, 0], [0, 0, 0, 0])})
+    arm = _save(tmp_path / "arm.json", {"arc_easy": _result(IDS, [1, 0, 1, 1], [1, 1, 0, 0])})
+    out = compare_benchmarks(base, arm)
+    assert list(out) == ["arc_easy"]
+    assert out["arc_easy"]["acc"] == paired_difference([1, 0, 1, 1], [0, 0, 1, 0])
+    assert out["arc_easy"]["acc"].mean == pytest.approx(0.5)
+    assert out["arc_easy"]["acc_norm"].mean == pytest.approx(0.5)
+    assert out["arc_easy"]["acc_norm"].se == pytest.approx(math.sqrt(1 / 3 / 4))
+    # swapping the files flips the sign: the arm is the second file
+    assert compare_benchmarks(arm, base)["arc_easy"]["acc"].mean == pytest.approx(-0.5)
+
+
+def test_compare_benchmarks_defaults_to_common_tasks(tmp_path: Path) -> None:
+    one = _result(IDS, [1, 0, 1, 0], [1, 0, 1, 0])
+    base = _save(tmp_path / "base.json", {"arc_easy": one, "piqa": one})
+    arm = _save(tmp_path / "arm.json", {"arc_easy": one, "openbookqa": one})
+    assert list(compare_benchmarks(base, arm)) == ["arc_easy"]
+    with pytest.raises(ValueError, match="piqa"):
+        compare_benchmarks(base, arm, tasks=["piqa"])
+    only = _save(tmp_path / "only.json", {"hellaswag": one})
+    with pytest.raises(ValueError, match="no benchmark task"):
+        compare_benchmarks(base, only)
+
+
+def test_compare_benchmarks_rejects_results_that_do_not_line_up(tmp_path: Path) -> None:
+    good = _result(IDS, [1, 0, 1, 0], [1, 0, 1, 0])
+    base = _save(tmp_path / "base.json", {"t": good})
+
+    def arm_with(result: dict[str, Any]) -> Path:
+        return _save(tmp_path / "arm.json", {"t": result})
+
+    reordered = _result(IDS[::-1], [1, 0, 1, 0], [1, 0, 1, 0])
+    with pytest.raises(ValueError, match="different items"):
+        compare_benchmarks(base, arm_with(reordered))
+    shorter = _result(IDS[:3], [1, 0, 1], [1, 0, 1])
+    with pytest.raises(ValueError, match="different items"):
+        compare_benchmarks(base, arm_with(shorter))
+    old = {k: v for k, v in good.items() if k not in ("ids", "fingerprint", "correct_norm")}
+    with pytest.raises(ValueError, match="rerun"):
+        compare_benchmarks(base, arm_with(old))
+    with pytest.raises(ValueError, match="acc"):  # stored accuracy disagrees with the hits
+        compare_benchmarks(base, arm_with({**good, "acc": 0.9}))
+    with pytest.raises(ValueError, match="lengths"):
+        compare_benchmarks(base, arm_with({**good, "correct": [1, 0, 1]}))
+    with pytest.raises(ValueError, match="fingerprint"):
+        compare_benchmarks(base, arm_with({**good, "fingerprint": "0" * 16}))

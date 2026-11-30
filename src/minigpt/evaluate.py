@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -22,6 +23,7 @@ from minigpt.bpe import BPETokenizer
 from minigpt.data import hf_rows
 from minigpt.dpo import compute_sequence_log_probs
 from minigpt.sft import build_sft_example, sft_collate_fn
+from minigpt.stats import PairedDifference, paired_difference
 from minigpt.train import get_device
 
 RANK_DISTRACTOR_OFFSET = 37  # distractor scheme of docs/judge-eval/judge_check.py
@@ -116,7 +118,13 @@ def score_multiple_choice(
     acc_norm), which removes the bias towards short options. `stderr` is sqrt(p (1 - p) / n);
     `chance` is the mean of 1 / number of options. Ties go to the first option. Over-long
     sequences keep their last `max_length` input tokens.
+
+    `correct` and `correct_norm` are the per-item 0/1 hits (summed and length-normalised) and
+    `ids` the stable id of each item in order, `fingerprint` their order-sensitive hash:
+    two results compare item by item only when their ids are equal (`compare_benchmarks`).
     """
+    if not items:
+        raise ValueError("benchmark has no items")
     model.eval()
     hits: list[int] = []
     hits_norm: list[int] = []
@@ -142,6 +150,7 @@ def score_multiple_choice(
 
     acc, stderr = mean_se(hits)
     acc_norm, stderr_norm = mean_se(hits_norm)
+    ids = [item_id(item) for item in items]
     return {
         "n": n,
         "acc": acc,
@@ -150,7 +159,72 @@ def score_multiple_choice(
         "stderr_norm": stderr_norm,
         "chance": sum(1 / len(o) for _, o, _ in items) / n,
         "correct": hits,
+        "correct_norm": hits_norm,
+        "ids": ids,
+        "fingerprint": ids_fingerprint(ids),
     }
+
+
+def item_id(item: MCItem) -> str:
+    """Stable 16-hex id of a benchmark item: a hash of its context, options and label."""
+    return hashlib.sha256(json.dumps(item, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def ids_fingerprint(ids: list[str]) -> str:
+    """Order-sensitive 16-hex hash of item ids: equal iff the same items in the same order."""
+    return hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()[:16]
+
+
+def _checked_result(side: str, task: str, r: dict[str, Any]) -> None:
+    """Raise ValueError unless a saved `score_multiple_choice` result is self-consistent."""
+    where = f"{side} {task!r}"
+    needed = ("n", "ids", "fingerprint", "correct", "correct_norm", "acc", "acc_norm")
+    if missing := [k for k in needed if k not in r]:
+        raise ValueError(f"{where} lacks {missing}; rerun the benchmark with this version")
+    n = r["n"]
+    if n < 1 or not all(len(r[k]) == n for k in ("ids", "correct", "correct_norm")):
+        raise ValueError(f"{where}: n={n} does not match its ids/correct/correct_norm lengths")
+    if r["fingerprint"] != ids_fingerprint(r["ids"]):
+        raise ValueError(f"{where}: fingerprint does not match its ids")
+    for hits_key, acc_key in (("correct", "acc"), ("correct_norm", "acc_norm")):
+        hits = r[hits_key]
+        if not all(h in (0, 1) for h in hits) or abs(sum(hits) / n - r[acc_key]) > 1e-9:
+            raise ValueError(f"{where}: {hits_key} is not 0/1 hits averaging to {acc_key}")
+
+
+def compare_benchmarks(
+    baseline_path: Path | str, arm_path: Path | str, tasks: list[str] | None = None
+) -> dict[str, dict[str, PairedDifference]]:
+    """Paired arm-minus-baseline comparison of two `benchmark --json-out` files, per task.
+
+    Returns {task: {"acc": ..., "acc_norm": ...}} of `paired_difference` over the per-item hits
+    (an item is the unit, so the SE is the paired-item SE, not a seed-to-seed spread). `tasks`
+    defaults to the tasks in both files. Raises ValueError for a task missing from either file,
+    results from an older version without item ids, inconsistent n or scores, or different
+    items (the ids must be identical, in the same order).
+    """
+    base = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+    arm = json.loads(Path(arm_path).read_text(encoding="utf-8"))
+    names = tasks if tasks is not None else [t for t in base if t in arm]
+    if not names:
+        raise ValueError("no benchmark task in both files")
+    out: dict[str, dict[str, PairedDifference]] = {}
+    for task in names:
+        for side, results in (("baseline", base), ("arm", arm)):
+            if task not in results:
+                raise ValueError(f"task {task!r} is not in the {side} file")
+            _checked_result(side, task, results[task])
+        b, a = base[task], arm[task]
+        if b["ids"] != a["ids"]:
+            raise ValueError(
+                f"task {task!r}: baseline and arm scored different items "
+                f"(n={b['n']} vs {a['n']}, fingerprints {b['fingerprint']} vs {a['fingerprint']})"
+            )
+        out[task] = {
+            "acc": paired_difference(a["correct"], b["correct"]),
+            "acc_norm": paired_difference(a["correct_norm"], b["correct_norm"]),
+        }
+    return out
 
 
 def compute_perplexity(
