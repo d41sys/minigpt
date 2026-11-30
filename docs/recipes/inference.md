@@ -59,6 +59,7 @@ that share of its prefill on pads.
 
 ```python
 from minigpt.inference import benchmark_batches
+
 rows = benchmark_batches(model, prompts, max_new_tokens=128, pad_id=0, repeats=5)
 ```
 
@@ -121,6 +122,7 @@ every catch-up, draft and verify forward and the trim. The ratio is computed fro
 
 ```python
 from minigpt.inference import benchmark_speculative
+
 res = benchmark_speculative(model, prompt, 128, temperature=0.0, repeats=5)
 res.plain_seconds, res.speculative_seconds, res.plain_over_speculative, res.stats
 ```
