@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import multiprocessing
 import time
@@ -14,7 +15,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Sampler
 
 from minigpt.bpe import BPETokenizer
 
@@ -44,6 +45,7 @@ class SlidingWindowDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
             raise ValueError(f"context_length must be positive, got {context_length}")
         self.context_length = context_length
         self.stride = stride if stride is not None and stride > 0 else context_length
+        self._fingerprint: str | None = None
 
         if len(self.ids) <= self.context_length:
             self.num_samples = 0
@@ -63,11 +65,77 @@ class SlidingWindowDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         y = self.ids[start + 1 : start + self.context_length + 1]
         return x, y
 
+    def fingerprint(self) -> str:
+        """SHA256 of the token ids, context length and stride, so a resume can tell that the
+        training data changed even when its size did not. Hashed once, in bounded chunks."""
+        if self._fingerprint is None:
+            digest = hashlib.sha256(f"{self.context_length}:{self.stride}:".encode())
+            flat = self.ids.contiguous().numpy()
+            for i in range(0, len(flat), 1 << 22):
+                digest.update(flat[i : i + (1 << 22)].data)
+            self._fingerprint = digest.hexdigest()
+        return self._fingerprint
+
 
 def split_val_test(ids: Sequence[int]) -> tuple[list[int], list[int]]:
     """Deterministically cut validation tokens into contiguous val (first half) and test halves."""
     half = len(ids) // 2
     return list(ids[:half]), list(ids[half:])
+
+
+class ShardSampler(Sampler[int]):
+    """One rank's window indices of each epoch, a pure function of `(seed, epoch)`.
+
+    Every rank derives the same permutation (`randperm` seeded `seed + epoch`, like
+    `DistributedSampler`) and takes every `world_size`-th index from its own offset, so ranks get
+    disjoint windows and the union of one global batch does not depend on the number of ranks.
+    Without `pad` the tail that does not divide evenly is dropped; with it a few indices repeat.
+    Either way every rank yields the same count, which DDP needs to avoid a hang.
+    `seek` positions the next iteration (epoch, windows already consumed) for resuming.
+    """
+
+    def __init__(
+        self,
+        num_samples: int,
+        shuffle: bool = True,
+        seed: int = 0,
+        rank: int = 0,
+        world_size: int = 1,
+        pad: bool = False,
+    ) -> None:
+        if world_size < 1 or not 0 <= rank < world_size:
+            raise ValueError(f"need 0 <= rank < world_size, got rank={rank} world={world_size}")
+        self.num_samples, self.shuffle, self.seed = num_samples, shuffle, seed
+        self.rank, self.world_size, self.pad = rank, world_size, pad
+        self.per_rank = -(-num_samples // world_size) if pad else num_samples // world_size
+        self.epoch = 0
+        self._skip = 0
+
+    def seek(self, epoch: int, skip: int = 0) -> None:
+        """The next iteration is epoch `epoch`, with this rank's first `skip` windows skipped."""
+        self.epoch, self._skip = epoch, skip
+
+    def __len__(self) -> int:
+        return self.per_rank
+
+    def __iter__(self) -> Iterator[int]:
+        n = self.num_samples
+        if self.shuffle:
+            gen = torch.Generator().manual_seed(self.seed + self.epoch)
+            order = torch.randperm(n, generator=gen).tolist()
+        else:
+            order = list(range(n))
+        total = self.per_rank * self.world_size
+        if total > n:  # pad by repeating from the front (cycled if world_size > n)
+            order = (order * -(-total // max(1, n)))[:total]
+        start, self._skip = self._skip, 0
+        yield from order[self.rank : total : self.world_size][start:]
+
+
+def shard_sampler(loader: object) -> ShardSampler | None:
+    """The loader's `ShardSampler` (the only kind whose position can be saved), if it has one."""
+    sampler = getattr(loader, "sampler", None)
+    return sampler if isinstance(sampler, ShardSampler) else None
 
 
 def create_dataloader(
@@ -78,14 +146,35 @@ def create_dataloader(
     shuffle: bool = True,
     drop_last: bool = True,
     num_workers: int = 0,
+    *,
+    seed: int | None = None,
+    rank: int = 0,
+    world_size: int = 1,
 ) -> DataLoader[tuple[torch.Tensor, torch.Tensor]]:
-    """Create a DataLoader over a SlidingWindowDataset."""
+    """Create a DataLoader over a SlidingWindowDataset.
+
+    `batch_size` is per rank. Without `seed` and with one rank, shuffling draws from the global
+    torch RNG as before (its position cannot be resumed). Otherwise order comes from a
+    `ShardSampler`: deterministic per `(seed, epoch)`, sharded over `world_size` ranks (a missing
+    seed means 0 so ranks agree), and seekable, which `train(resume=...)` needs.
+    """
     dataset = SlidingWindowDataset(ids, context_length=context_length, stride=stride)
+    if seed is None and world_size == 1 and shuffle:
+        return DataLoader(
+            dataset,
+            batch_size=batch_size,
+            shuffle=True,
+            drop_last=drop_last and len(dataset) >= batch_size,
+            num_workers=num_workers,
+        )
+    sampler = ShardSampler(
+        len(dataset), shuffle, 0 if seed is None else seed, rank, world_size, pad=not drop_last
+    )
     return DataLoader(
         dataset,
         batch_size=batch_size,
-        shuffle=shuffle,
-        drop_last=drop_last and len(dataset) >= batch_size,
+        sampler=sampler,
+        drop_last=drop_last and len(sampler) >= batch_size,
         num_workers=num_workers,
     )
 
