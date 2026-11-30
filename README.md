@@ -7,6 +7,10 @@ transformer, pretraining, loading real GPT-2 weights, classifier fine-tuning, SF
 and DPO. Only `torch.nn` primitives are used (Linear, Embedding, LayerNorm). The
 tokenizer, attention, training loop, loss masking and DPO loss are all written here.
 
+This is a personal playground for training small language models and learning how they are
+trained, with ideas taken from labs and open-source projects around the world. Everything here
+is toy scale. The projects it learns from are credited [at the bottom](#credits).
+
 ## Problem
 
 Each stage of a modern LM pipeline is shown as a small, testable module:
@@ -455,3 +459,20 @@ The study pages explain each topic before any run: what it is, how it works, wha
 - **DPO runs the policy with dropout off** (`eval()` mode, gradients still flow). Without this, dropout noise alone makes policy ≠ reference at step 0, and the first loss came out at 0.94 instead of log 2 in an earlier run.
 - **No offline fake data.** Downloads raise an error on failure; they never fall back to fabricated samples. Default tests are fully offline. The HF parity test is marked `network` and `slow`.
 - **CPU torch on Linux CI.** `[tool.uv.sources]` sends `torch` to the PyTorch CPU index on Linux only; macOS keeps the PyPI wheel, which includes MPS.
+
+## Credits
+
+minigpt learns from other people's work. The code here is written from scratch, but these projects and reports shaped what was built, what is planned and how it is measured.
+
+| Project | What minigpt takes from it |
+|---|---|
+| [karpathy/nanochat](https://github.com/karpathy/nanochat), [nanoGPT](https://github.com/karpathy/nanoGPT) | Planned: a leaderboard that records the commit, a research log, one depth dial for model size |
+| [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | Planned: the format of the experiment loop (one editable file, a fixed budget, keep or discard) |
+| [karpathy/char-rnn](https://github.com/karpathy/char-rnn) | The tiny-Shakespeare text |
+| [jingyaogong/minimind](https://github.com/jingyaogong/minimind) | The chat-model round, tool-use RL and the single view of the losses. Planned: its design for resume and multi-GPU setup |
+| [KellerJordan/modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) | Planned: the speedrun block as an architecture arm |
+| [facebookresearch/lingua](https://github.com/facebookresearch/lingua), [pytorch/torchtitan](https://github.com/pytorch/torchtitan) | Planned: one config and one results table across architectures |
+| [verl](https://github.com/verl-project/verl), [THUDM/slime](https://github.com/THUDM/slime) | Planned: one RL run on a named framework |
+| DeepSeek, Anthropic, OpenAI, Google, Qwen, Kimi, GLM, MiniMax and other labs | The published training methods reproduced at toy scale; sources are in [`docs/labs.md`](docs/labs.md) and [`docs/study/05-other-labs.md`](docs/study/05-other-labs.md) |
+
+Datasets and their licences are listed under [Data and licences](#data-and-licences).
