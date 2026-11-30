@@ -669,8 +669,7 @@ def benchmark_batches(
                 total_seconds=total,
                 prefill_tokens_per_second=_median([s.prefill_tokens_per_second for s in runs]),
                 decode_tokens_per_second=_median([s.decode_tokens_per_second for s in runs]),
-                end_to_end_tokens_per_second=(first.prompt_tokens + first.generated_tokens)
-                / total
+                end_to_end_tokens_per_second=(first.prompt_tokens + first.generated_tokens) / total
                 if total > 0
                 else 0.0,
             )

@@ -813,8 +813,7 @@ class GPTModel(nn.Module):
         # Padded keys are masked by position, so the cache may hold more columns than positions.
         if start + t > cfg.context_length and (attention_mask is None or position_ids is None):
             raise ValueError(
-                f"Cannot forward sequence of length {start + t}, "
-                f"block size is {cfg.context_length}"
+                f"Cannot forward sequence of length {start + t}, block size is {cfg.context_length}"
             )
 
         x = self.wte(idx)

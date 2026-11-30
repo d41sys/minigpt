@@ -230,9 +230,7 @@ def test_sync_waits_on_cuda(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_benchmark_rows_count_real_tokens_and_report_pads_separately() -> None:
     model = model_for({})
-    rows = benchmark_batches(
-        model, PROMPTS, max_new_tokens=3, pad_id=0, warmup=0, repeats=2
-    )
+    rows = benchmark_batches(model, PROMPTS, max_new_tokens=3, pad_id=0, warmup=0, repeats=2)
     assert [r.batch_size for r in rows] == [1, 8, 32]
     for r in rows:
         used = [PROMPTS[i % len(PROMPTS)] for i in range(r.batch_size)]

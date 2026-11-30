@@ -104,9 +104,7 @@ class GatedDeltaAttention(nn.Module):
         with torch.autocast(x.device.type, enabled=False):  # the state stays float32
             q, k = F.normalize(q.float(), dim=-1), F.normalize(k.float(), dim=-1)
             v = v.float()
-            state = (
-                cache["S"] if cache is not None and warm else x.new_zeros(b, h, e, e).float()
-            )
+            state = cache["S"] if cache is not None and warm else x.new_zeros(b, h, e, e).float()
             outs = []
             for s in range(0, t, self.chunk_size):
                 sl = slice(s, s + self.chunk_size)
@@ -124,4 +122,3 @@ class GatedDeltaAttention(nn.Module):
         o = self.out_norm(o) * F.silu(self.c_gate(x).view(b, t, h, e))
         result: torch.Tensor = self.resid_dropout(self.c_proj(o.reshape(b, t, c)))
         return result
-

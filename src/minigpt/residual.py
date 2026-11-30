@@ -48,9 +48,7 @@ class GatedResidual(nn.Module):
         nn.init.zeros_(self.up.weight)
         nn.init.zeros_(self.up.bias)
 
-    def forward(
-        self, x: torch.Tensor, fn: Callable[[torch.Tensor], torch.Tensor]
-    ) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, fn: Callable[[torch.Tensor], torch.Tensor]) -> torch.Tensor:
         if x.dim() != 4 or x.shape[2:] != (self.streams, self.d_model):
             raise ValueError(
                 f"streams must be (B, T, {self.streams}, {self.d_model}), got {tuple(x.shape)}"
