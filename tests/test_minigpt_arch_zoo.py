@@ -236,7 +236,7 @@ def test_softcap_bounds_logits_and_is_tanh_of_the_raw_ones() -> None:
     capped.load_state_dict(base.state_dict())
     x = ids()
     raw, out = base(x)[0], capped(x)[0]
-    assert out.abs().max() < 0.05
+    assert out.abs().max() <= 0.05  # fp32 tanh saturates to the cap
     assert torch.allclose(out, 0.05 * torch.tanh(raw / 0.05), atol=1e-6)
 
 

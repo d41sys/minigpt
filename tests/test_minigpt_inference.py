@@ -87,8 +87,9 @@ def test_all_true_mask_and_default_positions_match_the_unpadded_path(
 def test_position_ids_change_the_output(extra: dict[str, Any]) -> None:
     model = model_for(extra)
     idx = torch.randint(0, 32, (1, 6))
-    shifted = model(idx, position_ids=torch.arange(3, 9)[None])[0]
-    assert not torch.allclose(model(idx)[0], shifted, atol=1e-4)
+    # a uniform shift is invisible to rope (relative angles), so leave gaps in the positions
+    gapped = model(idx, position_ids=torch.tensor([[0, 1, 2, 5, 6, 7]]))[0]
+    assert not torch.allclose(model(idx)[0], gapped, atol=1e-4)
 
 
 def test_mask_shape_and_dtype_are_checked() -> None:
