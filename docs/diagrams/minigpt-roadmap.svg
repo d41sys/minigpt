@@ -53,7 +53,7 @@
 <circle class="dot" cx="283" cy="228" r="1.5"/><text class="r" x="292" y="232">BitNet b1.58 (ternary weights)</text>
 <circle class="dot" cx="283" cy="250" r="1.5"/><text class="r" x="292" y="254">Looped transformer</text>
 <circle class="dot" cx="283" cy="272" r="1.5"/><text class="r" x="292" y="276">N-gram embedding, residuals</text>
-<circle class="dot" cx="283" cy="294" r="1.5"/><text class="r" x="292" y="298">Differential attention (control)</text>
+<circle class="dot" cx="283" cy="294" r="1.5"/><text class="r" x="292" y="298">Differential attention</text>
 <line class="rule" x1="280" y1="328" x2="456" y2="328"/>
 <text class="sl" x="280" y="346">study/02-architectures.md</text>
 

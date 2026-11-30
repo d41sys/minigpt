@@ -97,8 +97,8 @@ ratio from dominating the update.
 
 **Why it matters.** DAPO (ByteDance Seed) bundles four changes to GRPO: Clip-Higher, Dynamic
 Sampling, a token-level loss and overlong reward shaping
-([arXiv 2503.14476](https://arxiv.org/abs/2503.14476), Mar 2025; HTML searched). Its AIME24 ablation
-on Qwen2.5-32B reads 38 after Clip-Higher and 50 after adding Dynamic Sampling, at 32B. GLM-5 handles
+([arXiv 2503.14476](https://arxiv.org/abs/2503.14476), Mar 2025; abstract, sections 1 to 3.2 and Table 1 read). Its AIME24 ablation
+on Qwen2.5-32B steps from 30 (naive GRPO) to 36 (overlong filtering), 38 (Clip-Higher), 41 (soft overlong punishment), 42 (token-level loss) and 50 (Dynamic Sampling), at 32B. GLM-5 handles
 staleness with "direct double-sided importance-sampling masking" and filters samples from stale
 policy versions ([arXiv 2602.15763](https://arxiv.org/abs/2602.15763), 17 Feb 2026, §3.6 and §4.1).
 The notes list asynchronous agent RL as convergent across GLM-5, Kimi K3, MiniMax and Qwen3.8.
@@ -134,16 +134,16 @@ gradient is the advantage times the gradient of the log-probability: REINFORCE w
 baseline. `rl-losses.md` ran its loss variants at `--mu 4` for that reason. Two consequences. The
 recomputed log-probabilities describe the current policy, not a lagged sampler, so a staleness
 experiment must store the sampler's log-probabilities with the tokens. And a clip means something
-only when the policy moves: at lr 5e-5 and `--mu 4`, the CISPO cap sweep logged a clip share of at
-most 0.002.
+only when the policy moves: at lr 5e-5 and `--mu 4`, the CISPO cap sweep logged a clip share of
+0.003 at the published cap (seed 0 only) and 0.0006 or less at the larger caps.
 
 **What goes wrong.**
 
 - *The ratio is always 1, or always noise.* Variants that differ only in their clip then behave
   identically. The third-party minimind Discussion
-  [#848](https://github.com/jingyaogong/minimind/discussions/848) (2026-09-07), as the notes
-  summarise it, reports the ratio bit-exactly 1 in that repo's default rollout, and the clip firing
-  on 75.5% of tokens with dropout 0.1, from noise alone.
+  [#848](https://github.com/jingyaogong/minimind/discussions/848) (2026-09-07, read) reports the ratio
+  bit-exactly 1 in that repo's default torch rollout, and the PPO clip firing on 75.5% of tokens
+  with dropout 0.1, from noise alone.
 - *Stale data without correction.* The update pushes on tokens the current policy has moved away
   from. A band that is too tight discards most of the batch; one too loose lets old data in.
 - *Dynamic Sampling costs rollouts.* In the README, `--fill-batch` hit its 4-round cap at every late
@@ -178,7 +178,7 @@ $\mathrm{sg}[\log \pi_{\mathrm{teacher}} - \log \pi_{\mathrm{train}}]$
 K3 trains nine experts and merges them by multi-teacher on-policy distillation
 ([arXiv 2607.24653](https://arxiv.org/abs/2607.24653), 27 Jul 2026). Qwen3 reports that distillation
 from advanced teachers "significantly outperforms reinforcement learning in performance and training
-efficiency" for small models ([arXiv 2505.09388](https://arxiv.org/abs/2505.09388), §4.5).
+efficiency" for small models ([arXiv 2505.09388](https://arxiv.org/abs/2505.09388), §1).
 
 **How it works.** minigpt's `opd` minimises, at every completion position of the student's own
 sample, the full-vocabulary reverse KL (`src/minigpt/opd.py`, `docs/algorithms.md` row D1):
@@ -236,7 +236,7 @@ activations ([arXiv 2607.24653](https://arxiv.org/abs/2607.24653), §4.1). Gemma
 fp8 ([arXiv 2503.19786](https://arxiv.org/abs/2503.19786), §2.3). ERNIE 4.5's FP8 QAT cut fine-tuning
 of the 300B model from 96 to 16 GPUs
 ([release notes](https://github.com/PaddlePaddle/ERNIE/releases/tag/ernie-4.5)). Quantization appears
-in 8 of 43 big-tech postings (hand tally).
+in 8 of the 43 big-tech postings (42 read in full, 1 partly; hand tally).
 
 **How it works.** For one row $w$ of a weight matrix (per-channel scaling: one scale per output
 feature) and $b$ bits, let $q_{\max} = 2^{b-1} - 1$:
@@ -274,7 +274,7 @@ half (printed by `pretrain-eval`; it compares models whatever the tokenizer), th
 width, and the share of the PTQ gap that QAT recovers. The saving is storage, not speed.
 
 **Read next.** [Gemma 3 report](https://arxiv.org/abs/2503.19786) §2.3; [Jacob et al. 2018](https://arxiv.org/abs/1712.05877)
-(the standard fake-quant reference; added by me, not in the notes, not opened for this page).
+(the standard fake-quant reference: it trains with simulated quantization using uint8 weights and activations, an affine scale and zero point per array and moving-average activation ranges; it does not name the straight-through estimator, and the symmetric per-channel scale above is a simpler variant).
 
 ## 5. Batched inference and speculative decoding
 
@@ -285,11 +285,11 @@ prefix. Batching generates for many sequences at once. **Speculative decoding** 
 **draft** model propose several tokens and the **target** model check them in one pass, with an
 accept/reject rule that leaves the output distribution unchanged.
 
-**Why it matters.** GLM-5.2 trains its multi-token-prediction (MTP) head with rejection sampling and
-a total-variation loss and reports mean accepted length rising from 4.56 to 5.47
+**Why it matters.** GLM-5.2 trains its multi-token-prediction (MTP) head and reports mean accepted length rising from 4.56 to 5.47
+in steps: 5.10 with IndexShare and KV sharing, 5.29 with rejection sampling, 5.47 with an end-to-end total-variation loss
 ([blog](https://z.ai/blog/glm-5.2), 16 Jun 2026). Gemma 4 describes a small MTP drafter that attends
 to the main model's KV cache ([arXiv 2607.02770](https://arxiv.org/abs/2607.02770), §2.6). Inference
-engines (vLLM, SGLang) appear in 11 of 43 big-tech and 5 of 34 Chinese postings (`JdBigTech.md`).
+engines (vLLM, SGLang) appear in 11 of the 43 big-tech postings and 5 of 34 Chinese postings (`JdBigTech.md`).
 
 **How it works.** *Batches.* minigpt's `generate` keeps a per-layer cache, and `sample_batch` in
 `reason.py` generates many completions in one call, but its docstring requires prompts of one length.
@@ -297,8 +297,8 @@ Different lengths need **padding** and an **attention mask**: left-pad so each r
 sits at the right edge, give each row its own position ids and mask the pad keys. *Static batching*
 wastes work: a finished row holds its slot until the longest row ends. **Continuous batching** swaps a
 finished sequence for a waiting one at every decode step, which needs per-sequence cache bookkeeping.
-vLLM introduced PagedAttention, which stores the KV cache in fixed-size blocks to avoid fragmentation
-([paper](https://arxiv.org/abs/2309.06180); added by me, not opened); SGLang adds prefix reuse.
+vLLM introduced PagedAttention, which stores the KV cache in fixed-size, non-contiguous blocks to avoid fragmentation and allow sharing
+([paper](https://arxiv.org/abs/2309.06180), read; continuous batching itself comes from Orca, which that paper compares against). SGLang adds prefix reuse, which that paper does not cover.
 
 *Speculative decoding.* The draft proposes $k$ tokens with distribution $q$; the target scores all $k$
 positions in one pass and gives $p$. For each drafted token $x$ in order:
@@ -316,7 +316,7 @@ $$\min(p(x), q(x)) + (1 - Z)\thinspace \frac{\max(0,\ p(x) - q(x))}{1 - Z} = \mi
 because the residual's normaliser $\sum_{x'} \max(0, p - q)$ equals $1 - Z$. With greedy decoding the
 rule is: accept while the draft token equals the target's argmax. If each token is accepted with
 probability $\alpha$, one target pass yields $(1 - \alpha^{k+1}) / (1 - \alpha)$ tokens on average
-([Leviathan et al.](https://arxiv.org/abs/2211.17192), 2022; not opened for this page). An **MTP
+([Leviathan et al.](https://arxiv.org/abs/2211.17192), 2022; algorithm, theorems and proof read; they report 2 to 3 times acceleration on T5-XXL). An **MTP
 head** is an extra module trained to predict tokens two, three, … steps ahead; as the draft it needs
 no second model. minigpt trains MTP with `--mtp-depth`, but the `generate` docstring says "MTP is
 training-only".
@@ -350,15 +350,15 @@ keeping both busy. **Ray** is a Python library that places programs on many mach
 framework teams such as verl, roll, slime" (业界知名RL框架团队（如verl、roll、slime等）, translation
 from the notes); an Nvidia posting lists "VeRL, Slime, SkyRL, OpenRLHF" (N2, `JdBigTech.md`). verl
 appears in 3 of the 34 Chinese postings read (`CnJobs.md`, hand tally). Snapshot of 2026-11-30 (stars
-from a mirror, may lag): verl 24,397; OpenRLHF 10,188; slime 8,885 (`CnRepos.md`).
+from the GitHub API that day): verl 24,412; OpenRLHF 10,191; slime 8,893.
 
-**How it works.** What each couples, as the notes summarise the READMEs:
+What each couples, as the READMEs read on 2026-11-30 describe them:
 
 | Framework | Trainer | Inference engine | Notes |
 |---|---|---|---|
-| [verl](https://github.com/verl-project/verl) | FSDP or Megatron | vLLM or SGLang | HybridFlow dataflow, 3D-HybridEngine ([arXiv 2409.19256](https://arxiv.org/abs/2409.19256), abstract only: 1.53 to 20.57 times throughput) |
-| [slime](https://github.com/THUDM/slime) | Megatron | SGLang | used for GLM-5's asynchronous agent RL |
-| [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) | not recorded | vLLM | Ray-based; has asynchronous agent RL (link added by me) |
+| [verl](https://github.com/verl-project/verl) | FSDP, FSDP2 or Megatron | vLLM, SGLang or Hugging Face | HybridFlow dataflow, 3D-HybridEngine ([arXiv 2409.19256](https://arxiv.org/abs/2409.19256), abstract only: 1.53 to 20.57 times throughput) |
+| [slime](https://github.com/THUDM/slime) | Megatron | SGLang | README: behind GLM-4.5 to GLM-5.3; GLM-5's paper uses it for asynchronous agent RL |
+| [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) | DeepSpeed ZeRO-3 | vLLM | Ray-based; asynchronous training (`--train.async_enable`) and agent RL (`--train.agent_func_path`); its README now recommends NVIDIA's Molt for new work |
 
 A third-party walkthrough of verl's source ([part 6](https://swordlidev.github.io/blog/verl-06-rl-algorithms/),
 2026-04-01, first 300 lines read) says an algorithm there is an advantage estimator plus a policy
@@ -395,7 +395,7 @@ item is one pull request, and "merged or not" is the measurement.
 
 **Why it matters.** Some postings accept open-source work where others want publications. A
 Microsoft Research India posting reads "…or through impactful open-source contributions" (M2,
-`JdBigTech.md`); 8 of 43 big-tech postings mention open-source contributions, and 17 ask for
+`JdBigTech.md`); 8 of the 43 big-tech postings mention open-source contributions, and 17 ask for
 publications. An Anthropic pretraining posting lists "Contributed to open-source LLM frameworks
 (e.g., open_lm, llm-foundry, mesh-transformer-jax)" (A2, 2025-09-30).
 
@@ -406,7 +406,7 @@ pull request is the owner's action.
 
 | Candidate | What it is | Date | State | Note |
 |---|---|---|---|---|
-| [lm-eval #1558](https://github.com/EleutherAI/lm-evaluation-harness/issues/1558) | defer dataset download (small refactor) | 2024-03-11 | open, "good first issue" | last comment 2024-09-09, no recent claimant; best candidate in `GithubSurvey.md` |
+| [lm-eval #1558](https://github.com/EleutherAI/lm-evaluation-harness/issues/1558) | defer dataset download (small refactor) | 2024-03-11 | open, labelled "good first issue" | three comments; one contributor wrote "I have started looking into this" on 2024-05-21, the last comment is 2024-09-09; best candidate in `GithubSurvey.md` |
 | [minimind #620](https://github.com/jingyaogong/minimind/issues/620) | "help wanted: teaching a model 2-digit arithmetic" | 2026-01-07 | open, 20 comments | only title and counts were read; fits minigpt's arithmetic stack |
 | [minimind Discussion #848](https://github.com/jingyaogong/minimind/discussions/848) | add a GRPO inner-update loop or a README note, because the ratio is exactly 1 | 2026-09-07 | open, 1 comment | third-party report; same defect as the ratio check in topic 2 |
 

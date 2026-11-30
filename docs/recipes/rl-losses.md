@@ -173,8 +173,8 @@ Results (greedy accuracy on the fixed eval tasks, n = 50 per digit count, final-
 base 0.68 / 0.62 / 0.30). The 0.28 row is the published cell: a rerun of seed 0 on this branch
 matched `runs/logs/rl_cispo.log` line for line apart from the new `clip` field, so seeds 0 to 3
 are reused. `clip` is the mean over the logged steps (every 10th, 20 per run), averaged over
-seeds; for 0.28 only seed 0 was rerun with the field. The largest logged value in any run is
-0.002.
+seeds; for 0.28 only seed 0 was rerun with the field. That run has a mean clip share of
+0.003; the larger caps have smaller means in the table below.
 
 | Cell (weight cap) | Mean 1 / 2 / 3 digits | 3-digit, seeds 0 / 1 / 2 / 3 | `clip` | vs CISPO 0.28 (1 / 2 / 3 digits) | vs GRPO `mu 4` (1 / 2 / 3 digits) |
 |---|---|---|---|---|---|

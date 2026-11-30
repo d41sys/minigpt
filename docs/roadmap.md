@@ -71,7 +71,7 @@ file that records the commit of every row.
 | BitNet b1.58 | Ternary weights with a straight-through estimator | Microsoft BitNet |
 | Looped transformer | Middle layers of a trained model run twice | GLM-5.4 |
 | N-gram embedding and residual variants | Hashed n-gram table; hyper-connections vs gated residual vs attention over layers | DeepSeek Engram, Qwen3.8, Kimi |
-| Differential attention | Null control: weak small-scale evidence | Differential Transformer |
+| Differential attention | Exploratory comparator; A/A is the negative control | Differential Transformer |
 | Depth as one dial | A preset that sets width, heads and learning rate from depth; 4 depths for a loss-against-compute curve | nanochat |
 
 The Mamba-2 hybrid from an earlier draft is dropped: the gated-delta hybrid covers the same
@@ -97,8 +97,8 @@ Study page: [`study/04-self-improvement.md`](study/04-self-improvement.md). Issu
 An agent proposes one config change, a short training job runs, the paired evaluation is read,
 and a rule fixed in advance keeps or rejects the change. A held-out test that the loop never sees
 gives the final number. Controls: random search with the same budget, and a proposer that changes
-nothing. This is the honest toy version of what labs call recursive self-improvement. No lab
-has published a training technique under that name.
+nothing. This is a small automated research loop, with public precedents such as
+[autoresearch](https://github.com/karpathy/autoresearch), not evidence of autonomous successor training.
 
 ## Rules that stay in force
 
@@ -108,13 +108,13 @@ has published a training technique under that name.
   labelled post hoc.
 - Limits are stated with each result: toy scale, shared GPUs, seed counts.
 
-## Open decisions
+## Scope decisions
 
-| Decision | Options | Blocks |
+| Decision | Status | Consequence |
 |---|---|---|
-| Download an open model of 0.5 to 1B+ parameters | Yes, for the verl or slime run and for the "1B+ parameters" experience that some senior roles ask for; or no | One Track 3 item |
-| Add Chinese to the chat model | Needs a retrained tokenizer and a licence check of the corpora; see [`study/05-other-labs.md`](study/05-other-labs.md) | Nothing planned |
-| Publish weights | TinyStories and Dolly carry share-alike licences that need a look first | Nothing planned |
+| Download an open model | Approved: Qwen3-1.7B, about 3.4 GB of weights | The verl/slime run may proceed in an isolated environment within the shared server's disk budget |
+| Add another language | Approved: Vietnamese with English, instead of Chinese | Train a mixed-language tokenizer and check dataset licences; [issue #85](https://github.com/d41sys/minigpt/issues/85) |
+| Publish weights | Not approved; TinyStories and Dolly carry share-alike terms that need review | Training permission is not permission to release checkpoints |
 
 ## Not planned
 
