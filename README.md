@@ -20,7 +20,7 @@ Each stage of a modern LM pipeline is shown as a small, testable module:
 | Tokenizer | `bpe.py` | byte-level BPE trainer/encoder/decoder, GPT-2 pre-tokenisation regex, JSON save/load, special tokens |
 | Data | `data.py` | sliding-window `(x, y)` next-token dataset |
 | Model | `model.py` | token + learned position embeddings (or RoPE via `--pos-encoding rope`), own causal MHA (optional `F.scaled_dot_product_attention`), pre-LN blocks, GELU MLP, weight-tied head, `generate(temperature, top_k)` with a per-layer KV cache (O(T) per new token instead of O(T²); falls back to crop-and-recompute past the context length). Optional modern block: `--norm rmsnorm`, `--mlp-type swiglu`, grouped-query attention via `--num-kv-heads` |
-| Training | `train.py` | AdamW (decay on 2-D weights only), linear warmup + cosine LR, clip 1.0, periodic eval, best-val checkpoint, device mps → cuda → cpu |
+| Training | `train.py`, `distributed.py`, `manifest.py` | AdamW or Muon, warmup + cosine LR, gradient accumulation or DDP, fp32/bf16/fp16, optional compile/profiler, atomic best/latest checkpoints, exact CPU/CUDA resume with seeded data order and run manifests |
 | Pretrained | `pretrained.py` | HF GPT-2 124M safetensors → `GPTConfig(50257, 1024, 768, 12, 12)`, Conv1D transposes |
 | Classifier | `finetune_cls.py` | head swap to 2 classes; train last block + final LN + head on UCI SMS Spam (balanced, 70/10/20) |
 | SFT | `sft.py` | Alpaca prompt template, prompt tokens masked with `-100` |
@@ -31,7 +31,7 @@ Each stage of a modern LM pipeline is shown as a small, testable module:
 | OPD | `opd.py` | full-vocabulary reverse-KL on-policy distillation, one teacher per operator |
 | CoT monitor | `monitor.py` | lenient grader that can be hacked and a monitor that flags traces whose work disagrees with the answer |
 | RLHF | `rlhf.py` | Bradley-Terry reward model on the policy's own samples, PPO with GAE and a per-token KL penalty |
-| Eval | `evaluate.py` | perplexity, exact match, token F1, likelihood ranking, `Judge` protocol with an offline `MockJudge` and an Ollama LLM judge (1-5), weighted `EvalReport`; `benchmark` scores multiple-choice sets (ARC-Easy, PIQA, OpenBookQA, HellaSwag) by summed option log-probability, with standard errors |
+| Eval | `evaluate.py`, `stats.py`, `leaderboard.py` | perplexity, exact match, token F1, likelihood ranking and judges; item-aligned paired benchmark differences with SE/CI/MDE; fixed-text UTF-8 bits per byte and a provenance ledger |
 
 ## Architecture
 
@@ -80,6 +80,20 @@ Tests: `uv run pytest -q` (CI runs ruff, mypy and pytest on pushes to `main` and
 needs internet and the extras:
 `uv run --extra hf --extra test pytest -m network`.
 
+### Before longer runs
+
+Read the [foundation recipe](docs/recipes/foundation.md) for equal-global-batch DDP,
+resume constraints, profiling and paired evaluation. `last.pt` resumes training; `ckpt.pt`
+remains the best-validation model. Resume needs the same run directory, data, model,
+world size and total-step horizon; MPS and mixed replay loaders are not resumable.
+
+`data-clean` writes a separate cleaned JSONL corpus and audit report; the
+[data hygiene recipe](docs/recipes/data-hygiene.md) explains exact/near deduplication
+and verbatim benchmark-overlap checks. `score-text` and `leaderboard-add` record
+tokenizer-independent scores without treating failed runs as zero. The
+[research log](docs/LOG.md) keeps historical decisions, including null results.
+
+
 ## Results
 
 All numbers come from one run on an Apple-silicon Mac (`device=mps`), seed 0, with the
@@ -98,7 +112,6 @@ Published tokenizer stats and every result below predate the fix that stopped th
 | SFT, Alpaca 900 rows × 3 epochs | train loss | 4.286 → 3.453 |
 | DPO, 300 pairs, β=0.1, 2 epochs | loss at step 1 / epoch 2 mean | 0.6931 (= log 2) / 0.2427; reward accuracy 0.940 |
 | GPT-2 124M parity (network test) | greedy 10 tokens vs HF `transformers` | identical (test passes) |
-| Unit tests | `pytest` | 118 passed, 1 deselected (network) in 9 s on CI |
 
 ### Evaluation pipeline
 
@@ -435,7 +448,7 @@ Three additions made after comparing this repo with [jingyaogong/minimind](https
 
 ### Roadmap and study notes
 
-The next round is planned but not run. [`docs/roadmap.md`](docs/roadmap.md) lists the four tracks, what each item will measure and why it was chosen. The choice rests on a reading of about 135 job postings in full (and about 40 more as excerpts) and the labs' published training reports, summarised in [`docs/job-market.md`](docs/job-market.md). Nothing on these pages is a minigpt result.
+All four roadmap tracks are in scope. Foundation support is implemented; the experiment comparisons remain unrun unless a recipe explicitly reports measurements. [`docs/roadmap.md`](docs/roadmap.md) lists each item and its acceptance criteria. The rationale and dated source-read register are in [`docs/job-market.md`](docs/job-market.md); overlapping posting registers must not be added as unique-job counts.
 
 ![minigpt roadmap: four tracks in order, foundation, architectures, job-specific work and an automated experiment loop, each listing its items and its study page](docs/diagrams/minigpt-roadmap.svg)
 
@@ -466,10 +479,10 @@ minigpt learns from other people's work. The code here is written from scratch, 
 
 | Project | What minigpt takes from it |
 |---|---|
-| [karpathy/nanochat](https://github.com/karpathy/nanochat), [nanoGPT](https://github.com/karpathy/nanoGPT) | Planned: a leaderboard that records the commit, a research log, one depth dial for model size |
+| [karpathy/nanochat](https://github.com/karpathy/nanochat), [nanoGPT](https://github.com/karpathy/nanoGPT) | A commit-linked score ledger and research log. Planned: one depth dial for model size |
 | [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | Planned: the format of the experiment loop (one editable file, a fixed budget, keep or discard) |
 | [karpathy/char-rnn](https://github.com/karpathy/char-rnn) | The tiny-Shakespeare text |
-| [jingyaogong/minimind](https://github.com/jingyaogong/minimind) | The chat-model round, tool-use RL and the single view of the losses. Planned: its design for resume and multi-GPU setup |
+| [jingyaogong/minimind](https://github.com/jingyaogong/minimind) | The chat-model round, tool-use RL, single view of the losses, and resume/multi-GPU design references |
 | [KellerJordan/modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) | Planned: the speedrun block as an architecture arm |
 | [facebookresearch/lingua](https://github.com/facebookresearch/lingua), [pytorch/torchtitan](https://github.com/pytorch/torchtitan) | Planned: one config and one results table across architectures |
 | [verl](https://github.com/verl-project/verl), [THUDM/slime](https://github.com/THUDM/slime) | Planned: one RL run on a named framework |

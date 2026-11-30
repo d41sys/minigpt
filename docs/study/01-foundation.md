@@ -94,19 +94,22 @@ observability, and reproducibility" (Mistral, [Forge](https://jobs.ashbyhq.com/m
 minimind writes a temporary file then `os.replace` and rescales the step when the GPU count changes (its code,
 via the repo survey); [tinybrain](https://github.com/logitcai/tinybrain) ties data order to the seed (README).
 
-**How it works.** What minigpt's `train()` saves today, checked against `train.py`:
+**How it works.** The foundation implementation now distinguishes a best-validation checkpoint
+from the latest resumable state:
 
-| Needed to resume | minigpt today |
+| Needed to resume | minigpt implementation |
 |---|---|
-| Model weights, optimizer state, step | saved (optimizer when passed) |
-| Scheduler, GradScaler | none needed: `get_lr_multiplier` is a pure function of the step; bf16 only |
-| RNG states: Python, NumPy, torch CPU, torch CUDA | not saved, so dropout and sampling would not continue identically |
-| Data position | not saved; `DataLoader(shuffle=True)` draws from the global torch RNG |
+| Model weights, optimizer state, next step | `last.pt`; `ckpt.pt` remains the best-validation model |
+| Scheduler, GradScaler | LR is recomputed from the saved step and unchanged total horizon; fp16 scaler state is saved |
+| RNG states: Python, NumPy, torch CPU, torch CUDA | saved per rank; CPU/CUDA resume only, not MPS |
+| Data position | a seeded, seekable shard sampler stores epoch and consumed position; mixed replay loaders reject resume |
+| Provenance | run manifest plus data fingerprints; incompatible data, settings or world size are rejected |
 
-`ckpt.pt` is the *best-validation* model, written only when validation improves, so it is not a "latest"
-checkpoint. `torch.save` writes straight to the final path, so a kill mid-write leaves a truncated file
-(`data.py` already writes its token cache to a temporary name, then renames). There is no `--resume` flag.
-Atomic write: save to `path.tmp`, `fsync`, then `os.replace`, which leaves the old file or the new, never half.
+The CPU two-process tests cover loss-curve parity and interrupted/resumed training, including
+dropout. These are engineering checks, not evidence that any architecture learns better.
+The [foundation recipe](../recipes/foundation.md) gives the CLI and its constraints.
+Checkpoint writes use a temporary file and atomic replacement, so an interruption does not
+replace an existing checkpoint with a partially written file.
 
 ```
 def batch_rows(seed, k, B, N):                    # k = global batch index, N rows, B per batch

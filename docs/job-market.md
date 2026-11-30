@@ -17,8 +17,8 @@ Five research reports. Four are groups of postings; the fifth is a cross-check.
 | Group | Companies read | Postings read in full | Counts |
 |---|---|---|---|
 | Frontier labs | Anthropic, OpenAI | 46: 24 Anthropic, 22 OpenAI. The Anthropic Fellows Programme (A18, a 4-month programme, not a job) is among the 24 | by hand, ±1 |
-| Big tech | xAI, Google / DeepMind, Microsoft, Meta, Apple, Amazon, NVIDIA | The report says 43 in full plus 1 partial (Apple A7). Its register lists 42 in full plus that 1 partial (xAI 9, Google 10, Microsoft 5, Meta 4, Apple 6, Amazon 4, NVIDIA 4) | by hand; a skill counts once per posting, required or preferred |
-| Startups and other labs | 28 boards: Mistral, Cohere, Together, Fireworks, Thinking Machines, Baseten, Modal, Perplexity, Liquid AI, Cursor, Cognition, Hugging Face, Scale, Aleph Alpha, Poolside, Sakana, LG, Upstage, Preferred Networks, plus single postings at ByteDance Seed, Alibaba Qwen and Tencent Hunyuan | requirement text seen for about 55 postings. The summary says "about 9 read in full"; the register's "Read" column lists 15 full reads | lower bounds, from snippets of up to about 800 characters |
+| Big tech | xAI, Google / DeepMind, Microsoft, Meta, Apple, Amazon, NVIDIA | 42 in full plus 1 partial (Apple A7), 43 rows in the register: xAI 9, Google 10, Microsoft 5, Meta 4, Apple 7 (6 full), Amazon 4, NVIDIA 4. The report's text says "43 in full plus 1 partial", which the register does not support; its tallies and degree split use all 43 | by hand; a skill counts once per posting, required or preferred |
+| Startups and other labs | 28 boards: Mistral, Cohere, Together, Fireworks, Thinking Machines, Baseten, Modal, Perplexity, Liquid AI, Cursor, Cognition, Hugging Face, Scale, Aleph Alpha, Poolside, Sakana, LG, Upstage, Preferred Networks, plus single postings at ByteDance Seed, Alibaba Qwen and Tencent Hunyuan | Register: 15 full reads (14 marked "full", plus Scale's single read) and 43 postings seen only as requirement sections, 58 in all. The report's summary says "about 55" with "about 9 read in full". The ByteDance, Qwen and Tencent postings here may also be in the Chinese-labs group; they were not de-duplicated | lower bounds, from snippets of up to about 800 characters |
 | Chinese labs | DeepSeek, Moonshot, MiniMax, Zhipu, StepFun, ByteDance Seed, Alibaba Qwen, Tencent Hunyuan, Baidu, iFlytek, JD, Kuaishou, Xiaomi, Meituan | 34 in full, plus 3 recursive-self-improvement (RSI) roles | by hand, ±2 is noise |
 | Cross-check | Anthropic, OpenAI, DeepMind, Cohere, Mistral, Hugging Face, Meta | 30 in full | by keyword judgement |
 
@@ -57,8 +57,9 @@ How to read the counts:
 
 ### Where the reports disagree
 
-- Big tech: "43 in full plus 1 partial" in the text, 42 plus 1 in the register. Startups: "about
-  9" full reads in the text, 15 in the register. I give both and use neither as a denominator.
+- Big tech: "43 in full plus 1 partial" in the report's text; the register has 42 full plus 1 partial
+  (43 rows). Startups: "about 9" full reads in the text, 15 in the register. This page uses the register
+  counts and says what each count covers.
 - DeepSeek listing: the startups report saw 34 roles, with about 10 LLM-related and titles only. The
   Chinese-labs report saw 32 and could not reproduce 34. 13 of the 32 are in AI-core categories.
 - The startups report lists Moonshot, Zhipu and StepFun as unread and Baidu as not searched. The
@@ -72,7 +73,7 @@ How to read the counts:
 Each cell is a count of postings that name the skill. "–" means the report did not tally it. A and O
 split the frontier count into Anthropic (of 24) and OpenAI (of 22).
 
-| Skill | Frontier (46) | Big tech (43) | Startups, others (about 55) | China (34) | Cross-check (30) |
+| Skill | Frontier (46 read) | Big tech (43 rows: 42 full, 1 partial) | Startups, others (about 55 seen; 15 full) | China (34 read) | Cross-check (30) |
 |---|---|---|---|---|---|
 | RL and post-training | 18 (A12, O6); RLHF named 6 | 24; reward model or preference 11 | ≈12 | 21 | 12 |
 | Evals, benchmarks, graders | 20 (A10, O10) | 17 | ≈10 | 11 | 16 |
@@ -173,8 +174,8 @@ and the report does not say which one holds the quote, the link is the company's
 | Group | Degree and experience as counted in the report |
 |---|---|
 | Frontier (46) | 1 of 46 states an advanced degree as a qualification (Anthropic A14: "Advanced degree (MS or PhD) in Computer Science, Machine Learning, or a related field"). Anthropic A11 lists one under "good fit". A PhD appears with "or research experience" or "or equivalent" in 3 OpenAI roles (O5, O12, O18). 0 make publications mandatory. Anthropic's default is a "Bachelor's degree or an equivalent combination of education, training, and/or experience". Stated years: 5-10+ (A5), 5+ (A11), 4+ (A9), 2+ (OpenAI O5); 8+ preferred in A17 and A23; Staff-level roles: A11, A17, A20, A23 |
-| Big tech (43) | 16 want an MS or PhD, usually with "or equivalent experience". 27 want a bachelor's degree or state none. All 9 xAI postings state no degree, apart from X9's bachelor's. xAI's senior model roles (X2, X5) require "1B+ parameters". NVIDIA seniority is 6-12+ years, mostly managers |
-| Startups, others (about 55) | PhD required: 1 (Modal Research Post-Training). PhD or Master's: Scale. Master's: Sakana ("Master's degree or equivalent experience"), LG, Tencent ("硕士及以上学历"). Bachelor's or equivalent: Thinking Machines (most), Fireworks, Baseten. Cursor's senior version needs "3+ years of hands-on experience training or post-training large neural networks (1B+ parameters)" |
+| Big tech (43) | 16 of the 43 register rows want an MS or PhD, usually with "or equivalent experience". 27 want a bachelor's degree or state none. All 9 xAI postings state no degree, apart from X9's bachelor's. xAI's senior model roles (X2, X5) require "1B+ parameters". NVIDIA seniority is 6-12+ years, mostly managers |
+| Startups, others (about 55 seen) | PhD required: 1 (Modal Research Post-Training). PhD or Master's: Scale. Master's: Sakana ("Master's degree or equivalent experience"), LG, Tencent ("硕士及以上学历"). Bachelor's or equivalent: Thinking Machines (most), Fireworks, Baseten. Cursor's senior version needs "3+ years of hands-on experience training or post-training large neural networks (1B+ parameters)" |
 | China (34) | About 11 state 硕士 or higher (Zhipu, Moonshot RL Infra, iFlytek, Kuaishou, the Qwen VL role among them). About 7 state 本科 or higher. DeepSeek's research roles state no degree |
 
 ### Roles the startups report calls realistic without a PhD
@@ -230,8 +231,10 @@ Sakana postings were read in full on the lab's own page (P); the DeepSeek line i
   technical staff".
 - **Sakana AI, RSI Lab** ([posting](https://sakana.ai/careers/member-of-technical-staff-rsi-lab/)):
   "redesigning the AI development process itself with AI." Tokyo, English, visa help offered.
-- **DeepSeek Frontier** ([Ivyea 2372](https://jobs.ivyea.com/jobs/2372), T):
-  "自进化、auto research、AI for AI、optimizer" (self-evolution, auto research, AI for AI, optimizer).
+- **DeepSeek Frontier** ([Ivyea 2372](https://jobs.ivyea.com/jobs/2372), T): the research group's
+  scope is "持续学习、模型自进化、下一代模型架构、下一代学习算法" (continual learning, model
+  self-evolution, next-generation architectures and learning algorithms). The bonus list includes
+  "self-evolve、auto research、AI for AI" (the posting's own English terms).
 
 ## 6. Skill to minigpt: what exists, what is planned, what stays missing
 
@@ -307,8 +310,8 @@ claim any report makes.
 <summary>Answers</summary>
 
 1. 46 (24 Anthropic, 22 OpenAI), counted by hand to ±1; a skill counts once per posting.
-2. Big tech: 43 in full in the text, 42 in the register. Startups: "about 9" full reads in the text,
-   15 in the register.
+2. Big tech: the report's text says 43 in full plus 1 partial, but the register has 42 in full plus 1
+   partial (43 rows). Startups: "about 9" full reads in the text, 15 in the register.
 3. Degrees (本科, 硕士, 博士) and tool names (verl, slime, Megatron, SGLang, MinHash). Also
    competition medals and school rank.
 4. GPU kernels, safety and red-teaming, models above 1B parameters, peer-reviewed publications.

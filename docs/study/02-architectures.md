@@ -25,8 +25,8 @@ configs and the reports named in each cell. The last row rests mostly on abstrac
 |---|---|---|
 | Settled | RMSNorm, gated SiLU MLP, RoPE with YaRN, GQA | Every config read uses RMSNorm and a gated SiLU-family MLP ([Qwen3.5-397B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B/raw/main/config.json), [Kimi K3](https://huggingface.co/moonshotai/Kimi-K3/raw/main/config.json), [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json), [SmolLM3](https://huggingface.co/HuggingFaceTB/SmolLM3-3B/raw/main/config.json) and others). GQA is the default; DeepSeek, GLM, Kimi and Mistral Small 4 use latent attention (MLA). minigpt has these as flags |
 | Now common | Muon; fine-grained MoE; changed residual streams | Muon: [DeepSeek V4](https://arxiv.org/abs/2606.19348), [GLM-5](https://arxiv.org/abs/2602.15763), [Kimi K2](https://arxiv.org/abs/2507.20534), [Qwen3.8](https://raw.githubusercontent.com/QwenLM/Qwen3.8-Flash-Next/main/tech_report.pdf). MoE: 128 to 896 routed experts, 1 to 2 shared; DeepSeek, GLM, Kimi and MiniMax configs show bias-based balancing, Qwen an auxiliary loss. Residual streams changed in 2026 by DeepSeek (mHC), Qwen (Gated Residual) and Kimi (AttnRes) |
-| Contested | Cutting long-context cost; MLA against GQA; Muon against AdamW at small scale | Three families: gated-delta (linear) layers (Qwen, Kimi, Olmo Hybrid); learned sparse attention (DeepSeek, GLM, MiniMax); local-global windows (Gemma, gpt-oss, Olmo 3). GLM-5 compared sliding-window, gated-delta and sparse attention and chose sparse; MiniMax moved from linear (M1) to block-sparse (M3). Reports partly read, several abstract only |
-| Weak small-scale evidence | nGPT, Differential Transformer, Titans, KAN, MoE as a wall-clock win | nGPT claims 4 to 20 times fewer steps ([abstract](https://arxiv.org/abs/2410.01131)); no third-party reproduction found. Differential Transformer: section 3(h). Titans: a [reimplementation](https://arxiv.org/abs/2510.09551) found it "does not always outperform" baselines, on non-language tasks. KAN: the MLP wins at matched parameters and FLOPs except on symbolic formulas ([paper](https://arxiv.org/abs/2407.16674)). MoE: better per step in the [nanochat log](https://raw.githubusercontent.com/karpathy/nanochat/master/dev/LOG.md), but MFU fell from about 46% to 35% at depth 18, so it lost on wall clock |
+| Contested | Cutting long-context cost; MLA against GQA; Muon against AdamW at small scale | Three families: gated-delta (linear) layers (Qwen, Kimi, Olmo Hybrid); learned sparse attention (DeepSeek, GLM, MiniMax); local-global windows (Gemma, gpt-oss, Olmo 3). GLM-5 compared sliding-window and gated-delta variants in a 9B test, validated sparse attention (DSA) separately, and chose sparse; MiniMax moved from linear (M1) to block-sparse (M3). Reports partly read, several abstract only |
+| Weak small-scale evidence | nGPT, Differential Transformer, Titans, KAN, MoE as a wall-clock win | nGPT claims 4 to 20 times fewer steps, growing with context length (4, 10 and 20 times at 1k, 4k and 8k tokens, on 0.5B and 1B models; [paper](https://arxiv.org/abs/2410.01131), abstract and results); no third-party reproduction found. Differential Transformer: section 3(h). Titans: a [reimplementation](https://arxiv.org/abs/2510.09551) found it "does not always outperform established baselines due to chunking", though its neural memory "consistently improves performance compared to attention-only models", on masked language modelling, time-series forecasting and recommendation. KAN: the MLP wins at matched parameters and FLOPs except on symbolic formulas ([paper](https://arxiv.org/abs/2407.16674)). MoE: better per step in the [nanochat log](https://raw.githubusercontent.com/karpathy/nanochat/master/dev/LOG.md), but MFU fell from about 46% to 35% at depth 18, so it lost on wall clock |
 
 A small-scale preprint draws the lesson for Track 2: a single-seed difference of 0.02 nats "carries no
 information about the architecture" ([Rudy Labs](https://rudylabs.ai/papers/differential-attention-small-scale/)). The comparison must be able to say "no difference".
@@ -136,9 +136,9 @@ for each head block B of a fused matrix:  O_B = NS(momentum_B) * scale(shape of 
 tuned per cell; a leave-one-out over the five tricks only if the bundle beats the MDE. The stress test follows
 Qwen3.8: constant rate at 1, 2 and 4 times the best; count loss spikes (a step above the 201-step rolling median
 by more than 0.1); log gradient-norm p99.9 and maximum logit; compare Muon, per-head Muon and per-head Muon with
-QK-clip (minigpt's `c_attn` is one fused q/k/v matrix, so the split must be written). For scale, Qwen's AdamW spiked
-183 times per 10k steps at 4 times, while its Muon runs never reached the clipping threshold and Muon with Gated
-Residual had no spikes. Cost: 40 to 60 lines, no kernels.
+QK-clip (minigpt's `c_attn` is one fused q/k/v matrix, so the split must be written). For scale, at 4 times the best rate Qwen's AdamW spiked
+183 times per 10k steps and crossed the gradient-norm clipping threshold (0.5) on 213 of 19,932 steps, while neither Muon run
+ever crossed it (that is the gradient clip, not QK-clip) and Muon with Gated Residual had no spikes. Cost: 40 to 60 lines, no kernels.
 
 **Read next.** [Muon is Scalable for LLM Training](https://arxiv.org/abs/2502.16982) (abstract, 3 min); Qwen3.8 report sections 3.1 and 3.3 ([PDF](https://raw.githubusercontent.com/QwenLM/Qwen3.8-Flash-Next/main/tech_report.pdf), about 15 min); [Keller Jordan's Muon post](https://kellerjordan.github.io/posts/muon/).
 
@@ -151,8 +151,8 @@ to every earlier token. The remaining attention layer keeps exact token-level lo
 **Why it matters.** Qwen3.5 and Qwen3.8 use 3:1 GDN to attention; Kimi K3 uses 3 KDA (a finer-gated GDN) to 1
 gated MLA; Olmo Hybrid swaps Olmo 3's sliding-window layers for GDN. In the Qwen3.8 report, three 28-layer
 25B-A3B models (400B tokens at 4K context, then 80B at 32K) average over nine benchmarks: full attention 49.87,
-sliding-window hybrid 51.15, GDN hybrid 53.81. Small-scale evidence is thin: Olmo Hybrid reports about 2 times
-token efficiency at 7B but a fit "not statistically conclusive", implying about 1.3 times at 1B ([abstract only](https://arxiv.org/abs/2604.03444)).
+sliding-window hybrid 51.15, GDN hybrid 53.81; the report notes these comparisons do not isolate which component causes each gain. Small-scale evidence is thin:
+Olmo Hybrid's 7B matches Olmo 3 7B on MMLU with 49% fewer training tokens, but its scaling-law fits use models of 60M to 1B parameters and only the data-efficiency coefficient is statistically clear (about 1.3 times fewer tokens at 1B, projected to about 1.9 times at 70B); the other two coefficients are "not statistically conclusive" ([paper](https://arxiv.org/abs/2604.03444), introduction, sections 2.3 and 4.1 read).
 
 **How it works.** Per head, a state $S\in\mathbb{R}^{d_k\times d_v}$; $q$ and $k$ are L2-normalised; decay
 $\alpha_t$ and write strength $\beta_t$ lie in $(0,1)$ and come from the input (Qwen3.8 report, equations 1
@@ -168,7 +168,7 @@ for t in range(T):
 ```
 
 Compactly, $S_t = \alpha_t(I-\beta_t k_tk_t^{\top})S_{t-1} + \beta_t k_tv_t^{\top}$: decay erases fast, and the delta term
-corrects one association instead of piling up outer products. A short convolution and an output gate are added; training uses a chunked parallel form, not this loop.
+corrects one association instead of piling up outer products. The Gated Delta Networks paper stores the state as $d_v\times d_k$, so its formula is the transpose of this one; $\alpha_t$ multiplies both the old state and the delta term in both. A short convolution and an output gate are added; training uses a chunked parallel form, not this loop.
 
 **What goes wrong.**
 - A finite state cannot copy arbitrary text exactly, which is why one layer in four stays attention.
@@ -179,7 +179,7 @@ corrects one association instead of piling up outer products. A short convolutio
 adjusted), equal tokens, three paired seeds, bits per byte; plus a synthetic recall test at several times the
 training context (none exists yet). Cost: 100 to 150 lines for the chunked rule. Survey hypothesis: a gain within noise at 20M.
 
-**Read next.** Qwen3.8 report section 2.1.1 ([PDF](https://raw.githubusercontent.com/QwenLM/Qwen3.8-Flash-Next/main/tech_report.pdf), about 10 min); [Gated Delta Networks](https://arxiv.org/abs/2412.06464) (abstract, 2 min); [Kimi Linear](https://arxiv.org/abs/2510.26692) (abstract only).
+**Read next.** Qwen3.8 report section 2.1.1 ([PDF](https://raw.githubusercontent.com/QwenLM/Qwen3.8-Flash-Next/main/tech_report.pdf), about 10 min); [Gated Delta Networks](https://arxiv.org/abs/2412.06464) (abstract, 2 min); [Kimi Linear](https://arxiv.org/abs/2510.26692) (abstract and introduction).
 
 ### (c) Dense against MoE at equal active parameters
 
@@ -220,13 +220,11 @@ and tokens per second reported separately. Survey hypothesis: per-step win holds
 hidden ones, all at once. The masked fraction is drawn at random, so one model learns every masking
 rate. Text is generated by starting from all masks and revealing tokens over several passes.
 
-**Why it matters.** Diffusion promises parallel decoding. Gemini Diffusion reports 1,479 tokens per second but 40.4
-on GPQA against 56.5 for an autoregressive sibling; the open DiffusionGemma trails its twin on MMLU-Pro (77.6
-against 82.6) (Gemma 4 blog, partly read). [LLaDA](https://arxiv.org/abs/2502.09992) is competitive with LLaMA-3 8B; MDLM "approaches" autoregressive
-perplexity at GPT-2 scale ([abstract](https://arxiv.org/abs/2406.07524)). The compute gap is contested: 16 times was revised to 12.8 (exact likelihood),
-7.8 (block 32) and 3.0 (block 4) ([abstract only](https://arxiv.org/abs/2610.17590)), and diffusion wins when data is repeated ([abstract only](https://arxiv.org/abs/2507.15857)).
+**Why it matters.** Diffusion promises parallel decoding. Gemini Diffusion reports 1,479 tokens per second (excluding 0.84 s of overhead); against Gemini 2.0 Flash-Lite it scores 40.4 on GPQA Diamond against 56.5, but 23.3 against 20.0 on AIME 2025 and about the same on several code benchmarks ([page](https://deepmind.google/models/gemini-diffusion/), read). The open DiffusionGemma trails its autoregressive twin on MMLU-Pro (77.6
+against 82.6; [Gemma 4 blog](https://huggingface.co/blog/gemma4), read). [LLaDA](https://arxiv.org/abs/2502.09992) (8B, 2.3T tokens) is competitive with LLaMA-3 8B Base in in-context learning and slightly behind LLaMA-3 8B Instruct after fine-tuning (abstract, introduction and results); MDLM "approaches" autoregressive
+perplexity at GPT-2 scale ([abstract](https://arxiv.org/abs/2406.07524)). The compute gap is contested: a 16 times figure was revised to 12.8 (exact likelihood), 7.8 (block 32) and 3.0 (block 4), while the same paper's ELBO-scored reproduction gives 17.8, which is the setting this plan's bits per byte uses ([abstract and Figure 1](https://arxiv.org/abs/2610.17590)). Another paper finds diffusion wins "when compute is abundant but data is scarce", that is, with repeated data ([abstract only](https://arxiv.org/abs/2507.15857)).
 
-**How it works.** With a linear schedule a token is masked with probability $t$. The loss is the negative
+**How it works.** Mask each token with probability $t$ (MDLM calls $\alpha_t=1-t$ its "log-linear" schedule). The loss is the negative
 evidence lower bound (NELBO), an upper bound on negative log-likelihood:
 
 $$\mathcal{L} = \mathbb{E}_{t\sim U(0,1)}\enspace \mathbb{E}_{x_t}\Big[\frac{1}{t}\sum_{i:\enspace x_t^i=[\mathrm{MASK}]} -\log p_\theta\big(x_0^i \mid x_t\big)\Big]$$
@@ -260,10 +258,9 @@ values carry $\log_2 3 \approx 1.58$ bits. The model trains from scratch under t
 full-precision "latent" copy of each weight for the optimizer. This is quantization-aware training
 (QAT): the forward pass sees the quantized weights.
 
-**Why it matters.** Ternary matrix products need no multiplications, so memory, latency and energy fall.
-The [paper](https://arxiv.org/abs/2402.17764) claims parity with a same-size float model (abstract); [2B4T](https://arxiv.org/abs/2504.12285) trains 2B parameters on 4T tokens.
-Spectra ([TriLM](https://arxiv.org/abs/2407.12327), 99M to 3.9B, 300B tokens, third party) found the 3.9B model matches its float twin and
-reproduced BitNet at 1.1B (survey summary of abstracts). Nothing read shows parity below about 1B.
+**Why it matters.** Ternary matrix products need almost no multiplications (the paper's wording), so memory, latency and energy fall.
+The [paper](https://arxiv.org/abs/2402.17764) says its models match float baselines "starting from a 3B size": perplexity 9.91 against 10.04 at 3B, but 12.87 against 12.33 at 700M and 11.29 against 11.25 at 1.3B (Table 1, 100B training tokens; read). [2B4T](https://arxiv.org/abs/2504.12285) trains 2B parameters on 4T tokens and reports being "on par with leading open-weight, full-precision LLMs of similar size".
+Spectra ([TriLM](https://arxiv.org/abs/2407.12327), 99M to 3.9B, 300B tokens, third party; abstract and appendix tables read) finds that above 1B parameters TriLM beats its float and post-training-quantized counterparts "for a given bit size", and that its 3.9B matches the float 3.9B. Its own 1.1B BitNet replication fell between BitNet's reported 700M and 1.3B scores. At small scale the gap grows: LAMBADA perplexity 172.0 for TriLM against 85.0 for float at 99M, and a six-task average of 43.5 against 44.3.
 
 **How it works.** The absmean quantizer (BitNet b1.58 paper, equations 1 to 3) and a straight-through
 estimator (STE): quantize in the forward pass, treat the quantizer as the identity in the backward pass.
@@ -281,13 +278,13 @@ def bitlinear(x, W):                        # W: full-precision latent weight
 **What goes wrong.**
 - Fake quantization is slower than bf16 and plain PyTorch has no ternary kernel: only loss can be tested, not speed or memory.
 - Latent weights near zero flip between $0$ and $\pm1$ on tiny updates. Watch the share of zeros and of flips per step.
-- At 20M parameters each weight carries more of the function than in a 2B model. [INFERENCE] The survey expects the gap to the float baseline to be largest here. "Equal parameters" also hides unequal bits.
+- At 20M parameters each weight carries more of the function than in a 2B model, and Spectra's 99M and 390M results show a larger gap to float than at 3.9B (above). [INFERENCE] The gap should be largest here. "Equal parameters" also hides unequal bits.
 
 **What we will measure in minigpt.** Every `Linear` in the blocks becomes `bitlinear` (embedding and head stay float, as is usual),
 same tokens, three paired seeds, bits per byte; report the gap to the float baseline, the share of zeros and the size in bits.
 It also covers the QAT half of quantization on [page 3](03-post-training-and-serving.md). Cost: about 50 lines.
 
-**Read next.** [BitNet b1.58](https://arxiv.org/abs/2402.17764) (section 2, 10 min); [Spectra](https://arxiv.org/abs/2407.12327) (abstract only); [2B4T](https://arxiv.org/abs/2504.12285) (abstract only).
+**Read next.** [BitNet b1.58](https://arxiv.org/abs/2402.17764) (section 2, 10 min); [Spectra](https://arxiv.org/abs/2407.12327) (abstract and appendix tables); [2B4T](https://arxiv.org/abs/2504.12285) (abstract and method).
 
 ### (f) Looped transformer made by continued training
 
@@ -296,9 +293,9 @@ does not train a looped model from scratch: it loops a middle group of layers of
 with a learned gate per pass that sets how much that pass writes into the residual stream.
 
 **Why it matters.** The [GLM-5.4 post](https://z.ai/blog/glm-5.4) (read in full) loops 28 layers of the GLM-5 base twice. It says looped models
-trained from scratch "still lag behind unshared models under the same pre-training compute", hence the
+trained from scratch "still lag behind unshared models under the same pre-training compute budget", hence the
 adaptation. On a 30B model with identical parameters and about 10% more training compute, the loop gained
-on math, science and long context and cut output length by 10 to 14%. Weights are not released. Others,
+on math, science and long context and cut average output length by 10 to 14% on most benchmarks. Weights are not released. Others,
 abstract only: [Huginn](https://arxiv.org/abs/2502.05171) (3.5B, 800B tokens), [Ouro](https://arxiv.org/abs/2510.25741) (1.4B and 2.6B, 7.7T tokens). An [ARC Prize analysis](https://arcprize.org/blog/hrm-analysis) found a
 plain transformer of the same size within about 5 points of HRM; the outer refinement loop did the work.
 
@@ -314,9 +311,7 @@ for k in range(K):                          # K = 2
 y = coda(h)                                 # layers after the loop, run once
 ```
 
-The blog says direct overwriting makes activation norms blow up across passes, and that trained gates end
-up small on pass one and open on pass two. The plan initialises $g_1\approx1$, $g_2\approx0$, so training
-starts at the baseline loss (our design; GLM does not state its initialisation).
+The blog says directly overwriting hidden states makes activation norms blow up across passes, and that each pass has independent per-token gates. After training, the first pass "writes conservatively with small gate values" and the second opens the gates to write full updates; on harder tokens the first pass writes more aggressively. The plan initialises $g_1\approx1$, $g_2\approx0$, so training starts at the baseline loss. That initialisation is our design, and it is the opposite of the pattern GLM reports after training; GLM does not state its initialisation or the gate's formula.
 
 **What goes wrong.**
 - Norm growth across passes without gates; the blog names it as the first problem it solved.
@@ -386,17 +381,16 @@ declared. Cost (my estimate): about 30 lines for the table, 40 per residual vari
 
 **Read next.** Qwen3.8 report sections 2.2 and 2.3 ([PDF](https://raw.githubusercontent.com/QwenLM/Qwen3.8-Flash-Next/main/tech_report.pdf), about 20 min); [Engram](https://arxiv.org/abs/2601.07372) (section 2, 15 min); [Attention Residuals](https://arxiv.org/abs/2603.15031) (section 3, 10 min).
 
-### (h) Differential attention as a null control
+### (h) Differential attention as an exploratory comparator
 
 **What it is.** Each attention head computes two softmax attention maps and subtracts one from the other,
 scaled by a learned number. The idea: subtraction cancels attention that every token pays to irrelevant
-context. Here it is not expected to win. It is a control for the method.
+context. Here it is an exploratory comparator: the A/A pair is the negative control, and differential attention is a published method that may really help, so a win is not an error by itself.
 
-**Why it matters.** The [Differential Transformer](https://arxiv.org/abs/2410.05258) reports gains at 3B parameters and 1T tokens (abstract; scale from the
-survey). The [Rudy Labs preprint](https://rudylabs.ai/papers/differential-attention-small-scale/) (read; single author) started both variants from identical weights and data order. At 30M
-parameters and 100M tokens the paired validation-loss difference was $-0.016\pm0.023$ nats over four reruns, from $-0.038$ to
-$+0.017$, with one sign flip. At 162M and 2B tokens differential attention had 0.111 nats lower training loss but 0.035
-higher validation loss. The authors say this refutes nothing at the paper's scale.
+**Why it matters.** The [Differential Transformer](https://arxiv.org/abs/2410.05258) (ICLR 2025) reports gains at 3B parameters and 1T tokens (abstract and section 3). The Rudy Labs preprint (single author; read through its [Zenodo record](https://doi.org/10.5281/zenodo.21570478) and source repository, because [the paper's site](https://rudylabs.ai/papers/differential-attention-small-scale/) could not be opened) started both variants from identical weights and data order. At 30M
+parameters and 100M tokens the mean paired validation-loss difference was $-0.016\pm0.023$ nats over four reruns (negative: differential attention lower), from $-0.038$ to
+$+0.017$, with one sign flip; the original seed-0 difference was $-0.020$. At 162M and 2B tokens, one seed, differential attention had 0.111 nats lower training loss but 0.035
+higher validation loss (3.362 against 3.326). The authors say this refutes nothing at the paper's scale. The 30M mean leans slightly towards differential attention, so the preprint does not show a null.
 
 **How it works.** Split the query and key projections into halves $(Q_1,Q_2)$ and $(K_1,K_2)$:
 
@@ -408,12 +402,11 @@ so either larger $W_Q,W_K$ or half the heads at equal parameters.
 
 **What goes wrong.**
 - Convention bugs: the Rudy Labs authors found two against the reference code (an interleaved head-pair split and a RoPE mismatch).
-- A one-seed win is easy to find; that is the point of the control (section 2.2). Lower training loss can also be memorisation, as at 162M.
+- A one-seed win is easy to find (section 2.2), and so is a one-seed loss. Lower training loss can also be memorisation, as at 162M.
 - Matching parameters needs a choice (fewer heads or wider projections) that can decide the result. Fix and record it first.
 
-**What we will measure in minigpt.** Two nulls: the A/A run, which gives $s_d$, then differential attention at matched
-parameters, three paired seeds. The plan is that the method reports "no measurable difference" for both; a win would mean
-a false-positive problem, and the other arms' wins could not be trusted. Cost: about 25 lines.
+**What we will measure in minigpt.** The A/A run, the negative control: it gives $s_d$ and should report "no measurable difference"; if it does not, the harness has a false-positive problem and the other arms' wins could not be trusted. Then differential attention at matched
+parameters, three paired seeds, as an exploratory comparator with no predicted sign. Cost: about 25 lines.
 
 **Read next.** [Rudy Labs preprint](https://rudylabs.ai/papers/differential-attention-small-scale/) (about 15 min); [Differential Transformer](https://arxiv.org/abs/2410.05258) (abstract, 2 min).
 
@@ -442,8 +435,8 @@ Can you answer these before running anything?
 2. With three paired seeds, how many standard deviations of the paired difference must an effect be to be detected, and which run measures that spread first?
 3. Write the Muon update for one weight matrix. What does QK-clip do to $W_q$ and $W_k$, and why must the stress test run without QK-norm?
 4. Why must the looped model be compared with a baseline also trained for the extra steps?
-5. What is the MDLM loss for a linear schedule, and why is its bits per byte only an upper bound?
-6. Why is differential attention in the plan if no source expects it to win at 20M parameters?
+5. What is the MDLM loss for $\alpha_t = 1-t$, and why is its bits per byte only an upper bound?
+6. What does the A/A pair do that differential attention cannot, and what role does differential attention have in the plan?
 
 <details>
 <summary>Answers</summary>
@@ -453,6 +446,6 @@ Can you answer these before running anything?
 3. $U=G+\mu M$, $O=\mathrm{NS}(U)$, $W\leftarrow(1-\eta\lambda)W-\eta r\sqrt{\max(n,m)}\thinspace O$; Newton–Schulz pushes the singular values of $U$ towards 1. QK-clip multiplies both by $\sqrt{\tau/S_{\max}}$ when the largest logit exceeds $\tau$; QK-norm already bounds logits, so nothing would be left to clip. [INFERENCE]
 4. Continued training adds tokens. Without a continued, unlooped baseline the loop is credited for the extra steps.
 5. $\mathbb{E}_t\thinspace \mathbb{E}_{x_t}\big[\tfrac1t\sum_{\text{masked}}-\log p_\theta\big]$. It is a negative ELBO, so it is at least the true negative log-likelihood.
-6. As a null control: a published method with weak small-scale evidence. A reported win would reveal a false-positive problem.
+6. The A/A pair is the negative control: it measures $s_d$ and must show no difference. Differential attention is an exploratory comparator with published gains at 3B and an unclear sign at small scale, so a win could be a real effect to be confirmed with more seeds, not a false positive by itself.
 
 </details>
