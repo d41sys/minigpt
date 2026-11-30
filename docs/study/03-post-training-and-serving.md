@@ -106,7 +106,7 @@ The notes list asynchronous agent RL as convergent across GLM-5, Kimi K3, MiniMa
 **How it works.** With ratio $\rho_t$ and advantage $A$, the per-token loss is
 
 ```math
-\ell_t = -\min\big(\rho_t A,\ \mathrm{clip}(\rho_t,\ 1-\epsilon_{\mathrm{low}},\ 1+\epsilon_{\mathrm{high}})\,A\big),
+\ell_t = -\min\big(\rho_t A,\ \mathrm{clip}(\rho_t,\ 1-\epsilon_{\mathrm{low}},\ 1+\epsilon_{\mathrm{high}})\thinspace A\big),
 \qquad \rho_t = \frac{\pi_\theta(y_t \mid x, y_{\lt t})}{\pi_{\mathrm{old}}(y_t \mid x, y_{\lt t})}
 ```
 
@@ -183,7 +183,7 @@ efficiency" for small models ([arXiv 2505.09388](https://arxiv.org/abs/2505.0938
 **How it works.** minigpt's `opd` minimises, at every completion position of the student's own
 sample, the full-vocabulary reverse KL (`src/minigpt/opd.py`, `docs/algorithms.md` row D1):
 
-$$\mathcal{L} = \sum_{v} p_s(v)\,\big[\log p_s(v) - \log p_t(v)\big]$$
+$$\mathcal{L} = \sum_{v} p_s(v)\thinspace \big[\log p_s(v) - \log p_t(v)\big]$$
 
 with $p_s$ and $p_t$ the student and teacher next-token distributions on the same prefix. GLM-5's
 sampled-token form is minigpt's `--estimator token`. Multi-teacher `opd` already routes each prompt
@@ -249,7 +249,7 @@ forward pass ("fake quantization") and sends gradients to $w$. Rounding has zero
 everywhere, so the **straight-through estimator (STE)** treats it as the identity inside the clip
 range:
 
-$$\frac{\partial \hat w}{\partial w} \approx \mathbb{1}\big[\,\lvert w / s \rvert \le q_{\max}\,\big]$$
+$$\frac{\partial \hat w}{\partial w} \approx \mathbb{1}\big[\thinspace \lvert w / s \rvert \le q_{\max}\thinspace \big]$$
 
 With the max-abs scale nothing falls outside the range, so the gradient passes unchanged; the
 indicator matters when the scale is clipped or learned. Ternary uses $q_{\max} = 1$ and the mean
@@ -311,7 +311,7 @@ distribution is kept.* Let $Z = \sum_{x'} \min(p(x'), q(x'))$, the chance that a
 accepted. The chance of emitting $x$ is the chance it was proposed and accepted, $\min(p(x), q(x))$,
 plus the chance of a rejection, $1 - Z$, times the residual's mass at $x$:
 
-$$\min(p(x), q(x)) + (1 - Z)\,\frac{\max(0,\ p(x) - q(x))}{1 - Z} = \min(p(x), q(x)) + \max(0,\ p(x) - q(x)) = p(x)$$
+$$\min(p(x), q(x)) + (1 - Z)\thinspace \frac{\max(0,\ p(x) - q(x))}{1 - Z} = \min(p(x), q(x)) + \max(0,\ p(x) - q(x)) = p(x)$$
 
 because the residual's normaliser $\sum_{x'} \max(0, p - q)$ equals $1 - Z$. With greedy decoding the
 rule is: accept while the draft token equals the target's argmax. If each token is accepted with

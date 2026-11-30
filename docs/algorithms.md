@@ -66,7 +66,7 @@ step. $\rho_t = \exp(\ell_t - \ell_t^{\text{old}})$. $\sigma$ is the sigmoid.
 
 ### Supervised: S1, S3, S5
 
-$$\mathcal{L} = -\frac{\sum_t m_t \, \ell_t}{\sum_t m_t}$$
+$$\mathcal{L} = -\frac{\sum_t m_t \thinspace  \ell_t}{\sum_t m_t}$$
 
 Cross-entropy with `ignore_index=-100`, so the mean runs over every unmasked token of the batch
 (`model.py:GPTModel.forward`). S1 masks nothing; S3 masks the prompt; S5 is a two-class
@@ -108,13 +108,13 @@ $\beta \log(\pi_\theta / \pi_{\text{ref}})$ replaced by a separate network's out
 
 Per-token reward, with the reward-model score $s_\phi$ added on the last completion token $T$:
 
-$$r_t = -\beta\,(\ell_t - \ell_t^{\text{ref}})\,m_t + s_\phi \cdot \mathbb{1}[t = T]$$
+$$r_t = -\beta\thinspace (\ell_t - \ell_t^{\text{ref}})\thinspace m_t + s_\phi \cdot \mathbb{1}[t = T]$$
 
 $\hat A_t$ is GAE over $r_t$ and the value head's $V_t$ ($\gamma = 1$, $\lambda = 0.95$), then
 whitened over the masked tokens: $\hat A \leftarrow (\hat A - \mu) / \sqrt{\mathrm{var} + 10^{-8}}$.
 The return $R_t = \hat A_t + V_t$ is taken before whitening.
 
-$$\mathcal{L} = -\frac{\sum_t m_t \min\big(\rho_t \hat A_t,\ \mathrm{clip}(\rho_t, 1 \pm \epsilon)\hat A_t\big)}{\sum_t m_t} + c_v \cdot \tfrac12\,\overline{\max\big((V_t - R_t)^2,\ (V^{\text{old}}_t + \mathrm{clip}(V_t - V^{\text{old}}_t, \pm\epsilon_v) - R_t)^2\big)}$$
+$$\mathcal{L} = -\frac{\sum_t m_t \min\big(\rho_t \hat A_t,\ \mathrm{clip}(\rho_t, 1 \pm \epsilon)\hat A_t\big)}{\sum_t m_t} + c_v \cdot \tfrac12\thinspace \overline{\max\big((V_t - R_t)^2,\ (V^{\text{old}}_t + \mathrm{clip}(V_t - V^{\text{old}}_t, \pm\epsilon_v) - R_t)^2\big)}$$
 
 Here $\beta = 0.02$, $\epsilon = \epsilon_v = 0.2$, $c_v = 0.1$, two epochs of minibatches of 16. The
 KL is a reward (the single-sample estimator $\ell_t - \ell_t^{\text{ref}}$), not a loss term. The
@@ -129,7 +129,7 @@ $$A_i = \frac{r_i - \bar r}{\mathrm{std}(r) + 10^{-4}}$$
 Loss, with $k_3 = e^{d} - d - 1$ and $d = \ell_t^{\text{ref}} - \ell_t$ (non-negative, 0 when the
 policy equals ref):
 
-$$\mathcal{L} = -\mathrm{agg}_{i,t}\Big[\, m_t \big( S_t - \beta \, k_3 \big) \Big], \qquad S_t = \min\big(\rho_t A_i,\ \mathrm{clip}(\rho_t,\, 1-\epsilon,\, 1+\epsilon_{h})\, A_i\big)$$
+$$\mathcal{L} = -\mathrm{agg}_{i,t}\Big[\thinspace  m_t \big( S_t - \beta \thinspace  k_3 \big) \Big], \qquad S_t = \min\big(\rho_t A_i,\ \mathrm{clip}(\rho_t,\thinspace  1-\epsilon,\thinspace  1+\epsilon_{h})\thinspace  A_i\big)$$
 
 The surrogate $S_t$ and the aggregation `agg` are the flags:
 
@@ -137,7 +137,7 @@ The surrogate $S_t$ and the aggregation `agg` are the flags:
 |---|---|
 | `--policy-loss ppo` | $S_t$ as above |
 | `--policy-loss gspo` | one ratio per sequence, $s_i = \exp\big(\frac{1}{\sum_t m_t}\sum_t m_t (\ell_t - \ell_t^{\text{old}})\big)$, in $\min(s_i A_i,\ \mathrm{clip}(s_i, 1-\epsilon, 1+\epsilon_h) A_i)$ |
-| `--policy-loss cispo` | $S_t = \mathrm{sg}\big(\mathrm{clip}(\rho_t, 1-\epsilon, 1+\epsilon_h)\big)\, A_i\, \ell_t$ |
+| `--policy-loss cispo` | $S_t = \mathrm{sg}\big(\mathrm{clip}(\rho_t, 1-\epsilon, 1+\epsilon_h)\big)\thinspace  A_i\thinspace  \ell_t$ |
 | `--loss-agg seq-mean` | $\frac{1}{N}\sum_i \frac{1}{\lvert y_i \rvert}\sum_t(\cdot)$, $N$ = rows |
 | `--loss-agg token-sum` | $\frac{1}{N}\sum_i \frac{1}{L_{\max}}\sum_t(\cdot)$, $L_{\max}$ = `max_new_tokens` |
 | `--loss-agg token-mean` | $\sum_{i,t}(\cdot) \big/ \sum_{i,t} m_t$ over the batch |
@@ -145,7 +145,7 @@ The surrogate $S_t$ and the aggregation `agg` are the flags:
 | `--advantage batch` | $A_i = (r_i - \bar r) / (\mathrm{std}_{\text{batch}}(r - \bar r) + 10^{-4})$, std over all centred values of the batch |
 | `--advantage rloo` | $A_i = \frac{G}{G-1}(r_i - \bar r) = r_i - \mathrm{mean}(r_{-i})$ |
 | `--no-std-norm` | $A_i = r_i - \bar r$ |
-| `--unbiased-kl` | $k_3 \leftarrow \rho_t\, k_3$, with $\rho_t$ **not** detached (the code multiplies by `ratio`, which carries gradient) |
+| `--unbiased-kl` | $k_3 \leftarrow \rho_t\thinspace  k_3$, with $\rho_t$ **not** detached (the code multiplies by `ratio`, which carries gradient) |
 | `--clip-eps-high` | sets $\epsilon_h$; default $\epsilon_h = \epsilon$ |
 | `--ref-reset-every N` | every $N$ steps `ref.load_state_dict(policy.state_dict())` and a fresh optimizer |
 
@@ -155,14 +155,14 @@ so the clip only fires from the second inner step on.
 
 ### Reward sources for GRPO: G10 to G13
 
-Base reward $r = \mathbb{1}[\text{answer correct}] + 0.1\,\mathbb{1}[\text{format exact}]$
+Base reward $r = \mathbb{1}[\text{answer correct}] + 0.1\thinspace \mathbb{1}[\text{format exact}]$
 (`grpo.py:default_reward`). Each shaper adds to it:
 
-$$\text{G10: } -\min\!\Big(1,\ \frac{k(b)\, n_{\text{think}}}{30}\Big),\quad k(b) = k_0\, e^{-(b - b_{\min})/(0.25\,\overline{\Delta b})}$$
+$$\text{G10: } -\min\Big(1,\ \frac{k(b)\thinspace  n_{\text{think}}}{30}\Big),\quad k(b) = k_0\thinspace  e^{-(b - b_{\min})/(0.25\thinspace \overline{\Delta b})}$$
 
-$$\text{G11, K1.5: } w\,\lambda_i,\ \ \lambda_i = \tfrac12 - \tfrac{\lvert y_i \rvert - \min}{\max - \min}\ (\text{correct}),\ \ \min(0, \lambda_i)\ (\text{wrong}),\ \ 0 \text{ if all lengths tie}$$
+$$\text{G11, K1.5: } w\thinspace \lambda_i,\ \ \lambda_i = \tfrac12 - \tfrac{\lvert y_i \rvert - \min}{\max - \min}\ (\text{correct}),\ \ \min(0, \lambda_i)\ (\text{wrong}),\ \ 0 \text{ if all lengths tie}$$
 
-$$\text{G11, K3: } r_i \leftarrow -1 \text{ if } n_{\text{think},i} > \tau(\text{step})\, b_0 \text{, correct or not}; \qquad \text{G6 overlong: } \max\!\Big(-1,\ \frac{L_{\max} - L_{\text{cache}} - \lvert y_i \rvert}{L_{\text{cache}}}\Big) \text{ above } L_{\max} - L_{\text{cache}}$$
+$$\text{G11, K3: } r_i \leftarrow -1 \text{ if } n_{\text{think},i} > \tau(\text{step})\thinspace  b_0 \text{, correct or not}; \qquad \text{G6 overlong: } \max\Big(-1,\ \frac{L_{\max} - L_{\text{cache}} - \lvert y_i \rvert}{L_{\text{cache}}}\Big) \text{ above } L_{\max} - L_{\text{cache}}$$
 
 $$\text{G12: } w \prod_{\text{steps}} \sigma(z_s) \quad (z_s = \text{the PRM's logit at step } s;\ 0 \text{ if malformed}), \qquad \text{G13: } \mathbb{1}[\text{answer string} \subset \text{completion}]$$
 
@@ -171,12 +171,12 @@ $$\text{G12: } w \prod_{\text{steps}} \sigma(z_s) \quad (z_s = \text{the PRM's l
 Position-wise, with $p_s, p_t$ the student and teacher next-token distributions at the same
 prefix (the student's own sample), and the mean over completion positions:
 
-$$\text{D1: } \sum_v p_s(v)\,[\log p_s(v) - \log p_t(v)], \qquad \text{D2: } \sum_v p_t(v)\,[\log p_t(v) - \log p_s(v)]$$
+$$\text{D1: } \sum_v p_s(v)\thinspace [\log p_s(v) - \log p_t(v)], \qquad \text{D2: } \sum_v p_t(v)\thinspace [\log p_t(v) - \log p_s(v)]$$
 
 The gradient goes through $p_s$ at each prefix, not through the sampling of the prefix. D3 replaces
 the sum over $v$ by the one sampled token $y_t$:
 
-$$\mathcal{L}_{\text{D3}} = -\frac{1}{\sum m}\sum_t m_t \,\mathrm{clip}\big(\mathrm{sg}(\log p_t(y_t) - \ell_t),\ \pm r_{\max}\big)\,\ell_t, \qquad r_{\max} = 5$$
+$$\mathcal{L}_{\text{D3}} = -\frac{1}{\sum m}\sum_t m_t \thinspace \mathrm{clip}\big(\mathrm{sg}(\log p_t(y_t) - \ell_t),\ \pm r_{\max}\big)\thinspace \ell_t, \qquad r_{\max} = 5$$
 
 D4 is plain cross-entropy (S1 on completions) on the teacher's samples. D5 splits the batch by
 operator, computes D1 against that operator's teacher, and weights each part by its share of
@@ -189,7 +189,7 @@ per task, in verifier order (O1: correct and well-formed) or by descending RM sc
 `(best, worst)` pairs with `strict_pair`, by `labeler_score` (accuracy + format, 0 to 2), then
 applies P1.
 
-$$\text{V1: } -\tfrac{1}{n}\sum \big[\, y \log \sigma(z) + (1 - y)\log(1 - \sigma(z)) \,\big]$$
+$$\text{V1: } -\tfrac{1}{n}\sum \big[\thinspace  y \log \sigma(z) + (1 - y)\log(1 - \sigma(z)) \thinspace \big]$$
 
 $z$ is the head's logit at the last token of each step (PRM, label: that step is right; steps after
 the first error are unlabeled) or at the last token of the sequence (ORM, label: the answer is
