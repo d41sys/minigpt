@@ -1,5 +1,6 @@
 import json
 import math
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
@@ -68,3 +69,32 @@ def test_data_clean_command_writes_filtered_corpus_and_report(tmp_path: Path) ->
     args.func(args)
     assert [json.loads(row)["text"] for row in output.read_text().splitlines()] == [text]
     assert json.loads(report.read_text())
+
+
+def test_generate_speculative_uses_the_mtp_heads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tok = BPETokenizer()
+    tok.initialize()
+    monkeypatch.setattr(cli, "load_tokenizer", lambda: tok)
+    monkeypatch.setattr(cli, "get_device", lambda: torch.device("cpu"))
+    torch.manual_seed(0)
+    config = GPTConfig(
+        vocab_size=tok.vocab_size, context_length=16, d_model=16, num_layers=1, num_heads=2
+    )
+    ckpt = tmp_path / "mtp.pt"
+    save_checkpoint(ckpt, GPTModel(GPTConfig(**{**asdict(config), "mtp_depth": 2})), None, 0, 0.0)
+    plain = tmp_path / "plain.pt"
+    save_checkpoint(plain, GPTModel(config), None, 0, 0.0)
+
+    def run(path: Path, *flags: str) -> str:
+        argv = ["generate", "--checkpoint", str(path), "--prompt", "ab", "--max-tokens", "8"]
+        args = cli.build_parser().parse_args([*argv, "--temperature", "0", *flags])
+        args.func(args)
+        return capsys.readouterr().out
+
+    greedy = run(ckpt)
+    assert run(ckpt, "--speculative") == greedy  # greedy speculative is the target's greedy text
+    assert run(ckpt, "--speculative", "--draft-depth", "1") == greedy
+    with pytest.raises(ValueError, match="mtp_depth"):
+        run(plain, "--speculative")

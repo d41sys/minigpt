@@ -83,11 +83,19 @@ from minigpt.grpo import (
 )
 from minigpt.guard import build_evals, format_runs, run_seed, train_policy
 from minigpt.hygiene import CleanConfig, HygieneError, clean_jsonl, format_summary
+from minigpt.inference import generate_speculative
 from minigpt.leaderboard import append_record, git_commit, score_text
 from minigpt.lora import apply_lora, merge_lora
 from minigpt.manifest import build_manifest, file_sha256, write_manifest
 from minigpt.merge import task_arithmetic
-from minigpt.model import GPTConfig, GPTModel, MoEFeedForward, count_parameters
+from minigpt.model import (
+    CONTINUE_FIELDS,
+    GPTConfig,
+    GPTModel,
+    MoEFeedForward,
+    count_parameters,
+    load_continued,
+)
 from minigpt.monitor import lenient_reward, rollout_monitor, summarize_hack
 from minigpt.opd import train_opd
 from minigpt.pretrain_compare import compare, format_report, load_records
@@ -382,23 +390,96 @@ ARCH_FIELDS = (
     "csa_window",
     "moe_bias_rate",
     "moe_balance_alpha",
+    "qk_norm",
+    "value_embeddings",
+    "residual_scalars",
+    "logit_softcap",
+    "muon_per_head",
+    "qk_clip",
+    "causal",
+    "loop_count",
+    "loop_start",
+    "loop_end",
+    "weight_quant",
+    "activation_bits",
+    "residual_type",
+    "ngram_buckets",
+    "ngram_layer",
 )
+
+
+class _Unset(int):
+    """Default of a size flag: lets `apply_depth` tell "left alone" from "typed explicitly"."""
+
+
+DEPTH_SIZE_FLAGS = ("num_layers", "d_model", "num_heads")
 
 
 def add_arch_args(s: argparse.ArgumentParser) -> None:
     for name in ARCH_FIELDS:
         default = getattr(GPTConfig, name)
-        s.add_argument("--" + name.replace("_", "-"), type=type(default), default=default)
+        flag = "--" + name.replace("_", "-")
+        if isinstance(default, bool):  # `type=bool` would read "--flag False" as true
+            s.add_argument(flag, action=argparse.BooleanOptionalAction, default=default)
+        else:
+            s.add_argument(flag, type=type(default), default=default)
     s.add_argument("--d-ff", type=int, default=0, help="FFN width; 0 = 4 d_model (8/3 for swiglu)")
     s.add_argument("--moe-dense-first", action="store_true", help="keep layer 0 dense")
+    s.add_argument(
+        "--depth",
+        type=int,
+        default=0,
+        help="size preset: --num-layers = depth, --d-model = 64 * depth, --num-heads = d-model / "
+        "64 (depth 12 = GPT-2 small shape); any of those flags given explicitly wins",
+    )
+    s.set_defaults(**{n: _Unset(s.get_default(n)) for n in DEPTH_SIZE_FLAGS})
 
 
-def arch_kwargs(args: argparse.Namespace) -> dict[str, Any]:
+def apply_depth(args: argparse.Namespace) -> None:
+    """Resolve `--depth` into the size flags, then turn every size default into a plain int."""
+    if not hasattr(args, "depth"):
+        return
+    if args.depth < 0:
+        sys.exit("--depth must be >= 0")
+    if args.depth and getattr(args, "init", None):
+        sys.exit("--depth cannot change a model loaded with --init; its config comes from there")
+    if args.depth:
+        if isinstance(args.num_layers, _Unset):
+            args.num_layers = args.depth
+        if isinstance(args.d_model, _Unset):
+            args.d_model = 64 * args.depth
+        if isinstance(args.num_heads, _Unset):
+            args.num_heads = max(1, int(args.d_model) // 64)
+    for name in DEPTH_SIZE_FLAGS:
+        setattr(args, name, int(getattr(args, name)))
+
+
+def arch_kwargs(args: argparse.Namespace, bidirectional: bool = False) -> dict[str, Any]:
+    """GPTConfig kwargs from the arch flags; `--no-causal` only makes sense for diffusion."""
+    if not args.causal and not bidirectional:
+        sys.exit("--no-causal builds a bidirectional model: only masked-diffusion training uses it")
     return {
         **{f: getattr(args, f) for f in ARCH_FIELDS},
         "d_ff": args.d_ff,
         "moe_dense_first": args.moe_dense_first,
     }
+
+
+def continued_arch_overrides(args: argparse.Namespace) -> dict[str, Any]:
+    """Arch flags to put on an `--init` checkpoint's config via `model.load_continued`.
+
+    Only `CONTINUE_FIELDS` (loop, qk_clip, ...) may differ from the defaults; any other changed
+    flag exits, since the checkpoint's architecture would silently override it.
+    """
+    changed = {
+        f: getattr(args, f) for f in ARCH_FIELDS if getattr(args, f) != getattr(GPTConfig, f)
+    }
+    bad = sorted(set(changed) - CONTINUE_FIELDS)
+    if args.d_ff or args.moe_dense_first:
+        bad += ["d_ff" if args.d_ff else "moe_dense_first"]
+    if bad:
+        sys.exit(f"--init keeps the checkpoint's architecture; cannot change {bad}")
+    return changed
 
 
 def cmd_pretrain(args: argparse.Namespace) -> None:
@@ -419,7 +500,14 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         raise ValueError("--init and --resume are mutually exclusive")
     initial_checkpoint = resume or args.init
     if initial_checkpoint:
-        model = load_model(require(Path(initial_checkpoint), "pretrain"))
+        if args.init:  # continued pretraining: new-feature flags (loop, qk-clip, ...) may differ
+            model, fresh = load_continued(
+                require(Path(args.init), "pretrain"), **continued_arch_overrides(args)
+            )
+            if fresh and distributed.is_main():
+                print(f"freshly initialised parameters: {len(fresh)} tensors")
+        else:
+            model = load_model(require(Path(initial_checkpoint), "pretrain"))
         cfg = model.config
         if cfg.vocab_size != tok.vocab_size:
             raise ValueError("checkpoint vocabulary does not match the tokenizer")
@@ -1944,10 +2032,30 @@ def cmd_generate(args: argparse.Namespace) -> None:
     prompt = format_prompt(args.prompt) if args.chat else args.prompt
     x = torch.tensor([tok.encode(prompt)], dtype=torch.long, device=device)
     eos = tok.eos_token_id if args.chat else None
-    out = model.generate(
-        x, args.max_tokens, temperature=args.temperature, top_k=args.top_k, eos_token_id=eos
-    )
-    ids = out[0].tolist()
+    if args.speculative:  # drafts with the model's MTP heads; same distribution as `generate`
+        result = generate_speculative(
+            model,
+            x[0].tolist(),
+            args.max_tokens,
+            eos_id=eos,
+            temperature=args.temperature,
+            top_k=args.top_k,
+            seed=args.seed,
+            depth=args.draft_depth,
+        )
+        stats = result.stats
+        rate = "n/a" if stats.acceptance_rate is None else f"{stats.acceptance_rate:.3f}"
+        print(
+            f"speculative: {stats.generated_tokens} tokens in {stats.target_forwards} target "
+            f"forwards, draft acceptance {rate}",
+            file=sys.stderr,
+        )
+        ids = result.sequence
+    else:
+        out = model.generate(
+            x, args.max_tokens, temperature=args.temperature, top_k=args.top_k, eos_token_id=eos
+        )
+        ids = out[0].tolist()
     if args.chat:  # the reply only, up to <|endoftext|>
         ids = [t for t in ids[x.size(1) :] if t != tok.eos_token_id]
     print(tok.decode(ids))
@@ -2570,6 +2678,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="wrap --prompt in the instruction template, stop at <|endoftext|>, print the reply",
     )
+    s.add_argument(
+        "--speculative",
+        action="store_true",
+        help="speculative decoding with the checkpoint's MTP heads (needs mtp_depth > 0)",
+    )
+    s.add_argument(
+        "--draft-depth", type=int, default=None, help="MTP heads to draft with (default: all)"
+    )
     s.set_defaults(func=cmd_generate)
 
     s = sub.add_parser("benchmark", help="zero-shot multiple-choice accuracy with standard errors")
@@ -2620,6 +2736,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     global TOKENIZER_PATH
     args = build_parser().parse_args(argv)
+    apply_depth(args)
     TOKENIZER_PATH = Path(args.tokenizer)
     if args.command == "pretrain":
         distributed.init_distributed()
