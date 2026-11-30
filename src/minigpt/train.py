@@ -23,7 +23,13 @@ from torch.utils.data import DataLoader
 
 from minigpt import distributed as dd
 from minigpt.data import shard_sampler
-from minigpt.model import GPTConfig, GPTModel, count_parameters
+from minigpt.model import (
+    CausalSelfAttention,
+    CompressedSparseAttention,
+    GPTConfig,
+    GPTModel,
+    count_parameters,
+)
 
 
 def get_device() -> torch.device:
@@ -52,14 +58,14 @@ def newton_schulz(m: torch.Tensor, fast_steps: int = 8, final_steps: int = 2) ->
     M <- a M + b (M M^T) M + c (M M^T)^2 M with `NS_FAST` coefficients, then `NS_FINAL` ones.
     Runs on the short side (transposed if tall) so M M^T is the small Gram matrix.
     """
-    x: torch.Tensor = m / (m.norm() + 1e-7)
-    tall = x.shape[0] > x.shape[1]
+    x: torch.Tensor = m / (m.norm(dim=(-2, -1), keepdim=True) + 1e-7)
+    tall = x.shape[-2] > x.shape[-1]
     if tall:
-        x = x.transpose(0, 1)
+        x = x.transpose(-2, -1)
     for a, b, c in [NS_FAST] * fast_steps + [NS_FINAL] * final_steps:
-        gram = x @ x.transpose(0, 1)
+        gram = x @ x.transpose(-2, -1)
         x = a * x + (b * gram + c * gram @ gram) @ x
-    return x.transpose(0, 1) if tall else x
+    return x.transpose(-2, -1) if tall else x
 
 
 class Muon(Optimizer):
@@ -68,6 +74,10 @@ class Muon(Optimizer):
     Per 2-D weight W (n x m): Nesterov momentum, hybrid Newton-Schulz, update scaled by
     sqrt(max(n, m)) * rms so its RMS is `rms` (Liu et al. 2025, Moonlight: lets an AdamW learning
     rate be reused; V4 uses 0.18), then decoupled weight decay: W <- W (1 - lr wd) - lr O.
+
+    A param group with `split_rows = r` orthogonalises each block of r consecutive rows on its
+    own and scales by sqrt(max(r, m)): the fused q/k/v matrix then gets one update per head
+    (GLM-5 "Muon split"; the fused layout is [q heads, k heads, v heads] with r = head_dim).
     """
 
     def __init__(
@@ -79,7 +89,14 @@ class Muon(Optimizer):
         rms: float = 0.18,
     ) -> None:
         super().__init__(
-            params, {"lr": lr, "momentum": momentum, "weight_decay": weight_decay, "rms": rms}
+            params,
+            {
+                "lr": lr,
+                "momentum": momentum,
+                "weight_decay": weight_decay,
+                "rms": rms,
+                "split_rows": 0,
+            },
         )
 
     @torch.no_grad()
@@ -91,9 +108,16 @@ class Muon(Optimizer):
                     continue
                 buf = self.state[p].setdefault("momentum_buffer", torch.zeros_like(p))
                 buf.mul_(mu).add_(p.grad)
-                update = newton_schulz(p.grad.add(buf, alpha=mu))
+                update = p.grad.add(buf, alpha=mu)
+                rows = group.get("split_rows", 0)  # absent in groups of older checkpoints
+                if rows:
+                    update = newton_schulz(update.view(-1, rows, p.shape[1])).reshape(p.shape)
+                    size = max(rows, p.shape[1])
+                else:
+                    update = newton_schulz(update)
+                    size = max(p.shape)
                 p.mul_(1.0 - lr * group["weight_decay"])
-                p.add_(update, alpha=-lr * group["rms"] * max(p.shape) ** 0.5)
+                p.add_(update, alpha=-lr * group["rms"] * size**0.5)
 
 
 class MuonAdamW(Optimizer):
@@ -134,16 +158,24 @@ def configure_optimizers(
 
     AdamW applies weight decay to 2D matrix weights (embeddings, linear layers) and excludes 1D
     biases and layer normalizations. With Muon (DeepSeek-V4 report section 2.4) every 2D weight
-    outside the embeddings and any parameter named `*head*`, `*router*` or `*hc_*` (LM and value
-    heads, MoE gate, mHC) moves to Muon; the rest stays on AdamW with everything 1D. Muon reuses
-    `weight_decay` and `learning_rate`.
+    outside the embeddings and any parameter named `*head*`, `*router*`, `*hc_*`, `*loop_*` or
+    `*ab_proj*` (LM and value heads, MoE gate, mHC / gated residual, loop gates, GDN decay and
+    write projection) moves to Muon; the rest stays on AdamW with everything 1D. Muon reuses
+    `weight_decay` and `learning_rate`. With `model.config.muon_per_head` the fused q/k/v weight
+    `attn.c_attn.weight` forms its own Muon group that orthogonalises every head block separately.
     """
     if optim not in ("adamw", "muon"):
         raise ValueError(f"unknown optimizer {optim!r}: expected 'adamw' or 'muon'")
+    cfg: Any = getattr(model, "config", None)  # a bare nn.Module has none
+    per_head = bool(getattr(cfg, "muon_per_head", False))
+    if per_head and optim != "muon":
+        raise ValueError("muon_per_head needs optim='muon'")
+    head_dim = cfg.d_model // cfg.num_heads if per_head else 0
     embeddings = {
         id(p) for m in model.modules() if isinstance(m, nn.Embedding) for p in m.parameters()
     }
     muon_params: list[torch.nn.Parameter] = []
+    split_params: list[torch.nn.Parameter] = []
     decay_params: list[torch.nn.Parameter] = []
     no_decay_params: list[torch.nn.Parameter] = []
 
@@ -151,8 +183,11 @@ def configure_optimizers(
         if not param.requires_grad:
             continue
         hidden = param.dim() == 2 and id(param) not in embeddings
-        hidden = hidden and not any(key in name for key in ("head", "router", "hc_"))
-        if optim == "muon" and hidden:
+        keys = ("head", "router", "hc_", "loop_", "ab_proj")
+        hidden = hidden and not any(key in name for key in keys)
+        if optim == "muon" and hidden and per_head and name.endswith("attn.c_attn.weight"):
+            split_params.append(param)
+        elif optim == "muon" and hidden:
             muon_params.append(param)
         elif param.dim() >= 2:
             decay_params.append(param)
@@ -166,7 +201,58 @@ def configure_optimizers(
     adamw = AdamW(optim_groups, lr=learning_rate, betas=betas, eps=eps)
     if optim == "adamw":
         return adamw
-    return MuonAdamW(Muon(muon_params, lr=learning_rate, weight_decay=weight_decay), adamw)
+    groups: list[dict[str, Any]] = [{"params": muon_params}] if muon_params else []
+    if per_head:
+        if not split_params:
+            raise ValueError("muon_per_head found no attn.c_attn.weight to split")
+        groups.append({"params": split_params, "split_rows": head_dim})
+    muon = Muon(groups or muon_params, lr=learning_rate, weight_decay=weight_decay)
+    return MuonAdamW(muon, adamw)
+
+
+def dense_attentions(model: nn.Module) -> list[CausalSelfAttention]:
+    """Dense attention modules: the ones that measure (and QK-clip) their attention maximum."""
+    return [
+        m
+        for m in model.modules()
+        if isinstance(m, CausalSelfAttention) and not isinstance(m, CompressedSparseAttention)
+    ]
+
+
+@torch.no_grad()
+def apply_qk_clip(model: nn.Module, tau: float) -> torch.Tensor:
+    """QK-clip (Kimi K2 report section 2.1) from the logits measured since the last call.
+
+    Each dense attention module records, per head, the max of q.k / sqrt(d) over every token pair
+    seen in training forwards. The maxima are all-reduced (MAX) across ranks first, so every
+    replica clips identically and stays equal. A head with maximum S > tau gets
+    gamma = tau / S and its q and k rows of the fused `c_attn` (weight and bias) are scaled by
+    sqrt(gamma): its logits become exactly tau. A grouped-query k head serves several q heads and
+    takes the smallest gamma of its group (a head may then shrink a little more than needed).
+    `tau <= 0` only reads and resets the maxima. Returns the largest measured logit (0 if none).
+    """
+    attns = [m for m in dense_attentions(model) if m.max_logit is not None]
+    if not attns:
+        return torch.zeros(())
+    peaks = torch.stack([m.max_logit for m in attns if m.max_logit is not None])
+    dd.all_reduce(peaks, "max")
+    for m, s in zip(attns, peaks, strict=True):
+        m.max_logit = None
+        if tau <= 0:
+            continue
+        gamma = tau / s.clamp(min=tau)  # (heads,), 1 where the head is within tau
+        k_gamma = gamma.view(m.kv_heads, -1).min(dim=1).values
+        scale = torch.cat(
+            (
+                gamma.sqrt().repeat_interleave(m.head_dim),
+                k_gamma.sqrt().repeat_interleave(m.head_dim),
+                torch.ones(m.kv_dim, device=s.device),  # v rows are untouched
+            )
+        )
+        m.c_attn.weight.mul_(scale.unsqueeze(1).to(m.c_attn.weight.dtype))
+        if m.c_attn.bias is not None:
+            m.c_attn.bias.mul_(scale.to(m.c_attn.bias.dtype))
+    return peaks.max()
 
 
 def get_lr_multiplier(
@@ -467,6 +553,7 @@ def train(
     profile_trace: str | Path | None = None,
     resume: str | Path | None = None,
     stop_after: int | None = None,
+    log_max_logit: bool = False,
 ) -> dict[str, Any]:
     """Execute pretraining loop.
 
@@ -494,6 +581,11 @@ def train(
     checkpoints and, with `compile_model`, the first step), tokens/s, CUDA peak memory and
     `flops_per_token`; `mfu` is set only when `peak_flops` (FLOP/s of ONE device at this dtype)
     is given.
+
+    With `model.config.qk_clip` > 0 every optimizer step is followed by QK-clip (`apply_qk_clip`);
+    `log_max_logit` adds that step's largest attention logit to each history row. Both measure
+    the explicit attention scores, so they skip the fused SDPA kernel in training forwards and
+    cannot be combined with `compile_model`.
     """
     if max_steps < 1 or grad_accum_steps < 1 or eval_interval < 1 or warmup_steps < 0:
         raise ValueError(
@@ -523,6 +615,15 @@ def train(
     model.to(device)
     model.train()
     cfg = model.config
+    track = cfg.qk_clip > 0 or log_max_logit
+    attns = dense_attentions(model) if track else []
+    if track and not attns:
+        raise ValueError("qk_clip and log_max_logit need dense attention modules")
+    if track and compile_model:
+        raise ValueError("qk_clip and log_max_logit cannot run under compile_model")
+    for m in attns:
+        m.track_logits = True
+    peak = torch.zeros(())
 
     optimizer = configure_optimizers(
         model, weight_decay=weight_decay, learning_rate=learning_rate, optim=optim
@@ -545,6 +646,7 @@ def train(
         "min_lr_ratio": min_lr_ratio,
         "dtype": precision,
         "world_size": world,
+        "log_max_logit": log_max_logit,
     }
     data = _data_descriptor(train_loader)
 
@@ -688,6 +790,8 @@ def train(
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=grad_clip)
             scaler.step(optimizer)
             scaler.update()
+            if track:
+                peak = apply_qk_clip(model, cfg.qk_clip)  # the raw model: DDP/compile wrap a copy
             if moe:  # per-rank expert load moved route_bias differently on each rank
                 for name, buf in model.named_buffers():
                     if name.endswith("route_bias"):
@@ -711,14 +815,15 @@ def train(
                         if val_loader is not None
                         else mean_loss.item()
                     )
-                    history.append(
-                        {
-                            "step": float(step),
-                            "train_loss": float(mean_loss.item()),
-                            "val_loss": float(val_loss),
-                            "lr": float(current_lr),
-                        }
-                    )
+                    row = {
+                        "step": float(step),
+                        "train_loss": float(mean_loss.item()),
+                        "val_loss": float(val_loss),
+                        "lr": float(current_lr),
+                    }
+                    if log_max_logit:
+                        row["max_logit"] = float(peak)
+                    history.append(row)
                     # Selecting on one noisy train batch is meaningless, so only val can pick best.
                     if val_loader is not None and val_loss < best_val_loss:
                         best_val_loss = val_loss
@@ -749,6 +854,10 @@ def train(
     if peak_flops is not None and tokens_per_second is not None:
         mfu = tokens_per_second / world * per_token / peak_flops
     dd.barrier()  # rank 0 has finished writing before any rank returns
+
+    for m in attns:  # leave the model as found: only qk_clip keeps the measurement on
+        m.track_logits = cfg.qk_clip > 0
+        m.max_logit = None
 
     return {
         "history": history,

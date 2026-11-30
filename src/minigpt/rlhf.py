@@ -241,7 +241,7 @@ class ActorCritic(nn.Module):
     def forward(self, idx: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Token logits `(B, T, V)` and state values `(B, T)`."""
         h = self.gpt.hidden_states(idx)
-        logits: torch.Tensor = self.gpt.lm_head(h)
+        logits: torch.Tensor = self.gpt.output_logits(h)
         values: torch.Tensor = self.value_head(h).squeeze(-1)
         return logits, values
 
