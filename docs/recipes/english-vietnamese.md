@@ -126,3 +126,23 @@ measurable difference; seed 3 drives this.
 tokens (about 85%); this run has no dilution control, so it cannot separate dilution from
 interference. The English-only arm's Vietnamese scores spread widely (3.44–3.80) because the
 language is unseen in training.
+
+### Fixed-prompt samples
+
+Deviation from the protocol: the samples were generated after the scores above were read, and
+the four prompts were chosen then, not committed before the run. They were not picked by
+looking at outputs, and nothing was rerun or edited. Decoding is greedy (`top_k=1`), 60 new
+tokens, from every `last.pt`. All 32 samples are in
+[samples/en-vi-formal.jsonl](samples/en-vi-formal.jsonl). Seed 0, unedited but cut short with
+`…` (newlines shown as `⏎`; full text in the file):
+
+| Prompt | English-only arm | Mixed arm |
+|---|---|---|
+| The history of the city | The history of the city of the city.⏎The city of the city is the city of the city of the city, … | The history of the city of the city of the city of the city of the city.⏎The city of … |
+| In this article, we | In this article, we have a lot of the lot of the lots of the lots of … | In this article, we have a bigger, and we have a bigger.⏎They are a bigger, but we are not a bigger, … |
+| Hà Nội là | Hà Nội làkes, and the main maintaintains of the maintaintaining of … | Hà Nội là một số tiền bán hàng, các nhà hàng, các nhà hàng, các nhà hàng, … |
+| Trong bài viết này, chúng tôi | Trong bài viết này, chúng tôi đề, and the market is a market of the market.⏎… | Trong bài viết này, chúng tôi có thể làm việc làm việc làm việc làm việc … |
+
+In seed 0 both arms loop under greedy decoding, the English-only model switches to English
+after a Vietnamese prompt, and the mixed model continues in Vietnamese. Samples are qualitative
+and carry no verdict.
