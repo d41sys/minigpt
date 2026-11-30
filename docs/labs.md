@@ -19,6 +19,9 @@ How to read it:
   open-weight model card (gpt-oss) but not its frontier training. Anthropic publishes the
   alignment method papers and a constitution, and its system cards give only a summary of
   training.
+- Google and the Chinese labs beyond DeepSeek are in
+  [`study/05-other-labs.md`](study/05-other-labs.md). That page allows sources read only in part
+  or as abstracts, and marks each one, so it is kept apart from the tables here.
 
 ## 1. DeepSeek
 

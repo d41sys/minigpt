@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="minigpt-loop-title minigpt-loop-desc" id="minigpt-loop-root">
+<title id="minigpt-loop-title">Automated experiment loop with human-fixed rules and controls</title>
+<desc id="minigpt-loop-desc">A five-step loop of propose, train, evaluate, decide and update writes every trial to one log. The search space, budget, accept rule and held-out test are fixed by a human outside the loop, and random search and a no-op proposer run as controls.</desc>
+<defs>
+<style>
+#minigpt-loop-root .n { fill: #1f2328; font-size: 12px; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; text-anchor: middle; }
+#minigpt-loop-root .nf { fill: #0969da; }
+#minigpt-loop-root .nh { fill: #ffffff; }
+#minigpt-loop-root .s { fill: #59636e; font-size: 9px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; }
+#minigpt-loop-root .sh { fill: #d0d7de; font-size: 9px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; }
+#minigpt-loop-root .lbl { fill: #59636e; font-size: 8px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; letter-spacing: 0.1em; }
+#minigpt-loop-root .leg { fill: #59636e; font-size: 9px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+#minigpt-loop-root .mask { fill: #ffffff; }
+#minigpt-loop-root .stage { fill: #ffffff; stroke: #1f2328; stroke-width: 1; }
+#minigpt-loop-root .acc { fill: #0969da; fill-opacity: 0.08; stroke: #0969da; stroke-width: 1; }
+#minigpt-loop-root .hub { fill: #1f2328; stroke: #1f2328; stroke-width: 1; }
+#minigpt-loop-root .out { fill: #1f2328; fill-opacity: 0.05; stroke: #59636e; stroke-width: 1; stroke-dasharray: 5,4; }
+#minigpt-loop-root .rule { stroke: #1f2328; stroke-opacity: 0.10; stroke-width: 0.8; }
+#minigpt-loop-root .a { fill: none; stroke: #59636e; stroke-width: 1.2; marker-end: url(#minigpt-loop-arrow); }
+#minigpt-loop-root .sp { fill: none; stroke: #59636e; stroke-opacity: 0.7; stroke-width: 1; stroke-dasharray: 5,4; marker-end: url(#minigpt-loop-arrow-soft); }
+</style>
+<marker id="minigpt-loop-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#59636e"/></marker>
+<marker id="minigpt-loop-arrow-soft" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#59636e" fill-opacity="0.7"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="lbl" x="480" y="26">AUTOMATED EXPERIMENT LOOP: ONE PASS = ONE TRIAL</text>
+<path class="a" d="M 548.00,84.73 A 188,188 0 0 1 647.65,174.93"/>
+<path class="a" d="M 665.90,232.00 A 188,188 0 0 1 622.10,383.10"/>
+<path class="a" d="M 534.26,440.00 A 188,188 0 0 1 426.89,440.34"/>
+<path class="a" d="M 338.69,384.00 A 188,188 0 0 1 293.92,233.19"/>
+<path class="a" d="M 311.81,176.00 A 188,188 0 0 1 410.88,85.17"/>
+<path class="sp" d="M 480.00,100.00 L 480.00,218.00"/>
+<path class="sp" d="M 592.00,223.61 L 561.71,233.45"/>
+<path class="sp" d="M 570.09,384.00 L 509.68,300.85"/>
+<path class="sp" d="M 389.91,384.00 L 450.32,300.85"/>
+<path class="sp" d="M 368.00,223.61 L 398.29,233.45"/>
+
+<!-- outside the loop -->
+<rect class="out" x="32" y="140" width="176" height="196" rx="6"/>
+<text class="lbl" x="120" y="162">FIXED BY A HUMAN</text>
+<line class="rule" x1="44" y1="172" x2="196" y2="172"/>
+<text class="n" x="120" y="196">Search space</text>
+<text class="s" x="120" y="212">listed config fields</text>
+<line class="rule" x1="44" y1="224" x2="196" y2="224"/>
+<text class="n" x="120" y="248">Budget per trial</text>
+<text class="s" x="120" y="264">same tokens, same seeds</text>
+<line class="rule" x1="44" y1="276" x2="196" y2="276"/>
+<text class="n" x="120" y="300">Accept rule</text>
+<text class="s" x="120" y="316">written before trial 1</text>
+<rect class="out" x="752" y="108" width="176" height="148" rx="6"/>
+<text class="lbl" x="840" y="130">CONTROLS</text>
+<line class="rule" x1="764" y1="140" x2="916" y2="140"/>
+<text class="n" x="840" y="164">Random search</text>
+<text class="s" x="840" y="180">same budget, same rule</text>
+<line class="rule" x1="764" y1="192" x2="916" y2="192"/>
+<text class="n" x="840" y="216">No-op proposer</text>
+<text class="s" x="840" y="232">changes nothing</text>
+<rect class="out" x="752" y="288" width="176" height="108" rx="6"/>
+<text class="lbl" x="840" y="310">HELD-OUT TEST</text>
+<line class="rule" x1="764" y1="320" x2="916" y2="320"/>
+<text class="n" x="840" y="344">Scored once</text>
+<text class="s" x="840" y="360">after the last trial</text>
+<text class="s" x="840" y="374">never seen by the loop</text>
+<rect class="mask" x="412" y="44" width="136" height="56" rx="6"/>
+<rect class="stage" x="412" y="44" width="136" height="56" rx="6"/>
+<text class="n" x="480" y="68">PROPOSE</text>
+<text class="s" x="480" y="84">edit one config field</text>
+<rect class="mask" x="592" y="176" width="136" height="56" rx="6"/>
+<rect class="stage" x="592" y="176" width="136" height="56" rx="6"/>
+<text class="n" x="660" y="200">TRAIN</text>
+<text class="s" x="660" y="216">fixed short run</text>
+<rect class="mask" x="524" y="384" width="136" height="56" rx="6"/>
+<rect class="stage" x="524" y="384" width="136" height="56" rx="6"/>
+<text class="n" x="592" y="408">EVALUATE</text>
+<text class="s" x="592" y="424">paired, same seeds</text>
+<rect class="mask" x="300" y="384" width="136" height="56" rx="6"/>
+<rect class="acc" x="300" y="384" width="136" height="56" rx="6"/>
+<text class="n nf" x="368" y="408">DECIDE</text>
+<text class="s" x="368" y="424">pre-committed rule</text>
+<rect class="mask" x="232" y="176" width="136" height="56" rx="6"/>
+<rect class="stage" x="232" y="176" width="136" height="56" rx="6"/>
+<text class="n" x="300" y="200">UPDATE</text>
+<text class="s" x="300" y="216">keep or revert</text>
+<rect class="mask" x="404" y="224" width="152" height="72" rx="6"/>
+<rect class="hub" x="404" y="224" width="152" height="72" rx="6"/>
+<text class="n nh" x="480" y="258">Trial log</text>
+<text class="sh" x="480" y="276">all trials, rejected too</text>
+
+<line x1="40" y1="468" x2="920" y2="468" stroke="#1f2328" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="492" fill="#59636e" font-size="8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect class="stage" x="120" y="484" width="24" height="12" rx="2"/>
+<text class="leg" x="152" y="493">loop step</text>
+<rect class="acc" x="240" y="484" width="24" height="12" rx="2"/>
+<text class="leg" x="272" y="493">the gate</text>
+<rect class="hub" x="352" y="484" width="24" height="12" rx="2"/>
+<text class="leg" x="384" y="493">shared record</text>
+<rect class="out" x="500" y="484" width="24" height="12" rx="2"/>
+<text class="leg" x="532" y="493">outside the loop, read-only to the proposer</text>
+<line x1="790" y1="490" x2="814" y2="490" stroke="#59636e" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="5,4"/>
+<text class="leg" x="822" y="493">written to the log</text>
+</svg>

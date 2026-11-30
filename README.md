@@ -429,6 +429,22 @@ Three additions made after comparing this repo with [jingyaogong/minimind](https
 | Chat model (`data chatmix`, `pretrain`, `sft`, `generate --chat`, `benchmark`) | One seed. 50.6M parameters (d512, 16 layers, vocabulary 6,400), pretrained on 233M tokens of TinyStories and FineWeb-edu for about 4 epochs, then SFT on Dolly-15k; about 2.6 GPU-hours on a shared RTX 4090. Zero-shot accuracy, pretrained → SFT (chance): ARC-Easy 0.376 → 0.356 (0.25), PIQA 0.580 → 0.577 (0.50), HellaSwag 0.271 → 0.271 (0.25), OpenBookQA 0.150 → 0.168 (0.25; 0.268 → 0.262 when length-normalised, which does not separate from chance). SFT and pretrained do not separate on any task. Of 10 fixed prompts only "capital of France" is answered correctly; the samples are in the recipe unedited. No external model was compared |
 | Tool-use RL (`--chain tool` on `reason-sft`, `reason-eval`, `grpo`; [`tool-rl.md`](docs/recipes/tool-rl.md)) | Tasks `a+b-c` with a one-operation calculator: two chained calls, reward only at the end of the episode, observation tokens masked from the loss. Held-out accuracy, 4 seeds: SFT on 3,000 scripted traces 0.290–0.900, plus 200 GRPO steps 0.270–0.935, no measurable difference; the spread comes from the SFT stage. The tool arm beats a no-tool arm at equal SFT (0.000–0.020), which starts at the floor and gives GRPO no signal; against a no-tool arm with 2.5× the SFT epochs there is no measurable difference. Two more SFT epochs without RL reach 0.770–0.925. One-seed probes: a reward paying per call produced no call spam, and a call cost did not teach the policy to skip the tool on 1-digit tasks; the scripted traces always have two calls |
 
+### Roadmap and study notes
+
+The next round is planned but not run. [`docs/roadmap.md`](docs/roadmap.md) lists the four tracks, what each item will measure and why it was chosen. The choice rests on a reading of about 120 job postings in full (and about 55 more as excerpts) and the labs' published training reports, summarised in [`docs/job-market.md`](docs/job-market.md). Nothing on these pages is a minigpt result.
+
+![minigpt roadmap: four tracks in order, foundation, architectures, job-specific work and an automated experiment loop, each listing its items and its study page](docs/diagrams/minigpt-roadmap.svg)
+
+The study pages explain each topic before any run: what it is, how it works, what goes wrong and what will be measured. Start at [`docs/study/README.md`](docs/study/README.md).
+
+| Page | Covers | Read before |
+|---|---|---|
+| [`01-foundation.md`](docs/study/01-foundation.md) | Multi-GPU training, resume and determinism, profiling, paired evaluation statistics, data dedup and contamination, the importance-ratio check | Track 1 |
+| [`02-architectures.md`](docs/study/02-architectures.md) | How to compare architectures fairly, and the nine arms: speedrun block and Muon, gated-delta hybrid, MoE, masked diffusion, BitNet, looped transformer, n-gram embedding, residual variants, differential attention | Track 2 |
+| [`03-post-training-and-serving.md`](docs/study/03-post-training-and-serving.md) | Coding RL environments, off-policy RL, cross-stage distillation, quantization, batched and speculative decoding, RL frameworks, upstream contributions | Track 3 |
+| [`04-self-improvement.md`](docs/study/04-self-improvement.md) | What labs say about recursive self-improvement, with dated quotes, and the toy experiment loop | The last track |
+| [`05-other-labs.md`](docs/study/05-other-labs.md) | Google and the Chinese labs beyond DeepSeek, with the read depth of every source marked | Any time |
+
 ## Design decisions
 
 - **Byte-level BPE with GPT-2 regex pre-tokenisation.** Byte-level means no unknown tokens and lossless round-trips (tested on CJK and emoji). The regex stops merges from crossing word and punctuation boundaries. When two pairs have the same count, the smallest pair id wins, so training is deterministic. Encoding memoises each chunk, so encoding the 1.1 MB corpus takes seconds.

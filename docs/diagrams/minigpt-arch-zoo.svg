@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="minigpt-arch-zoo-title minigpt-arch-zoo-desc" id="minigpt-arch-zoo-root">
+<title id="minigpt-arch-zoo-title">Where the eight architecture arms change a standard transformer block</title>
+<desc id="minigpt-arch-zoo-desc">A stack of five parts of a standard block, from the embedding at the bottom through attention, the residual stream and the feed-forward layer to the head and loss at the top, with the architecture arms a to h attached as labelled tags to the part each one changes, and the optimizer and the fixed comparison protocol in a column beside the stack.</desc>
+<defs>
+<style>
+#minigpt-arch-zoo-root .nl { fill: #1f2328; font-size: 12px; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+#minigpt-arch-zoo-root .sl { fill: #59636e; font-size: 9px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+#minigpt-arch-zoo-root .lb { fill: #59636e; font-size: 8px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.1em; }
+#minigpt-arch-zoo-root .c { fill: #1f2328; font-size: 9px; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+#minigpt-arch-zoo-root .cl { font-weight: 700; }
+#minigpt-arch-zoo-root .leg { fill: #59636e; font-size: 9px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+#minigpt-arch-zoo-root .mask { fill: #ffffff; }
+#minigpt-arch-zoo-root .stack { fill: #ffffff; stroke: #1f2328; stroke-width: 1; }
+#minigpt-arch-zoo-root .rule { stroke: #1f2328; stroke-opacity: 0.12; stroke-width: 1; }
+#minigpt-arch-zoo-root .chip { fill: #ffffff; stroke: #1f2328; stroke-width: 1; }
+#minigpt-arch-zoo-root .have { fill: #1f2328; fill-opacity: 0.05; stroke: #59636e; stroke-width: 1; }
+#minigpt-arch-zoo-root .data { fill: #1f2328; fill-opacity: 0.05; stroke: #59636e; stroke-width: 1; }
+#minigpt-arch-zoo-root .acc { fill: #0969da; fill-opacity: 0.08; stroke: #0969da; stroke-width: 1; }
+#minigpt-arch-zoo-root .a { fill: none; stroke: #59636e; stroke-width: 1.2; marker-end: url(#minigpt-arch-zoo-arrow); }
+</style>
+<marker id="minigpt-arch-zoo-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#59636e"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<text class="lb" x="40" y="34">FORWARD</text>
+<text class="lb" x="108" y="34">ONE BLOCK, AND WHERE EACH ARM CHANGES IT</text>
+<text class="lb" x="708" y="34">BESIDE THE STACK</text>
+<path class="a" d="M 52,428 L 52,52"/>
+
+<rect class="mask" x="76" y="48" width="600" height="380" rx="6"/>
+<rect class="stack" x="76" y="48" width="600" height="380" rx="6"/>
+<line class="rule" x1="76" y1="124" x2="676" y2="124"/>
+<line class="rule" x1="76" y1="200" x2="676" y2="200"/>
+<line class="rule" x1="76" y1="276" x2="676" y2="276"/>
+<line class="rule" x1="76" y1="352" x2="676" y2="352"/>
+<line class="rule" x1="264" y1="48" x2="264" y2="428"/>
+
+<text class="lb" x="88" y="70">OUTPUT</text>
+<text class="nl" x="88" y="88">Head and loss</text>
+<text class="sl" x="88" y="104">tied head, next-token loss</text>
+<rect class="chip" x="276" y="62" width="68" height="20" rx="2"/>
+<text class="c" x="284" y="76"><tspan class="cl">a</tspan> softcap</text>
+<rect class="chip" x="352" y="62" width="76" height="20" rx="2"/>
+<text class="c" x="360" y="76"><tspan class="cl">d</tspan> MDLM loss</text>
+
+<text class="lb" x="88" y="146">FEED-FORWARD</text>
+<text class="nl" x="88" y="164">MLP</text>
+<text class="sl" x="88" y="180">SwiGLU</text>
+<rect class="chip" x="276" y="138" width="56" height="20" rx="2"/>
+<text class="c" x="284" y="152"><tspan class="cl">a</tspan> ReLU²</text>
+<rect class="have" x="340" y="138" width="44" height="20" rx="2"/>
+<text class="c" x="348" y="152"><tspan class="cl">c</tspan> MoE</text>
+<rect class="chip" x="392" y="138" width="136" height="20" rx="2"/>
+<text class="c" x="400" y="152"><tspan class="cl">e</tspan> BitNet (all linears)</text>
+
+<text class="lb" x="88" y="222">RESIDUAL</text>
+<text class="nl" x="88" y="240">Residual stream</text>
+<text class="sl" x="88" y="256">x + F(norm(x))</text>
+<rect class="chip" x="276" y="214" width="88" height="20" rx="2"/>
+<text class="c" x="284" y="228"><tspan class="cl">a</tspan> scalars, x0</text>
+<rect class="chip" x="372" y="214" width="104" height="20" rx="2"/>
+<text class="c" x="380" y="228"><tspan class="cl">f</tspan> loop x2, gates</text>
+<rect class="have" x="276" y="242" width="88" height="20" rx="2"/>
+<text class="c" x="284" y="256"><tspan class="cl">g</tspan> hyper-conn.</text>
+<rect class="chip" x="372" y="242" width="104" height="20" rx="2"/>
+<text class="c" x="380" y="256"><tspan class="cl">g</tspan> gated residual</text>
+<rect class="chip" x="484" y="242" width="68" height="20" rx="2"/>
+<text class="c" x="492" y="256"><tspan class="cl">g</tspan> AttnRes</text>
+
+<text class="lb" x="88" y="298">ATTENTION</text>
+<text class="nl" x="88" y="316">Attention</text>
+<text class="sl" x="88" y="332">GQA, RoPE, causal</text>
+<rect class="chip" x="276" y="290" width="68" height="20" rx="2"/>
+<text class="c" x="284" y="304"><tspan class="cl">a</tspan> QK-norm</text>
+<rect class="chip" x="352" y="290" width="68" height="20" rx="2"/>
+<text class="c" x="360" y="304"><tspan class="cl">b</tspan> 3:1 GDN</text>
+<rect class="chip" x="428" y="290" width="104" height="20" rx="2"/>
+<text class="c" x="436" y="304"><tspan class="cl">h</tspan> diff attention</text>
+<rect class="chip" x="276" y="318" width="104" height="20" rx="2"/>
+<text class="c" x="284" y="332"><tspan class="cl">d</tspan> no causal mask</text>
+
+<text class="lb" x="88" y="374">INPUT</text>
+<text class="nl" x="88" y="392">Embedding</text>
+<text class="sl" x="88" y="408">token table, tied</text>
+<rect class="chip" x="276" y="366" width="92" height="20" rx="2"/>
+<text class="c" x="284" y="380"><tspan class="cl">a</tspan> value embeds</text>
+<rect class="chip" x="376" y="366" width="92" height="20" rx="2"/>
+<text class="c" x="384" y="380"><tspan class="cl">g</tspan> n-gram table</text>
+
+<rect class="mask" x="708" y="48" width="212" height="248" rx="6"/>
+<rect class="acc" x="708" y="48" width="212" height="248" rx="6"/>
+<text class="nl" x="720" y="76">Optimizer</text>
+<text class="sl" x="720" y="92">acts on every matrix</text>
+<rect class="have" x="720" y="108" width="100" height="20" rx="2"/>
+<text class="c" x="728" y="122"><tspan class="cl">a</tspan> Muon, AdamW</text>
+<rect class="chip" x="720" y="136" width="136" height="20" rx="2"/>
+<text class="c" x="728" y="150"><tspan class="cl">a</tspan> stress 1x 2x 4x</text>
+<rect class="chip" x="720" y="164" width="68" height="20" rx="2"/>
+<text class="c" x="728" y="178"><tspan class="cl">a</tspan> QK-clip</text>
+<rect class="chip" x="720" y="192" width="104" height="20" rx="2"/>
+<text class="c" x="728" y="206"><tspan class="cl">a</tspan> per-head split</text>
+<text class="sl" x="720" y="236">Muon: orthogonalised update</text>
+<text class="sl" x="720" y="250">for 2-D block weights.</text>
+<text class="sl" x="720" y="264">AdamW: embeddings, head,</text>
+<text class="sl" x="720" y="278">norms, router.</text>
+
+<rect class="mask" x="708" y="312" width="212" height="116" rx="6"/>
+<rect class="data" x="708" y="312" width="212" height="116" rx="6"/>
+<text class="lb" x="720" y="332">HELD FIXED FOR EVERY ARM</text>
+<text class="sl" x="720" y="352">about 20M parameters</text>
+<text class="sl" x="720" y="366">equal tokens</text>
+<text class="sl" x="720" y="380">3 paired seeds</text>
+<text class="sl" x="720" y="394">bits per byte</text>
+<text class="sl" x="720" y="408">commit hash on every row</text>
+
+<line x1="40" y1="444" x2="920" y2="444" stroke="#1f2328" stroke-width="0.8" stroke-opacity="0.10"/>
+<text x="40" y="468" fill="#59636e" font-size="8" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
+<rect class="have" x="120" y="458" width="24" height="12" rx="2"/>
+<text class="leg" x="152" y="467">flag already in minigpt</text>
+<rect class="chip" x="320" y="458" width="24" height="12" rx="2"/>
+<text class="leg" x="352" y="467">to build</text>
+<rect class="acc" x="440" y="458" width="24" height="12" rx="2"/>
+<text class="leg" x="472" y="467">optimizer, crossed with arm a</text>
+<text class="leg" x="920" y="467" text-anchor="end">letters a to h: the arms in the study page</text>
+</svg>
