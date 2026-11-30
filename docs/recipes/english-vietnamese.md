@@ -92,3 +92,37 @@ Acquisition on 2026-11-30, before quality and contamination filtering:
 
 NFC changed no retained document; no within-language exact duplicate was found.
 These are data-preparation observations, not model-quality results.
+
+## Results (formal run, 2026-11-30)
+
+Source commit `e24cec7`, 3000 steps, batch 32 × 256 tokens, bf16, 5,328,896 parameters, seeds
+0–3, one RTX 4090. Scores are test-set bits per byte of the final-step model (`last.pt`);
+lower is better. In the mixed arm's training ids, English is 84.9% of tokens (6,325,527 of
+7,454,519, excluding end-of-text).
+
+| Seed | English arm, EN | Mixed arm, EN | Δ EN | English arm, VI | Mixed arm, VI | Δ VI |
+|---|---|---|---|---|---|---|
+| 0 | 1.9693 | 2.0131 | +0.0438 | 3.6782 | 1.7265 | −1.9517 |
+| 1 | 1.9690 | 2.0139 | +0.0448 | 3.6141 | 1.7259 | −1.8881 |
+| 2 | 1.9665 | 2.0232 | +0.0566 | 3.4423 | 1.7328 | −1.7095 |
+| 3 | 1.9898 | 2.0023 | +0.0125 | 3.7966 | 1.7236 | −2.0730 |
+| Mean Δ | | | +0.0394 | | | −1.9056 |
+
+Verdict under the rule committed above (every paired seed moves the same way and the mean gap
+exceeds the wider arm's seed range):
+
+- **Vietnamese: mixed is better.** Every seed improves; mean gap 1.906 bits per byte against a
+  wider seed range of 0.354.
+- **English: mixed is worse.** Every seed is worse; mean gap 0.039 against a wider seed range
+  of 0.023.
+
+Cross-check with the stricter range rule used elsewhere in this repo (arm ranges must not
+overlap and the gap between them must exceed the wider range): Vietnamese still passes (gap
+1.710 > 0.354). English does **not**: the ranges do not overlap, but the gap is 0.0125
+(1.9898 to 2.0023), below the wider range 0.0232. Under that rule the English cost is not a
+measurable difference; seed 3 drives this.
+
+[INFERENCE] The English cost matches the smaller English share of the mixed arm's training
+tokens (about 85%); this run has no dilution control, so it cannot separate dilution from
+interference. The English-only arm's Vietnamese scores spread widely (3.44–3.80) because the
+language is unseen in training.
