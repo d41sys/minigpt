@@ -307,7 +307,7 @@ ERR_BYTES = 2000
 
 # Trusted harness, bound read-only at /sandbox/runner.py. It reads test inputs from stdin BEFORE
 # the candidate loads, discards candidate prints, and writes exactly one JSON document.
-RUNNER = r'''
+RUNNER = r"""
 import copy, json, os, sys
 
 real = sys.stdout
@@ -336,7 +336,7 @@ else:
 real.write(json.dumps(doc, allow_nan=False))
 real.flush()
 os._exit(0)
-'''
+"""
 
 # Run once by `check_sandbox`: the sandbox must really be as isolated as documented.
 PROBE_CHECKS = (
@@ -349,7 +349,7 @@ PROBE_CHECKS = (
     "only_expected_root_entries",
     "no_network_interface",
 )
-PROBE_SOURCE = '''
+PROBE_SOURCE = """
 import os, socket
 
 def blocked(path):
@@ -368,7 +368,7 @@ def solve(xs):
         int(set(os.listdir("/")) <= allowed),
         int({name for _, name in socket.if_nameindex()} <= {"lo"}),
     ]
-'''
+"""
 
 
 @dataclass(frozen=True)
@@ -539,9 +539,7 @@ def _kill(proc: subprocess.Popen[bytes]) -> None:
     proc.wait()
 
 
-def _execute(
-    bwrap: str, source: str, inputs: Sequence[Any], limits: SandboxLimits
-) -> CandidateRun:
+def _execute(bwrap: str, source: str, inputs: Sequence[Any], limits: SandboxLimits) -> CandidateRun:
     code = source.encode("utf-8", "replace")
     if len(code) > MAX_SOURCE_BYTES:
         return CandidateRun("load_error", (), f"source over {MAX_SOURCE_BYTES} bytes")

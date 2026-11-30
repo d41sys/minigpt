@@ -306,8 +306,7 @@ def load_docs(path: str | Path, max_docs: int, max_doc_bytes: int) -> list[dict[
 def _doc_meta(docs: Sequence[Mapping[str, str]]) -> dict[str, Any]:
     return {
         "docs": [
-            {"id": d["id"], "cluster": d["cluster"], "bytes": len(d["text"].encode())}
-            for d in docs
+            {"id": d["id"], "cluster": d["cluster"], "bytes": len(d["text"].encode())} for d in docs
         ]
     }
 
@@ -345,8 +344,10 @@ def init_experiment(
         raise ExperimentError(f"{out / 'spec.json'} exists: the protocol is never overwritten")
     seeds = list(seeds)
     need = 4 if formal else 2
-    if len(seeds) < need or len(set(seeds)) != len(seeds) or not all(
-        isinstance(s, int) and 0 <= s < MAX_SEED for s in seeds
+    if (
+        len(seeds) < need
+        or len(set(seeds)) != len(seeds)
+        or not all(isinstance(s, int) and 0 <= s < MAX_SEED for s in seeds)
     ):
         raise ExperimentError(f"need >= {need} distinct integer seeds in [0, {MAX_SEED})")
     if calibration_pairs < need or n_trials < 1 or not 0 < alpha < 1:
