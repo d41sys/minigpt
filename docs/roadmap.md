@@ -36,7 +36,8 @@ architecture track is there for learning, not for matching postings.
 
 ## Track 1: foundation (1.5 to 2 days)
 
-Study page: [`study/01-foundation.md`](study/01-foundation.md).
+Study page: [`study/01-foundation.md`](study/01-foundation.md). Issues: #60 to #66.
+All issues are listed in the tracker, [#86](https://github.com/d41sys/minigpt/issues/86).
 
 | Item | What it will measure | Why |
 |---|---|---|
@@ -45,11 +46,16 @@ Study page: [`study/01-foundation.md`](study/01-foundation.md).
 | Profiling report | Tokens per second, model FLOPs utilisation, peak memory, with and without bf16 and `torch.compile` | Profiling or performance work is named in 12 of 43 big-tech and 7 of 46 frontier-lab postings read |
 | Paired evaluation statistics | Paired difference with a standard error, clustered where items share a source; the minimum detectable effect for each benchmark; `pass^k` | Adds to the repo's seed-range verdict rule; evaluation is named in 20 of 46 frontier-lab postings read |
 | Dedup, quality filter, contamination check | Share of the pretraining mix removed by each filter; n-gram overlap between training data and each benchmark | Data work is named in 14 of 34 Chinese postings read; the repo's only overlap check so far covers the Alpaca rows |
-| Importance-ratio check | Confirms when the ratio in `grpo` differs from 1 | `--mu` defaults to 1, where clipping is inert. The loss-variant comparison in [`recipes/rl-losses.md`](recipes/rl-losses.md) already used `--mu 4` for this reason |
+| Bits-per-byte leaderboard | One table every architecture arm writes to, with the commit of each row; rejected and crashed runs included | Track 2 needs it before its first arm |
+| Research log | One dated entry per experiment, negative results included | The path to each result lives only in pull requests today |
+
+The importance-ratio check from an earlier draft moved to Track 3 (off-policy RL robustness):
+`--mu` defaults to 1, where clipping is inert, and the loss-variant comparison in
+[`recipes/rl-losses.md`](recipes/rl-losses.md) already used `--mu 4` for that reason.
 
 ## Track 2: architecture comparison (2 days)
 
-Study page: [`study/02-architectures.md`](study/02-architectures.md).
+Study page: [`study/02-architectures.md`](study/02-architectures.md). Issues: #67 to #76.
 
 Fixed for every arm: about 20M parameters, the same training tokens, 3 paired seeds, bits per
 byte on the same test text, the learning rate tuned per arm on a small grid, and one leaderboard
@@ -66,13 +72,14 @@ file that records the commit of every row.
 | Looped transformer | Middle layers of a trained model run twice | GLM-5.4 |
 | N-gram embedding and residual variants | Hashed n-gram table; hyper-connections vs gated residual vs attention over layers | DeepSeek Engram, Qwen3.8, Kimi |
 | Differential attention | Null control: weak small-scale evidence | Differential Transformer |
+| Depth as one dial | A preset that sets width, heads and learning rate from depth; 4 depths for a loss-against-compute curve | nanochat |
 
 The Mamba-2 hybrid from an earlier draft is dropped: the gated-delta hybrid covers the same
 question and is what two labs ship.
 
 ## Track 3: job-specific (2 to 3 days)
 
-Study page: [`study/03-post-training-and-serving.md`](study/03-post-training-and-serving.md).
+Study page: [`study/03-post-training-and-serving.md`](study/03-post-training-and-serving.md). Issues: #77 to #82.
 
 | Item | What it will measure | Why |
 |---|---|---|
@@ -85,7 +92,7 @@ Study page: [`study/03-post-training-and-serving.md`](study/03-post-training-and
 
 ## Last: automated experiment loop (1 day)
 
-Study page: [`study/04-self-improvement.md`](study/04-self-improvement.md).
+Study page: [`study/04-self-improvement.md`](study/04-self-improvement.md). Issue: #83.
 
 An agent proposes one config change, a short training job runs, the paired evaluation is read,
 and a rule fixed in advance keeps or rejects the change. A held-out test that the loop never sees
