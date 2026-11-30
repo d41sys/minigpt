@@ -269,11 +269,10 @@ def load_checkpoint(
 
 
 def load_model(path: str | Path, device: torch.device | None = None) -> GPTModel:
-    """Rebuild a GPTModel from a checkpoint (config + weights)."""
-    payload: dict[str, Any] = torch.load(
-        path, map_location=device or torch.device("cpu"), weights_only=True
-    )
-    model = GPTModel(GPTConfig(**payload["config"]))
+    """Rebuild a GPTModel from a checkpoint (config + weights) on `device` (default CPU)."""
+    device = device or torch.device("cpu")
+    payload: dict[str, Any] = torch.load(path, map_location=device, weights_only=True)
+    model = GPTModel(GPTConfig(**payload["config"])).to(device)
     model.load_state_dict(payload["model_state_dict"])
     return model
 
