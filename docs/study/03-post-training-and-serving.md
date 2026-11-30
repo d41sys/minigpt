@@ -105,8 +105,10 @@ The notes list asynchronous agent RL as convergent across GLM-5, Kimi K3, MiniMa
 
 **How it works.** With ratio $\rho_t$ and advantage $A$, the per-token loss is
 
-$$\ell_t = -\min\big(\rho_t A,\ \mathrm{clip}(\rho_t,\ 1-\epsilon_{\mathrm{low}},\ 1+\epsilon_{\mathrm{high}})\,A\big),
-\qquad \rho_t = \frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_{\mathrm{old}}(y_t \mid x, y_{<t})}$$
+```math
+\ell_t = -\min\big(\rho_t A,\ \mathrm{clip}(\rho_t,\ 1-\epsilon_{\mathrm{low}},\ 1+\epsilon_{\mathrm{high}})\,A\big),
+\qquad \rho_t = \frac{\pi_\theta(y_t \mid x, y_{\lt t})}{\pi_{\mathrm{old}}(y_t \mid x, y_{\lt t})}
+```
 
 GRPO uses one $\epsilon$ for both sides. The four DAPO changes map onto existing flags:
 

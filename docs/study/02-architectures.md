@@ -243,7 +243,7 @@ for step in range(S):                 # S network passes; S may be smaller than 
 ```
 
 **What goes wrong.**
-- Autoregression needs $L$ cheap sequential passes (KV cache); diffusion needs $S$ full passes with no cache, so it is faster only when $S<L$, and quality falls as $S$ falls (textbook).
+- Autoregression needs $L$ cheap sequential passes (KV cache); diffusion needs $S$ full passes with no cache, so it is faster only when $S \lt L$, and quality falls as $S$ falls (textbook).
 - Each sequence supervises only its masked part, half the tokens on average: less signal per step than autoregression.
 - The loss is a bound, so a bits-per-byte gap smaller than the bound's slack cannot be read. Fixed-length output also makes chat awkward.
 
@@ -358,9 +358,17 @@ out = a * (W_V e)                                          # added to the residu
 
 Residual designs, with $R$ the stream, $F$ a sub-layer and $\hat R$ the RMS-normalised stream:
 
-$$\text{pre-norm: } x_{l+1} = x_l + F(\mathrm{norm}(x_l)) \qquad \text{mHC: } X' = BX + c\odot F(aX),\; B \text{ doubly stochastic}$$
-$$\text{Gated Residual: } x=\tfrac1n\sum_i G_i\odot\hat R_i,\;\; R_i \leftarrow R_i + s_i\,F(x),\;\; G=\sigma(W_u\,\mathrm{SiLU}(W_d\,\mathrm{vec}\hat R))$$
-$$\text{AttnRes: } h_l = \sum_{i<l}\alpha_{i\to l}\,v_i,\qquad \alpha_{i\to l} = \mathrm{softmax}_i\big(w_l^{\top}\mathrm{RMSNorm}(v_i)\big)$$
+```math
+\text{pre-norm: } x_{l+1} = x_l + F(\mathrm{norm}(x_l)) \qquad \text{mHC: } X' = BX + c\odot F(aX),\; B \text{ doubly stochastic}
+```
+
+```math
+\text{Gated Residual: } x=\tfrac1n\sum_i G_i\odot\hat R_i,\;\; R_i \leftarrow R_i + s_i\,F(x),\;\; G=\sigma(W_u\,\mathrm{SiLU}(W_d\,\mathrm{vec}\hat R))
+```
+
+```math
+\text{AttnRes: } h_l = \sum_{i \lt l}\alpha_{i\to l}\,v_i,\qquad \alpha_{i\to l} = \mathrm{softmax}_i\big(w_l^{\top}\mathrm{RMSNorm}(v_i)\big)
+```
 
 In AttnRes the $v_i$ are the embedding and each earlier layer's output; $w_l$ is one vector per layer,
 initialised to zero so the start is a uniform average. Gated Residual (simplified from equations 30 to 34
