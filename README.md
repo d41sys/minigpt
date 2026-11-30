@@ -462,17 +462,17 @@ The study pages explain each topic before any run: what it is, how it works, wha
 
 ## Credits
 
-minigpt learns from other people's work. The code here is written from scratch, but these projects and reports shaped what was built and how it was measured.
+minigpt learns from other people's work. The code here is written from scratch, but these projects and reports shaped what was built, what is planned and how it is measured.
 
-| Project | What minigpt took from it |
+| Project | What minigpt takes from it |
 |---|---|
-| [karpathy/nanochat](https://github.com/karpathy/nanochat), [nanoGPT](https://github.com/karpathy/nanoGPT) | Bits per byte as the metric, a leaderboard that records the commit, a research log, one depth dial for model size |
-| [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | The format of the planned experiment loop: one editable file, a fixed budget, keep or discard |
+| [karpathy/nanochat](https://github.com/karpathy/nanochat), [nanoGPT](https://github.com/karpathy/nanoGPT) | Planned: a leaderboard that records the commit, a research log, one depth dial for model size |
+| [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | Planned: the format of the experiment loop (one editable file, a fixed budget, keep or discard) |
 | [karpathy/char-rnn](https://github.com/karpathy/char-rnn) | The tiny-Shakespeare text |
-| [jingyaogong/minimind](https://github.com/jingyaogong/minimind) | The chat-model round, tool-use RL, one view of the losses; the design of resume and multi-GPU setup |
-| [KellerJordan/modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) | The speedrun block and Muon |
-| [facebookresearch/lingua](https://github.com/facebookresearch/lingua), [pytorch/torchtitan](https://github.com/pytorch/torchtitan) | One config and one results table across architectures |
-| [verl](https://github.com/verl-project/verl), [THUDM/slime](https://github.com/THUDM/slime) | How RL training is split into an advantage estimator and a policy loss |
+| [jingyaogong/minimind](https://github.com/jingyaogong/minimind) | The chat-model round, tool-use RL and the single view of the losses. Planned: its design for resume and multi-GPU setup |
+| [KellerJordan/modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) | Planned: the speedrun block as an architecture arm |
+| [facebookresearch/lingua](https://github.com/facebookresearch/lingua), [pytorch/torchtitan](https://github.com/pytorch/torchtitan) | Planned: one config and one results table across architectures |
+| [verl](https://github.com/verl-project/verl), [THUDM/slime](https://github.com/THUDM/slime) | Planned: one RL run on a named framework |
 | DeepSeek, Anthropic, OpenAI, Google, Qwen, Kimi, GLM, MiniMax and other labs | The published training methods reproduced at toy scale; sources are in [`docs/labs.md`](docs/labs.md) and [`docs/study/05-other-labs.md`](docs/study/05-other-labs.md) |
 
 Datasets and their licences are listed under [Data and licences](#data-and-licences).
