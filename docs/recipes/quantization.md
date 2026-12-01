@@ -147,3 +147,36 @@ final-step model, so that post-training quantization and QAT see the same total 
 `post-ptq-int8`, `post-ptq-int4`, `post-ptq-ternary`, seeds 10 to 13. The same range rule is used for
 `qat-int8` vs `post-ptq-int8`, `qat-int4` vs `post-ptq-int4` and `qat-ternary` vs
 `post-ptq-ternary`; these three verdicts are post hoc. Nothing else is changed or added.
+
+### Post hoc results
+
+Run on the same Korea GPU, 2026-12-02, from commit `cf848c3` (the commit that states this arm); the
+rows are `q79-post-*` in the ledger. The re-run reproduces `fp-continued` exactly on all four seeds
+(`post-fp`: 0.8325, 0.8327, 0.8328, 0.8296), so the four trainings are deterministic and the post
+hoc arm scores the same models. Bits per byte, lower is better:
+
+| Arm | Seed 10 | Seed 11 | Seed 12 | Seed 13 | Range | Mean |
+|---|---|---|---|---|---|---|
+| `post-fp` | 0.8325 | 0.8327 | 0.8328 | 0.8296 | 0.8296-0.8328 | 0.8319 |
+| `post-ptq-int8` | 0.8325 | 0.8327 | 0.8328 | 0.8296 | 0.8296-0.8328 | 0.8319 |
+| `post-ptq-int4` | 0.8386 | 0.8380 | 0.8378 | 0.8352 | 0.8352-0.8386 | 0.8374 |
+| `post-ptq-ternary` | 2.4767 | 2.5469 | 2.4964 | 2.6393 | 2.4767-2.6393 | 2.5398 |
+
+| Post hoc pair (X vs Y) | Gap, wider range | Verdict | Mean X - Y |
+|---|---|---|---|
+| `qat-int8` vs `post-ptq-int8` | ranges overlap, 0.0032 | no measurable difference | +0.0001 |
+| `qat-int4` vs `post-ptq-int4` | ranges overlap, 0.0045 | no measurable difference | -0.0006 |
+| `qat-ternary` vs `post-ptq-ternary` | 1.5933, 0.1627 | QAT better | -1.6575 |
+
+At equal training, post-training int8 is indistinguishable from float (identical to four decimals on
+every seed), and int4 loses 0.0055 on average against float (+0.0055 for `post-ptq-int4`, +0.0049
+for `qat-int4`): QAT does not beat post-training int4 here. The pre-registered "QAT better" verdicts
+at int8 and int4 (pairs 1 and 2) are, as the note above suspected, the 1000 extra training steps:
+once post-training quantization sees the same steps the difference is gone (+0.0001 and -0.0006,
+ranges overlapping). Ternary is the only mode where QAT matters: post-training ternary is at 2.54
+(ranges 2.48 to 2.64, wide) and QAT brings it to 0.88, still 0.05 above float. [INFERENCE] The
+ternary collapse after training is expected from a 4000-step float model that was never shaped for
+three levels; this run did not test an intermediate (for example per-channel ternary or int2).
+
+Cost: one training is about a minute (the four re-runs about 2 minutes each with the four
+scorings); the whole issue used roughly 0.5 GPU-hours on a card shared with another job.
