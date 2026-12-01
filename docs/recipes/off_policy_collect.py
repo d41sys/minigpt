@@ -33,7 +33,8 @@ def main() -> None:
         cell, seed = m.group(1), int(m.group(2))
         history_path = root / f"{cell}-s{seed}" / "history.json"
         lines = log.read_text(encoding="utf-8").splitlines()
-        after = [i for i, ln in enumerate(lines) if ln.startswith("greedy on fixed tasks, after RL")]
+        marker = "greedy on fixed tasks, after RL"
+        after = [i for i, ln in enumerate(lines) if ln.startswith(marker)]
         if not after or not history_path.exists():
             print(f"skipped {log.name}: not finished", file=sys.stderr)
             continue
