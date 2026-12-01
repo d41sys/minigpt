@@ -120,7 +120,8 @@ def run_mdlm(
         "initial_val_loss": res["initial_val_loss"],
         "bpb_bound_repeat_seed1": repeat["bpb"],
         "status": "keep",
-    } | score
+    }
+    record |= score | {"seed": seed, "draws_seed": score["seed"]}  # `score` carries the draws' seed
     append_record(ledger, finite_or_none(record))
     shutil.rmtree(ckpt, ignore_errors=True)
     print(f"{key}: bound bpb={score['bpb']:.4f} (repeat {repeat['bpb']:.4f})", flush=True)
