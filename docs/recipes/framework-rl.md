@@ -1,10 +1,11 @@
 # One GRPO run on verl (Qwen3-1.7B, GSM8K)
 
 Issue #81. Postings name verl, slime and Megatron. This page records the install of a named RL
-framework, seven attempts at one short GRPO run, and why none finished. **Status: framework
-acceptance is not complete**: rollout and weight sync worked, no optimizer step ran (attempt 7
-crashed in the first backward pass), and the layout needs two CUDA processes on one GPU. It
-would have been a functional check, not a capability claim: three optimizer steps, one seed.
+framework, eight attempts at one short GRPO run, and why none finished. **Status: framework
+acceptance is not complete**: rollout and weight sync worked in earlier attempts, no optimizer
+step ran (attempt 7 crashed in the first backward pass, attempt 8 at the first weight sync), and
+the layout needs two CUDA processes on one GPU. It would have been a functional check, not a
+capability claim: three optimizer steps, one seed.
 
 Everything ran on the Korea server (RTX 4090 x4, driver 535.171.04 = CUDA 12.2, shared with other
 users), never on a laptop. Status of each section is marked: **measured** (a run happened and the
@@ -152,6 +153,23 @@ The run **passes** as a framework functional check only if all hold, read from t
 Any other outcome is a **fail**, reported with the exact error and the setting that was changed
 before a retry (retries are listed, not hidden).
 
+### Attempt 8 changes (written 2026-12-01, before the run; owner-approved, one bounded run)
+
+Only these differ from attempt 7 (launcher `attempt8.sh`, scorer `boxed_gsm8k.py`, both in
+`runs/logs/framework/`):
+
+- `actor_rollout_ref.actor.fsdp_config.model_dtype=fp32` (verl's training default) instead of
+  `bf16`, to fix the attempt-7 crash.
+- Reward: `boxed_gsm8k.compute_score`, 1.0 when the last `\boxed{…}` (commas, `$` and spaces
+  removed) equals the ground truth string, else 0. It replaces verl's strict `####` scorer in
+  verdict items 2 and 5. Measured on the attempt-7 validation dump before this run: 183 of 256.
+- GPU choice: trainer GPU at least 16 GB free, rollout GPU at least 12 GB free, neither with a
+  `dtgssm` or minigpt job; the choice is re-checked 5 s later, and the run is aborted if such a
+  job is on either GPU 60 s after launch. Wall-clock cap 30 minutes, then TERM and KILL of the
+  run's session.
+- Item 5 noise bound is unchanged (about 6 points at 256 prompts); with a starting score near
+  0.7, a change smaller than that is "no measurable difference".
+
 ## Attempts (measured)
 
 Logs: `runs/logs/framework/`. Attempts 1–6 ran `verl.experimental.one_step_off_policy.main_ppo`
@@ -194,12 +212,26 @@ with no `dtgssm` or minigpt job and at least 12 GB free, picked GPUs 1 and 2 and
   answers in `\boxed{…}`. Taking the last `\boxed{…}` with commas removed, 183 of 256 (0.715)
   match the ground truth exactly. This lenient count was not part of the protocol.
 
+Attempt 8 (2026-12-01, changes listed above; logs in `attempt8/`). The launcher picked GPU 2
+(trainer) and GPU 3 (rollout) and started at 22:47:43 KST; the run exited with code 1 at
+22:49:50, before validation, so the new scorer never ran.
+
+- Crash at the first weight sync, in `nccl_checkpoint_engine.py` `send_weights`:
+  `AssertionError: Weight model.embed_tokens.weight(torch.Size([151936, 2048]), torch.float32)
+  is too large to fit in the bucket`. With fp32 actor weights the tied embedding is 1,245 MB
+  (151,936 × 2,048 × 4 bytes), above the 700 MB bucket that was sized for bf16 (622 MB). No
+  optimizer step ran.
+- Process layout (4 samples, 30 s apart): trainer GPU 2 held one process of ours (up to 9,182
+  MiB); rollout GPU 3 held two (2,658 MiB and 7,346 MiB). No `dtgssm` or minigpt job was on
+  GPU 2 or 3 at any sample, so amended rule 6 held for this attempt; the 60 s check did not
+  abort. No process of this run remained afterwards (`gpu_after.txt`).
+
 ## Results
 
 **Framework acceptance is not complete.** Verdict rule items 1 to 4 were not reached: no optimizer
 step ran in any attempt, so there is no `grad_norm`, `kl_loss`, reward curve or after-training
-score. Item 6 fails in every attempt: before the amendment by two of our processes on the
-rollout GPU, and in attempt 7 because a `dtgssm` job shared the trainer GPU.
+score. Item 6 fails in attempts 1–7: before the amendment by two of our processes on the rollout
+GPU, and in attempt 7 because a `dtgssm` job shared the trainer GPU. It held in attempt 8.
 
 Held-out score before training, strict `####` scorer: 0.0039 (1 of 256 prompts, greedy) in
 attempts 5 and 7. The attempt-7 generations show why: the model answers in `\boxed{…}` or in
@@ -241,10 +273,11 @@ Apache-2.0); nothing was installed or run.
 The framework is installed and verified to start, load Qwen3-1.7B, run real vLLM rollouts under
 verl's own trainer with a real GSM8K reward, and sync weights over NCCL. What is missing is a
 completed optimizer step, and a layout that satisfies one CUDA process per GPU does not exist for
-verl 0.7.1 or, on this hardware, for slime. The one approved bounded run (attempt 7) crashed
-at the first backward pass. A further attempt needs the repo owner's approval and two changes:
-the bf16 gradient fix and a reward that accepts the model's answer format (or a prompt asking
-for `####`). The other way forward is a machine with CUDA 13 drivers or Docker access and the
-unmodified slime or verl `main` images.
+verl 0.7.1 or, on this hardware, for slime. Both approved bounded runs failed before an optimizer
+step: attempt 7 at the first backward pass (bf16 weights), attempt 8 at the first weight sync
+(fp32 embedding larger than the sync bucket). [INFERENCE] A sync bucket of at least 1,300 MB
+would remove the attempt-8 error; it needs about 600 MB more on the rollout GPU and was not
+tested. A further attempt needs the repo owner's approval. The other way forward is a machine
+with CUDA 13 drivers or Docker access and the unmodified slime or verl `main` images.
 
 Disk: `~/mg/framework-env` 3.2 GB, model cache 3.9 GB, verl checkout 12 MB, data 8 MB.
