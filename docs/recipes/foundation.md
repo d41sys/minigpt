@@ -61,7 +61,7 @@ valid across different text hashes, boundary conventions or comparison budgets.
 The existing GPT-2-block and modern-block results remain in [chat-model.md](chat-model.md).
 They cannot become new fixed-text bits-per-byte measurements by multiplying their rounded loss
 with an approximate token/byte ratio. Seed rows added to the leaderboard must come from scoring
-retained checkpoints or an explicitly labelled new run.
+retained checkpoints or an explicitly labelled new run. The first rows are in [../leaderboard.md](../leaderboard.md).
 
 ## Data hygiene
 
