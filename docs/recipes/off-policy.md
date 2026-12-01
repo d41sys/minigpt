@@ -102,6 +102,50 @@ fixed in the committed protocol before any seed is run, not tuned per cell.
 Per cell, mean over seeds of the final greedy accuracy per digit count, and the logged `clip`,
 `masked`, `entropy`, `kl` and `lag` over the run.
 
+### Run protocol (committed before any seed of the measurement)
+
+Setup: the base `runs/reason_sft_n10000e3` (greedy 0.68 / 0.62 / 0.30 on 1 / 2 / 3 digits), 8 tasks
+x 8 completions per step, 200 steps, lr 5e-5, temperature 1.0, `--mu 4`, `--eval-n 50`, one GPU,
+seeds 0 to 3 in every cell. A calibration on seed 99 only (lag 0, and lag 8 with a mask, never
+reported as results) gave the cost, 4.5 minutes per run on a shared card, and the logged shares of
+tokens at seed 99: clip 0.7% at lag 0 against 4 to 5% at lag 8 (realised lag 8.0), and a mask
+`(0.5, 2.0)` drops 1.7 to 2.4% of tokens at lag 8.
+
+Cells (6, so 24 runs, about 1.8 GPU-hours):
+
+| Cell | Flags beyond `--mu 4` |
+|---|---|
+| `lag0` | `--lag 0` (the baseline; the old `mu 4` rows of the rl-losses page are not reused, the code has changed since) |
+| `lag2`, `lag8` | `--lag 2`, `--lag 8` |
+| `lag2m`, `lag8m` | the same with `--is-mask-low 0.5 --is-mask-high 2.0` |
+| `clipH` | `--lag 0 --clip-eps-high 0.28` |
+
+The mask band `(0.5, 2.0)` is fixed here: it is IcePop's lower bound with a smaller upper bound
+and drops only a few per cent of tokens at lag 8. The lag-0 mask cell the table above lists is
+left out to stay under the 2 GPU-hour limit: at lag 0 the ratio only leaves the band through the
+inner steps, and the seed-99 clip share there is 0.7% (with a band that is wider than the clip's,
+fewer tokens still); it was not run, so nothing is claimed for it. Lags 1 and 4 are not run; the
+grid is the issue's 0, 2 and 8.
+
+Metric: final greedy accuracy per digit count after RL (`off_policy_collect.py` reads it from the
+run's stdout), 3 digits primary, 1 and 2 digits reported (near the ceiling). Entropy: the mean of
+the logged `entropy` over steps 100 to 199 (the policy after most of the training), per seed.
+
+Verdict rule, fixed now (the repo's range rule): X is better than Y only if the per-seed ranges do
+not overlap and the gap between them exceeds the wider of the two ranges and, for accuracy, 0.07
+(the n = 50 noise used by the rl-losses page); otherwise no measurable difference. For entropy
+there is no minimum gap. Pairs, all computed with `range_rule.py`:
+
+1. `lag2` vs `lag0`, 2. `lag8` vs `lag0` (accuracy; "Y better" means that the stale rollouts hurt);
+3. `lag2m` vs `lag2`, 4. `lag8m` vs `lag8` (accuracy: does the mask help once rollouts are stale);
+5. `clipH` vs `lag0` (accuracy) and 6. the same pair on entropy (does clip-higher keep entropy up).
+
+Pairs 1 to 5 are evaluated in the 3-digit column as the decision, and also reported at 1 and 2
+digits with the same rule; across 3 columns some "better" would appear by chance, so a verdict in
+a single column with none in the others is called weak. Also reported, descriptively and from the
+same runs: the logged clip share, masked share, kl, realised lag and the mean reward over the last
+100 steps, per cell. This is a single task, a single base model and a single band.
+
 ## Results
 
 Not run yet. This page gets its table once the four-seed measurement exists.
