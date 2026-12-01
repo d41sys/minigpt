@@ -66,6 +66,15 @@ def test_grpo_defaults_stay_on_policy_and_a_half_band_is_rejected(tmp_path: Path
         cli.cmd_grpo(args)
 
 
+def test_grpo_help_says_the_default_mu_makes_the_ratio_one(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["grpo", "--help"])
+    text = " ".join(capsys.readouterr().out.split())
+    assert "importance ratio is exactly 1" in text and "--is-mask-low" in text
+
+
 def test_coding_sft_command_trains_and_saves_a_loadable_checkpoint(tmp_path: Path) -> None:
     out = tmp_path / "coding" / "ckpt.pt"
     cli.main(
