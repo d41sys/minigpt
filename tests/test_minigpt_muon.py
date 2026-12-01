@@ -266,7 +266,9 @@ def test_train_logs_the_maximum_and_clips_after_each_step(tmp_path: Path) -> Non
     res = train(plain, loader, None, log_max_logit=True, **kw)
     assert res["history"][0]["max_logit"] > 0
     assert not plain.blocks[0].attn.track_logits  # only qk_clip keeps measuring afterwards
-    assert "max_logit" not in train(GPTModel(TINY), loader, None, **kw)["history"][0]
+    plain_run = train(GPTModel(TINY), loader, None, **kw)
+    assert "max_logit" not in plain_run["history"][0]
+    assert plain_run["step_loss"] == [] and plain_run["step_max_logit"] == []
     with pytest.raises(ValueError, match="dense attention"):
         train(GPTModel(zoo(attn_type="gdn")), loader, None, log_max_logit=True, **kw)
 
@@ -312,6 +314,9 @@ def test_qk_clip_run_resumes_to_the_same_weights_and_log(tmp_path: Path) -> None
         assert torch.equal(a, b), name
     assert resumed["history"] == full["history"]
     assert all("max_logit" in row for row in full["history"])
+    assert len(full["step_loss"]) == len(full["step_max_logit"]) == 6
+    assert len(part["step_loss"]) == 3 and len(resumed["step_loss"]) == 3  # own steps only
+    assert full["step_loss"][3:] == resumed["step_loss"]
     with pytest.raises(ValueError, match="log_max_logit"):
         _clip_run(tmp_path / "part", resume=part["last_checkpoint_path"], log_max_logit=False)
 

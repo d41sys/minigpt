@@ -21,6 +21,7 @@ import math
 import shutil
 import time
 import traceback
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -95,14 +96,25 @@ def read_ledger(ledger: Path) -> list[dict[str, Any]]:
 def make_config(corpus: Corpus, dims: dict[str, int], flags: dict[str, Any]) -> GPTConfig:
     """The shared modern block (RMSNorm, RoPE, SwiGLU, SDPA, no dropout) plus an arm's flags."""
     base: dict[str, Any] = {"norm": "rmsnorm", "pos_encoding": "rope", "mlp_type": "swiglu"}
-    return GPTConfig(
-        vocab_size=corpus.tokenizer.vocab_size,
-        context_length=CONTEXT,
-        dropout=0.0,
-        use_sdpa=True,
-        **dims,
-        **(base | flags),
-    )
+    fixed: dict[str, Any] = {
+        "vocab_size": corpus.tokenizer.vocab_size,
+        "context_length": CONTEXT,
+        "dropout": 0.0,
+        "use_sdpa": True,
+    }
+    return GPTConfig(**(fixed | dims | base | flags))
+
+
+def finite_or_none(obj: Any) -> Any:
+    """Copy of a JSON-able object with every non-finite float replaced by None (the ledger
+    refuses NaN and infinity, and a diverged run must still leave its row)."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: finite_or_none(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [finite_or_none(v) for v in obj]
+    return obj
 
 
 def run_arm(
@@ -121,18 +133,24 @@ def run_arm(
     constant_lr: bool = False,
     extra: dict[str, Any] | None = None,
     train_kwargs: dict[str, Any] | None = None,
-    train_loader: Any = None,
+    train_loader: Callable[[int], Any] | None = None,
     keep_model: bool = False,
+    post: Callable[[GPTModel, str], dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], GPTModel | None]:
-    """Train one run, score its final-step model on `split` text and append the ledger row."""
+    """Train one run, score its final-step model on `split` text and append the ledger row.
+
+    `post(model, split)` may measure more on the final-step model; its dict is added to the row.
+    """
     key = run_key(arm, lr, seed, split)
     device = get_device()
     seed_everything(seed)
     cfg = make_config(corpus, dims, flags)
     model = GPTModel(cfg)
     params, active = count_parameters(model), count_parameters(model, active=True)
-    loader = train_loader or create_dataloader(
-        corpus.train_ids, CONTEXT, BATCH, stride=1, shuffle=True, seed=seed
+    loader = (
+        train_loader(seed)
+        if train_loader
+        else create_dataloader(corpus.train_ids, CONTEXT, BATCH, stride=1, shuffle=True, seed=seed)
     )
     val_loader = create_dataloader(corpus.val_ids, CONTEXT, BATCH, shuffle=False, drop_last=False)
     ckpt_dir = work / key.replace("|", "_").replace("=", "")
@@ -172,7 +190,7 @@ def run_arm(
             **(train_kwargs or {}),
         )
         final_train = res["history"][-1]["train_loss"] if res["history"] else float("nan")
-        bad = not math.isfinite(final_train)
+        bad = not math.isfinite(final_train) or not all(map(math.isfinite, res["step_loss"]))
         score = (
             None
             if bad
@@ -196,12 +214,16 @@ def run_arm(
         "history": res["history"],
         "initial_val_loss": res["initial_val_loss"],
         "final_train_loss": final_train,
+        "step_loss": [round(x, 4) for x in res["step_loss"]],
+        "step_max_logit": [round(x, 3) for x in res["step_max_logit"]],
     }
     if score is None:
         record |= {"status": "crash", "bpb": None, "error": "non-finite loss during training"}
     else:
         record |= score | {"status": "keep"}
-    append_record(ledger, record)
+        if post is not None:
+            record |= post(model, split)
+    append_record(ledger, finite_or_none(record))
     shutil.rmtree(ckpt_dir, ignore_errors=True)
     print(
         f"{key}: bpb={record['bpb']} params={params:,} tok/s={res['tokens_per_second']:.0f}",
@@ -242,6 +264,7 @@ def tune_lr(
     start: tuple[float, ...] = (5e-4, 1e-3, 2e-3),
     max_extensions: int = 2,
     seed: int = 100,
+    runner: Callable[..., Any] | None = None,
     **run_kwargs: Any,
 ) -> float:
     """Learning-rate search on validation text with one seed used nowhere else.
@@ -258,7 +281,9 @@ def tune_lr(
         key = run_key(arm, lr, seed, "val")
         if lr not in scores:
             if not finished(ledger, key):
-                run_arm(corpus, arm=arm, lr=lr, seed=seed, split="val", ledger=ledger, **run_kwargs)
+                (runner or run_arm)(
+                    corpus, arm=arm, lr=lr, seed=seed, split="val", ledger=ledger, **run_kwargs
+                )
             rows = [r for r in read_ledger(ledger) if r["key"] == key]
             scores[lr] = rows[-1]["bpb"] if rows[-1]["bpb"] is not None else math.inf
         return scores[lr]
@@ -294,3 +319,103 @@ def compare(arm: list[float], base: list[float], min_gap: float = 0.0) -> dict[s
         "t_ci95": [d.mean - half, d.mean + half],
     }
     return out
+
+
+def higher_better(arm: list[float], base: list[float], min_gap: float = 0.0) -> dict[str, Any]:
+    """`compare` for a score where higher is better (accuracy): the verdict names the arm."""
+    out = compare([-x for x in arm], [-x for x in base], min_gap)
+    out["per_seed_delta"] = [a - b for a, b in zip(arm, base, strict=True)]
+    out["mean_delta"] = -out["mean_delta"]
+    out["t_ci95"] = [-out["t_ci95"][1], -out["t_ci95"][0]]
+    return out
+
+
+def run_study(
+    corpus: Corpus,
+    arms: dict[str, dict[str, Any]],
+    *,
+    seeds: list[int],
+    ledger: Path,
+    work: Path,
+    steps: int,
+    post: Callable[[GPTModel, str], dict[str, Any]] | None = None,
+    train_loader: Callable[[int], Any] | None = None,
+) -> dict[str, float]:
+    """Tune every arm's learning rate (seed 100 + the arm's `offset`, validation text), then run
+    every arm on the decision seeds in an interleaved order and return the chosen rates.
+
+    An arm spec holds `flags`, `dims` and optionally `optim`, `constant_lr` and `offset`: the
+    arm runs seed `s + offset` for decision seed `s` and the row records `pair = s`, so an A/A
+    copy of an arm can use different seeds yet pair with it by index.
+    """
+    chosen: dict[str, float] = {}
+    for arm, spec in arms.items():
+        spec = dict(spec)
+        offset = spec.pop("offset", 0)
+        chosen[arm] = tune_lr(
+            corpus,
+            arm=arm,
+            ledger=ledger,
+            work=work,
+            steps=steps,
+            post=post,
+            train_loader=train_loader,
+            seed=100 + offset,
+            extra={"pair": 100},
+            **spec,
+        )
+        print(f"{arm}: best learning rate {chosen[arm]:g}", flush=True)
+    for seed in seeds:
+        for arm, spec in arms.items():
+            spec = dict(spec)
+            actual = seed + spec.pop("offset", 0)
+            if finished(ledger, run_key(arm, chosen[arm], actual, "test")):
+                continue
+            run_arm(
+                corpus,
+                arm=arm,
+                lr=chosen[arm],
+                seed=actual,
+                steps=steps,
+                split="test",
+                ledger=ledger,
+                work=work,
+                post=post,
+                train_loader=train_loader,
+                extra={"pair": seed},
+                **spec,
+            )
+    return chosen
+
+
+def paired_values(
+    ledger: Path, arm: str, lr: float, metric: str = "bpb", split: str = "test"
+) -> dict[int, float]:
+    """`metric` of the arm's finished decision runs at its chosen rate, keyed by pair index."""
+    return {
+        r.get("pair", r["seed"]): r[metric]
+        for r in read_ledger(ledger)
+        if r["arm"] == arm and r["lr"] == lr and r["split"] == split and r["status"] == "keep"
+    }
+
+
+def contrast(
+    ledger: Path,
+    chosen: dict[str, float],
+    arm: str,
+    base: str,
+    metric: str = "bpb",
+    higher_is_better: bool = False,
+    min_gap: float = 0.0,
+) -> dict[str, Any]:
+    """Range-rule verdict and paired statistics of `arm` against `base` on the shared pairs."""
+    a = paired_values(ledger, arm, chosen[arm], metric)
+    b = paired_values(ledger, base, chosen[base], metric)
+    pairs = sorted(set(a) & set(b))
+    fn = higher_better if higher_is_better else compare
+    return {
+        "pairs": pairs,
+        arm: [a[p] for p in pairs],
+        base: [b[p] for p in pairs],
+        **fn([a[p] for p in pairs], [b[p] for p in pairs], min_gap),
+    }
