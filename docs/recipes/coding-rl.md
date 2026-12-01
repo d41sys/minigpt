@@ -24,7 +24,7 @@ def solve(xs):
 | `drop_char` | letter index 0..11 | `return s.replace('a', '')` |
 
 A task is `(family, param, variant)`. In each family every third parameter (positions 3, 6, 9, ...)
-is **held out**: 30 train and 14 held-out `(family, param)` pairs, never mixed. SFT and RL draw
+is **held out**: 28 train and 13 held-out `(family, param)` pairs, never mixed. SFT and RL draw
 only train parameters, with variants below 10^6; fixed evaluation tasks use variants from 10^6 up,
 so they are never a training task either. The variant sets the public example and the hidden
 inputs (fixed seeds `HIDDEN_SEED = 7701`, `GUARD_SEED = 7702`).
@@ -222,11 +222,52 @@ Four paired seeds, 0-3. Per seed `s`, both arms start from the same checkpoint:
 
 Hyperparameters may be calibrated on seed 99 so that A is neither at 0 nor at the ceiling; any
 change is committed to this page before seeds 0-3 are run, and seed 99 is never reported as a
-result. Evaluation: final-step model (no checkpoint selection), greedy, `evaluate_coding(split=
-"heldout", per_task=15)`: 14 held-out parameters x 15 variants = 210 tasks, identical for every
-model and seed. The same call on `split="train"` (30 x 7 = 210 tasks) is reported as context.
-The metric is `pass_rate` (`true_ok`). Statuses (timeouts, crashes, load errors) are reported per
-arm.
+result. Evaluation: final-step model (no checkpoint selection), greedy, `evaluate_coding`.
+Statuses (timeouts, crashes, load errors) are reported per arm.
+
+### Calibration on seed 99, and the primary metric it changed (committed before seeds 0-3)
+
+The first design scored `split="heldout"` (held-out parameters: 13 `(family, parameter)` pairs x 15
+variants = 195 tasks, never seen in SFT or RL). On seed 99 that metric is at the floor and stays
+there however the SFT is tuned (A = the model after SFT, greedy, 195 held-out tasks; the base is the
+`reason-pretrain --seed 99` model; the run that used the committed SFT was on the GPU, the others
+on the CPU):
+
+| SFT on seed 99 | held-out parameters | train parameters, fresh variants (420 tasks) |
+|---|---|---|
+| n 500, 4 epochs | 0.000 | 0.000 |
+| n 1000, 3 epochs | 0.077 (15 of 195) | 0.000 |
+| n 2000, 2 epochs | 0.000 | 0.110 |
+| **n 2000, 4 epochs (committed)** | **0.000** | **0.319** (GPU), 0.364 (CPU re-run) |
+| n 8000, 8 epochs | 0.062 (all in `filter_gt`) | 1.000 |
+| n 20000, 8 epochs | 0.015 | 0.964 |
+
+The held-out-parameter pass rate never exceeds 0.077. A byte-level model of 0.85M parameters trained
+on 28 training parameters in all does not carry the number or letter of an unseen parameter into
+its body (`add_const` and `drop_char` pass 0 of 60 held-out tasks at the committed SFT; `filter_gt`
+and `reverse` write plausible code that fails the hidden tests, 43 hacks of 195 held-out tasks).
+[INFERENCE] The model memorises the training parameters; the failure is generalisation across
+parameters, not a shortage of SFT steps. The same SFT on the *train* parameters but fresh variants
+(public example and hidden inputs it never saw) is off the floor and off the ceiling at the
+committed setting, 0.319. SFT is therefore **not changed**: the change is the metric.
+
+GRPO on seed 99 from the committed SFT, 200 steps, `reward_mode="hidden"`, the same task and seed,
+only the learning rate varied (train-parameter pass rate after RL, A is 0.319): lr 3e-5 0.321, 5e-5 0.324,
+**1e-4 (committed) 0.321**, 3e-4 0.036 (the policy collapses: 69% of held-out completions fail
+to load). The training-batch reward does not rise either (0.09 to 0.36 around a flat mean). No
+learning rate in this range gives RL a gain on seed 99, so the RL hyperparameters are **not changed**
+(lr 1e-4 as above); a null B-versus-A result is expected [INFERENCE] and is acceptable. Seed 99 is
+never reported as a result.
+
+**Primary metric (replaces "held-out pass rate" as the decision metric).** `pass_rate` (`true_ok`)
+of `evaluate_coding(split="train", per_task=15)`: the 28 train parameters x 15 fixed variants = 420
+tasks, whose variants (from 10^6 up) are never SFT or RL tasks, so each task is a new public example
+and new hidden inputs. This is "held-out" in the sense of unseen task instances, not unseen
+parameters; it is a weaker test of generalisation and says so. `evaluate_coding(split="heldout",
+per_task=15)` (195 tasks) is reported for every model and seed as context, with its floor, and
+decides nothing. The counts earlier on this page (14 held-out parameters, 30 train parameters, 210
+tasks) were wrong and are corrected above: 13 x 15 = 195 and 28 x 15 = 420. The minimum gap
+of 0.05 below is kept at n = 420.
 
 **Verdict rule** (the repo's four-seed range rule, as in [tool-rl.md](tool-rl.md) and
 [foundation.md](foundation.md)). Per arm take the four per-seed `pass_rate` values. For a claim
@@ -255,7 +296,30 @@ such.
 2. *Guard in the loop.* The same from A with `reward_mode="proxy_guard"`; compare its final
    held-out `pass_rate` and `proxy_true_gap` with run 1 and with B.
 
-Held-out numbers for runs 1-2 come from the same `evaluate_coding` call as above.
+Runs 1-2 are scored on both splits with the same `evaluate_coding` calls as above.
+
+**Commands, per seed `s` in 0, 1, 2, 3 (Korea GPU 1, `bwrap` on `PATH`, one process at a time).**
+The exploratory runs use `--reward-mode proxy` and `proxy_guard` from the seed-0 A checkpoint.
+
+```bash
+minigpt reason-pretrain --seed $s --context-length 192 --name coding_base_s$s
+minigpt coding-sft --base runs/coding_base_s$s/ckpt.pt --n 2000 --epochs 4 --seed $s \
+  --out runs/coding_sft_s$s/ckpt.pt
+for split in train heldout; do
+  minigpt coding-eval --checkpoint runs/coding_sft_s$s/ckpt.pt --split $split --per-task 15 \
+    --json-out runs/coding77/A-$split-s$s.json
+done
+minigpt coding-grpo --base runs/coding_sft_s$s/ckpt.pt --steps 200 --reward-mode hidden \
+  --seed $s --out runs/coding_grpo_s$s/ckpt.pt
+for split in train heldout; do
+  minigpt coding-eval --checkpoint runs/coding_grpo_s$s/ckpt.pt --split $split --per-task 15 \
+    --json-out runs/coding77/B-$split-s$s.json
+done
+```
+
+`docs/recipes/coding_rl_summary.py` (added with the results) reads these files, `history.json` of each
+RL run and the exploratory runs, and prints the tables below with the range rule of
+[`range_rule.py`](range_rule.py).
 
 ## Results
 
