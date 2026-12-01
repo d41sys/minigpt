@@ -8,6 +8,10 @@ throughput of the fake-quantized float model on this device (a descriptive singl
 fake quantization adds operations and is not a deployment speed).
 
     python docs/recipes/ptq.py runs/loop-base/last.pt data/heldout_tinystories.txt runs/quant.jsonl
+
+Optional fifth and sixth arguments, an arm-name prefix and the training seed of the checkpoint,
+score a checkpoint that has its own seed: the arguments `post- 10` write rows `post-fp`,
+`post-ptq-int8`, ... with seed 10.
 """
 
 from __future__ import annotations
@@ -51,6 +55,8 @@ def forward_tokens_per_second(
 
 def main() -> None:
     ckpt, text_path, ledger = sys.argv[1:4]
+    prefix = sys.argv[4] if len(sys.argv) > 4 else ""
+    seed = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     tok = BPETokenizer.load(Path("runs/tokenizer.json"))
     text = Path(text_path).read_text(encoding="utf-8")
@@ -61,8 +67,8 @@ def main() -> None:
         res = score_text(model, tok, text, model.config.context_length, 8, device)
         stats = quant_stats(model)
         res.update(
-            arm="fp" if mode == "none" else f"ptq-{mode}",
-            seed=0,
+            arm=prefix + ("fp" if mode == "none" else f"ptq-{mode}"),
+            seed=seed,
             commit=git_commit(),
             status="keep",
             checkpoint=ckpt,

@@ -72,3 +72,77 @@ minigpt score-text --checkpoint runs/q-int4-s10/last.pt --text data/heldout_tiny
 python docs/recipes/range_rule.py runs/quant.jsonl --pair qat-int4:ptq-int4 \
   --pair qat-int4:fp-continued
 ```
+
+## Results (pre-registered runs)
+
+Run on the Korea server, GPU 1 (shared with another user's job), 2026-12-02, from the protocol
+commit `7f3b448873a2185da7b9a6e5d3e9b8e1b996c999`; every ledger row records it. The base is the
+8-layer model of the looped-transformer recipe (`last.pt` sha256 `ddb54000...`); its float bits per
+byte on the leaderboard text, 0.8455, equals the `base` seed 0 of the
+[n-gram recipe](ngram-residual.md) to four digits (same configuration and seed). 4 post-training
+scorings and 16 trainings, all completed, no crash. Rows are in
+[`leaderboard/ledger.jsonl`](../leaderboard/ledger.jsonl) as `q79-*`. Bits per byte, lower is better.
+
+Post-training quantization of the base (one deterministic number each, no seed):
+
+| Mode | Bits per byte | Change vs float | Zero weights | Ideal size (bits, MB) | Forward tokens/s (one measurement) |
+|---|---|---|---|---|---|
+| float (`fp`) | 0.8455 | | 0% | 214.7M, 26.8 MB | 508,019 |
+| `ptq-int8` | 0.8456 | +0.0001 | 1.0% | 60.6M, 7.6 MB | 492,325 |
+| `ptq-int4` | 0.8500 | +0.0045 | 17.5% | 34.9M, 4.4 MB | 496,572 |
+| `ptq-ternary` | 2.4725 | +1.627 | 31.4% | 19.4M, 2.4 MB | 493,776 |
+
+The size is the idealised packed size of `quantization.quant_stats` (float32 for the embedding,
+the tied head and the norms, which are about 4% of the parameters but 14M of the 60M int8 bits); the
+checkpoint files stay float32. The throughput is a forward pass of 32 x 256 tokens on a shared
+GPU: fake quantization adds operations to a float model, so the 3% slowdown is the cost of the
+simulation, not a quantized kernel; it supports no speed claim and is not ranked.
+
+Training: 1000 steps from the base at lr 5e-4, seeds 10 to 13, final-step model.
+
+| Arm | Seed 10 | Seed 11 | Seed 12 | Seed 13 | Range | Mean |
+|---|---|---|---|---|---|---|
+| `fp-continued` | 0.8325 | 0.8327 | 0.8328 | 0.8296 | 0.8296-0.8328 | 0.8319 |
+| `qat-int8` | 0.8325 | 0.8328 | 0.8328 | 0.8296 | 0.8296-0.8328 | 0.8320 |
+| `qat-int4` | 0.8375 | 0.8385 | 0.8372 | 0.8340 | 0.8340-0.8385 | 0.8368 |
+| `qat-ternary` | 0.8817 | 0.8834 | 0.8830 | 0.8812 | 0.8812-0.8834 | 0.8823 |
+
+| Pre-registered pair (X vs Y) | Gap, wider range | Verdict | Mean X - Y |
+|---|---|---|---|
+| 1. `qat-int8` vs `ptq-int8` | 0.0128, 0.0032 | QAT better | -0.0137 |
+| 2. `qat-int4` vs `ptq-int4` | 0.0115, 0.0045 | QAT better | -0.0132 |
+| 3. `qat-ternary` vs `ptq-ternary` | 1.5891, 0.0022 | QAT better | -1.5901 |
+| 4. `qat-int8` vs `fp-continued` | ranges overlap, 0.0032 | no measurable difference | +0.0001 |
+| 5. `qat-int4` vs `fp-continued` | 0.0012, 0.0045 | no measurable difference | +0.0049 |
+| 6. `qat-ternary` vs `fp-continued` | 0.0484, 0.0032 | float better | +0.0504 |
+
+Cost: the quantized training runs took 54 to 63 s against 50 to 54 s in float (one run per seed,
+shared card, plain PyTorch).
+
+How to read pairs 1 to 3: the QAT arms are trained for 1000 more steps than the post-training
+rows, and 1000 float steps alone lower the float model by 0.0136 (0.8455 to 0.8319). The "QAT
+better" verdicts for int8 and int4 are that training effect (-0.0137 and -0.0132 are the same size
+as -0.0136), not an advantage of quantization-aware training, so pairs 1 and 2 as pre-registered do
+not isolate what the issue asks. Pair 3 is a real effect: ternary after training collapses
+(2.47) and QAT repairs most of it (0.88) but remains 0.05 above float. Pairs 4 to 6 are the clean
+reading of what quantization costs once the model has been trained for it: nothing measurable at
+int8, a small gap at int4 (every int4 seed is above every float seed, by 0.0012 at the closest, which
+does not pass the rule against the 0.0045 seed range) and a clear gap at ternary.
+
+Limits. One base model, one corpus, 6.7M parameters, weights only (activations stay float), a
+fixed 1000-step fine-tune at a learning rate not tuned per mode. The issue's 50M chat model and
+benchmark accuracies were not used (not run at that scale). No speed or memory claim. [INFERENCE]
+At this size int4 is cheap and ternary is not; the BitNet recipe trains ternary from scratch with
+8-bit activations and extra normalisation, which a 1000-step fine-tune of a float model does not
+replicate.
+
+## Post hoc arm: post-training quantization at equal training (added after the results above)
+
+The pre-registered pairs 1 to 3 compare a post-training number from the 4000-step base with QAT
+results after 1000 more steps. After seeing that, one arm is added and labelled post hoc: re-run
+the four `fp-continued` trainings (same command and seeds 10 to 13) and apply `ptq.py` to each
+final-step model, so that post-training quantization and QAT see the same total training. Rows
+`post-fp` (a re-score of the re-run, which also checks it reproduces the `fp-continued` numbers) and
+`post-ptq-int8`, `post-ptq-int4`, `post-ptq-ternary`, seeds 10 to 13. The same range rule is used for
+`qat-int8` vs `post-ptq-int8`, `qat-int4` vs `post-ptq-int4` and `qat-ternary` vs
+`post-ptq-ternary`; these three verdicts are post hoc. Nothing else is changed or added.
