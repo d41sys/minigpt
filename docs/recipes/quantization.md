@@ -93,7 +93,8 @@ Post-training quantization of the base (one deterministic number each, no seed):
 | `ptq-ternary` | 2.4725 | +1.627 | 31.4% | 19.4M, 2.4 MB | 493,776 |
 
 The size is the idealised packed size of `quantization.quant_stats` (float32 for the embedding,
-the tied head and the norms, which are about 4% of the parameters but 14M of the 60M int8 bits); the
+the tied head and the norms, 288,000 parameters: 4% of the model but 9.2M of the 60.6M int8 bits;
+per-row scales are not counted); the
 checkpoint files stay float32. The throughput is a forward pass of 32 x 256 tokens on a shared
 GPU: fake quantization adds operations to a float model, so the 3% slowdown is the cost of the
 simulation, not a quantized kernel; it supports no speed claim and is not ranked.
