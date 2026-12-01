@@ -1,0 +1,90 @@
+{
+  "arc_easy": {
+    "acc": {
+      "mean": -0.021043771043771045,
+      "se": 0.009327443758150393,
+      "ci_low": -0.03932522502177052,
+      "ci_high": -0.002762317065771569,
+      "n": 2376,
+      "clusters": null,
+      "mde": 0.02613162652117777,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    },
+    "acc_norm": {
+      "mean": -0.017255892255892257,
+      "se": 0.00873226420459471,
+      "ci_low": -0.03437081573538652,
+      "ci_high": -0.00014096877639799277,
+      "n": 2376,
+      "clusters": null,
+      "mde": 0.02446418041162947,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    }
+  },
+  "piqa": {
+    "acc": {
+      "mean": -0.018498367791077257,
+      "se": 0.008965085385562833,
+      "ci_low": -0.03606961240370653,
+      "ci_high": -0.000927123178447984,
+      "n": 1838,
+      "clusters": null,
+      "mde": 0.02511644873991205,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    },
+    "acc_norm": {
+      "mean": -0.018498367791077257,
+      "se": 0.009416241157190228,
+      "ci_low": -0.036953861474488446,
+      "ci_high": -4.2874107666068806e-05,
+      "n": 1838,
+      "clusters": null,
+      "mde": 0.026380399982366787,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    }
+  },
+  "openbookqa": {
+    "acc": {
+      "mean": 0.012,
+      "se": 0.013567614393129005,
+      "ci_low": -0.0145920357764147,
+      "ci_high": 0.0385920357764147,
+      "n": 500,
+      "clusters": null,
+      "mde": 0.03801082496957433,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    },
+    "acc_norm": {
+      "mean": -0.012,
+      "se": 0.01650019736324545,
+      "ci_low": -0.044339792824856006,
+      "ci_high": 0.020339792824856002,
+      "n": 500,
+      "clusters": null,
+      "mde": 0.046226705429908005,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    }
+  },
+  "hellaswag": {
+    "acc": {
+      "mean": -0.0005974905397331209,
+      "se": 0.002759821568006126,
+      "ci_low": -0.00600664145944868,
+      "ci_high": 0.004811660379982438,
+      "n": 10042,
+      "clusters": null,
+      "mde": 0.007731874707602443,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    },
+    "acc_norm": {
+      "mean": -0.0028878709420434175,
+      "se": 0.0034797203685001917,
+      "ci_low": -0.009707997594370528,
+      "ci_high": 0.003932255710283692,
+      "n": 10042,
+      "clusters": null,
+      "mde": 0.00974873238858461,
+      "method": "normal approximation: mean +/- 1.96 SE; MDE = (1.96 + 0.8416) SE is the smallest true gap detected with 80% power at the two-sided 5% level"
+    }
+  }
+}
