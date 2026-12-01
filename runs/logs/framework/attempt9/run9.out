@@ -1,0 +1,854 @@
+2026-12-01 23:01:50,862	WARNING authentication_token_setup.py:88 -- Token authentication is enabled for this Ray cluster. Set RAY_AUTH_MODE=disabled to opt out. For more information, see https://docs.ray.io/en/latest/ray-security/token-auth.html
+2026-12-01 23:01:54,704	INFO worker.py:2029 -- Started a local Ray instance. View the dashboard at [1m[32m127.0.0.1:8265 [39m[22m
+[33m(raylet)[0m [2026-12-01 23:02:03,624 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1865 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+ray init kwargs: {'num_cpus': None, 'runtime_env': {'env_vars': {'TOKENIZERS_PARALLELISM': 'true', 'NCCL_DEBUG': 'WARN', 'VLLM_LOGGING_LEVEL': 'WARN', 'VLLM_ALLOW_RUNTIME_LORA_UPDATING': 'true', 'CUDA_DEVICE_MAX_CONNECTIONS': '1', 'VLLM_DISABLE_COMPILE_CACHE': '1', 'HCCL_HOST_SOCKET_PORT_RANGE': 'auto', 'HCCL_NPU_SOCKET_PORT_RANGE': 'auto'}, 'working_dir': None}}
+[36m(OneStepTaskRunner pid=540677)[0m TaskRunner hostname: workstation, PID: 540677
+[36m(OneStepTaskRunner pid=540677)[0m {'actor_rollout_ref': {'actor': {'_target_': 'verl.workers.config.FSDPActorConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'calculate_entropy': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'calculate_sum_pi_squared': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'checkpoint': {'_target_': 'verl.trainer.config.CheckpointConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'async_save': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'load_contents': ['model',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   'optimizer',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   'extra'],
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'mbridge_config': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'save_contents': ['model',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   'optimizer',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   'extra']},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'clip_ratio': 0.2,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'clip_ratio_c': 3.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'clip_ratio_high': 0.2,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'clip_ratio_low': 0.2,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'data_loader_seed': 42,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'entropy_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'entropy_coeff': 0,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'entropy_from_logits_with_chunking': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'freeze_vision_tower': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'fsdp_config': {'_target_': 'verl.workers.config.FSDPEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'dtype': 'bfloat16',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'entropy_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'entropy_from_logits_with_chunking': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'forward_only': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'forward_prefetch': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'fsdp_size': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'full_determinism': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'model_dtype': 'fp32',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'offload_policy': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'optimizer_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'param_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'qat': {'_target_': 'verl.workers.config.QATEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'activation_observer': 'static_minmax',
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'group_size': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'ignore_patterns': ['lm_head',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                              'embed_tokens',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                              're:.*mlp.gate$'],
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'mode': 'w4a16',
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'quantization_config_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'reshard_after_forward': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'seed': 42,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'strategy': 'fsdp2',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'use_orig_params': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'use_torch_compile': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'wrap_policy': {'min_num_params': 0}},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'grad_clip': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'kl_loss_coef': 0.001,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'kl_loss_type': 'low_var_kl',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'loss_agg_mode': 'token-mean',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'loss_scale_factor': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'optim': {'_target_': 'verl.workers.config.FSDPOptimizerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'betas': [0.9, 0.999],
+[36m(OneStepTaskRunner pid=540677)[0m                                            'clip_grad': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'lr': 5e-05,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'lr_scheduler_type': 'constant',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'lr_warmup_steps': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'lr_warmup_steps_ratio': 0.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'min_lr_ratio': 0.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'num_cycles': 0.5,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'optimizer': 'AdamW',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'optimizer_impl': 'torch.optim',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'override_optimizer_config': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'total_training_steps': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'warmup_style': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'weight_decay': 0.01,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'zero_indexed_step': True},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'policy_loss': {'_target_': 'verl.workers.config.PolicyLossConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'clip_cov_lb': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'clip_cov_ratio': 0.0002,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'clip_cov_ub': 5.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'kl_cov_ratio': 0.0002,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'loss_mode': 'vanilla',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'ppo_kl_coef': 0.1},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ppo_epochs': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ppo_max_token_len_per_gpu': 16384,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ppo_micro_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ppo_micro_batch_size_per_gpu': 4,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ppo_mini_batch_size': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                               'all_ranks': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                               'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                               'ranks': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                               'save_path': 'outputs/profile',
+[36m(OneStepTaskRunner pid=540677)[0m                                               'tool': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                               'tool_config': {'npu': {'_target_': 'verl.utils.profiler.config.NPUToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'analysis': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'discrete': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'level': 'level0'},
+[36m(OneStepTaskRunner pid=540677)[0m                                                               'nsys': {'_target_': 'verl.utils.profiler.config.NsightToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                        'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                                               'torch': {'_target_': 'verl.utils.profiler.config.TorchProfilerToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                                               'torch_memory': {'_target_': 'verl.utils.profiler.config.TorchMemoryToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'stack_depth': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'trace_alloc_max_entries': 100000}}},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'qat': {'activation_observer': 'static_minmax',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'group_size': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'ignore_patterns': ['lm_head',
+[36m(OneStepTaskRunner pid=540677)[0m                                                              'embed_tokens',
+[36m(OneStepTaskRunner pid=540677)[0m                                                              're:.*mlp.gate$'],
+[36m(OneStepTaskRunner pid=540677)[0m                                          'mode': 'w4a16',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'quantization_config_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'rollout_n': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'router_replay': {'_target_': 'verl.workers.config.RouterReplayConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                    'mode': 'disabled',
+[36m(OneStepTaskRunner pid=540677)[0m                                                    'record_file': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                    'replay_file': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'shuffle': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'strategy': 'fsdp2',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'sum_pi_squared_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'tau_neg': 1.05,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'tau_pos': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_dynamic_bsz': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_fused_kernels': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_kl_loss': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_prefix_grouper': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_remove_padding': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_torch_compile': True},
+[36m(OneStepTaskRunner pid=540677)[0m                        'hybrid_engine': False,
+[36m(OneStepTaskRunner pid=540677)[0m                        'model': {'_target_': 'verl.workers.config.HFModelConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'custom_chat_template': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'enable_activation_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'enable_gradient_checkpointing': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'exclude_modules': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'external_lib': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'fused_kernel_options': {'impl_backend': 'torch'},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'hf_config_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'lora_adapter_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'lora_alpha': 64,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'lora_rank': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'mtp': {'_target_': 'verl.workers.config.MtpConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'detach_encoder': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable_rollout': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable_train': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'method': 'mtp',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'mtp_loss_scaling_factor': 0.1,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'num_speculative_tokens': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'speculative_algorithm': 'EAGLE',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'speculative_eagle_topk': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'speculative_num_draft_tokens': 4,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'speculative_num_steps': 3},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'override_config': {'attn_implementation': 'sdpa'},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'path': '/home/tiendat/mg/framework-hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'target_modules': 'all-linear',
+[36m(OneStepTaskRunner pid=540677)[0m                                  'tiled_mlp': {'enabled': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'num_shards': 4},
+[36m(OneStepTaskRunner pid=540677)[0m                                  'tokenizer_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'trust_remote_code': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_fused_kernels': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_liger': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_remove_padding': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                  'use_shm': False},
+[36m(OneStepTaskRunner pid=540677)[0m                        'nccl_timeout': 600,
+[36m(OneStepTaskRunner pid=540677)[0m                        'ref': {'_target_': 'verl.workers.config.FSDPActorConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                'entropy_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                'entropy_from_logits_with_chunking': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                'fsdp_config': {'_target_': 'verl.workers.config.FSDPEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                'dtype': 'bfloat16',
+[36m(OneStepTaskRunner pid=540677)[0m                                                'entropy_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'entropy_from_logits_with_chunking': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'forward_only': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'forward_prefetch': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'fsdp_size': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'full_determinism': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'model_dtype': 'fp32',
+[36m(OneStepTaskRunner pid=540677)[0m                                                'offload_policy': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'optimizer_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'param_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'qat': {'_target_': 'verl.workers.config.QATEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'activation_observer': 'static_minmax',
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'group_size': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'ignore_patterns': ['lm_head',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                            'embed_tokens',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                            're:.*mlp.gate$'],
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'mode': 'w4a16',
+[36m(OneStepTaskRunner pid=540677)[0m                                                        'quantization_config_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                                'reshard_after_forward': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'seed': 42,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'strategy': 'fsdp',
+[36m(OneStepTaskRunner pid=540677)[0m                                                'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'use_orig_params': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'use_torch_compile': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                'wrap_policy': {'min_num_params': 0}},
+[36m(OneStepTaskRunner pid=540677)[0m                                'log_prob_max_token_len_per_gpu': 16384,
+[36m(OneStepTaskRunner pid=540677)[0m                                'log_prob_micro_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                'log_prob_micro_batch_size_per_gpu': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                                'log_prob_use_dynamic_bsz': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                             'all_ranks': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                             'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                             'ranks': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                             'save_path': 'outputs/profile',
+[36m(OneStepTaskRunner pid=540677)[0m                                             'tool': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                             'tool_config': {'npu': {'_target_': 'verl.utils.profiler.config.NPUToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                     'analysis': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                     'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                     'discrete': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                     'level': 'level0'},
+[36m(OneStepTaskRunner pid=540677)[0m                                                             'nsys': {'_target_': 'verl.utils.profiler.config.NsightToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                      'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                                             'torch': {'_target_': 'verl.utils.profiler.config.TorchProfilerToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                       'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                                             'torch_memory': {'_target_': 'verl.utils.profiler.config.TorchMemoryToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                              'stack_depth': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                              'trace_alloc_max_entries': 100000}}},
+[36m(OneStepTaskRunner pid=540677)[0m                                'rollout_n': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                                'router_replay': {'_target_': 'verl.workers.config.RouterReplayConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'mode': 'disabled',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'record_file': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'replay_file': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                'strategy': 'fsdp2',
+[36m(OneStepTaskRunner pid=540677)[0m                                'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                'use_torch_compile': True},
+[36m(OneStepTaskRunner pid=540677)[0m                        'rollout': {'_target_': 'verl.workers.config.RolloutConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'agent': {'_target_': 'verl.workers.config.AgentLoopConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                              'agent_loop_config_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                              'custom_async_server': {'_target_': 'verl.workers.config.CustomAsyncServerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                      'name': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                      'path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                              'default_agent_loop': 'single_turn_agent',
+[36m(OneStepTaskRunner pid=540677)[0m                                              'num_workers': 2},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'calculate_log_probs': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'checkpoint_engine': {'_target_': 'verl.workers.config.CheckpointEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'backend': 'nccl',
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'engine_kwargs': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                                          'update_weights_bucket_megabytes': 1300},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'cudagraph_capture_sizes': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'data_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'disable_log_stats': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'do_sample': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'dtype': 'bfloat16',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'enable_chunked_prefill': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'enable_prefix_caching': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'enable_rollout_routing_replay': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'enforce_eager': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'engine_kwargs': {'sglang': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                                      'trtllm': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                                      'vllm': {}},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'expert_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'free_cache_engine': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'gpu_memory_utilization': 0.28,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'ignore_eos': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'layered_summon': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'load_format': 'safetensors',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'log_prob_max_token_len_per_gpu': 16384,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'log_prob_micro_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'log_prob_micro_batch_size_per_gpu': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'log_prob_use_dynamic_bsz': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'logprobs_mode': 'processed_logprobs',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'max_model_len': 1024,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'max_num_batched_tokens': 2048,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'max_num_seqs': 64,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'mode': 'async',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'mtp': {'_target_': 'verl.workers.config.MtpConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'detach_encoder': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'enable_rollout': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'enable_train': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'method': 'mtp',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'mtp_loss_scaling_factor': 0.1,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'num_speculative_tokens': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'speculative_algorithm': 'EAGLE',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'speculative_eagle_topk': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'speculative_num_draft_tokens': 4,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'speculative_num_steps': 3},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'multi_stage_wake_up': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'multi_turn': {'_target_': 'verl.workers.config.MultiTurnConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'format': 'hermes',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'interaction_config_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'max_assistant_turns': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'max_parallel_calls': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'max_tool_response_length': 256,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'max_user_turns': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'num_repeat_rollouts': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'tokenization_sanity_check_mode': 'strict',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'tool_config_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'tool_response_truncate_side': 'middle',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'use_inference_chat_template': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'n': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'n_gpus_per_node': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'name': 'vllm',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'nnodes': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'over_sample_rate': 0,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'pipeline_model_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'all_ranks': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'ranks': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'save_path': 'outputs/profile',
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'tool': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                 'tool_config': {'npu': {'_target_': 'verl.utils.profiler.config.NPUToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'analysis': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'discrete': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                         'level': 'level0'},
+[36m(OneStepTaskRunner pid=540677)[0m                                                                 'torch': {'_target_': 'verl.utils.profiler.config.TorchProfilerToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                           'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                                           'discrete': False}}},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'prometheus': {'_target_': 'verl.workers.config.PrometheusConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'file': '/tmp/ray/session_latest/metrics/prometheus/prometheus.yml',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'port': 9090,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'served_model_name': '/home/tiendat/mg/framework-hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e'},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'prompt_length': 512,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'qat': {'_target_': 'verl.workers.config.QATEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'activation_observer': 'static_minmax',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'group_size': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                                            'ignore_patterns': ['lm_head',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                'embed_tokens',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                're:.*mlp.gate$'],
+[36m(OneStepTaskRunner pid=540677)[0m                                            'mode': 'w4a16',
+[36m(OneStepTaskRunner pid=540677)[0m                                            'quantization_config_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'quantization': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'quantization_config_file': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'response_length': 512,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'scheduling_policy': 'fcfs',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'skip_dump_dir': '/tmp/rollout_dump',
+[36m(OneStepTaskRunner pid=540677)[0m                                    'skip_rollout': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'skip_tokenizer_init': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'temperature': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'tensor_model_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'top_k': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'top_p': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                    'trace': {'_target_': 'verl.workers.config.TraceConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                              'backend': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                              'experiment_name': 'q3_1p7b_grpo_lora_1step_off',
+[36m(OneStepTaskRunner pid=540677)[0m                                              'max_samples_per_step_per_worker': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                              'project_name': 'mg_framework',
+[36m(OneStepTaskRunner pid=540677)[0m                                              'token2text': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                    'val_kwargs': {'_target_': 'verl.workers.config.SamplingConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'do_sample': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'n': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'temperature': 0,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'top_k': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'top_p': 1.0}}},
+[36m(OneStepTaskRunner pid=540677)[0m  'algorithm': {'_target_': 'verl.trainer.config.AlgoConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                'adv_estimator': 'grpo',
+[36m(OneStepTaskRunner pid=540677)[0m                'gamma': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                'kl_ctrl': {'_target_': 'verl.trainer.config.KLControlConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                            'horizon': 10000,
+[36m(OneStepTaskRunner pid=540677)[0m                            'kl_coef': 0.001,
+[36m(OneStepTaskRunner pid=540677)[0m                            'target_kl': 0.1,
+[36m(OneStepTaskRunner pid=540677)[0m                            'type': 'fixed'},
+[36m(OneStepTaskRunner pid=540677)[0m                'kl_penalty': 'kl',
+[36m(OneStepTaskRunner pid=540677)[0m                'lam': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                'norm_adv_by_std_in_grpo': True,
+[36m(OneStepTaskRunner pid=540677)[0m                'pf_ppo': {'reweight_method': 'pow', 'weight_pow': 2.0},
+[36m(OneStepTaskRunner pid=540677)[0m                'rollout_correction': {'bypass_mode': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'loss_type': 'ppo_clip',
+[36m(OneStepTaskRunner pid=540677)[0m                                       'rollout_is': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'rollout_is_batch_normalize': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'rollout_is_threshold': 2.0,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'rollout_rs': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'rollout_rs_threshold': None},
+[36m(OneStepTaskRunner pid=540677)[0m                'use_kl_in_reward': False,
+[36m(OneStepTaskRunner pid=540677)[0m                'use_pf_ppo': False},
+[36m(OneStepTaskRunner pid=540677)[0m  'critic': {'_target_': 'verl.workers.config.FSDPCriticConfig',
+[36m(OneStepTaskRunner pid=540677)[0m             'checkpoint': {'_target_': 'verl.trainer.config.CheckpointConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                            'async_save': False,
+[36m(OneStepTaskRunner pid=540677)[0m                            'load_contents': ['model', 'optimizer', 'extra'],
+[36m(OneStepTaskRunner pid=540677)[0m                            'mbridge_config': {},
+[36m(OneStepTaskRunner pid=540677)[0m                            'save_contents': ['model', 'optimizer', 'extra']},
+[36m(OneStepTaskRunner pid=540677)[0m             'cliprange_value': 0.5,
+[36m(OneStepTaskRunner pid=540677)[0m             'data_loader_seed': 42,
+[36m(OneStepTaskRunner pid=540677)[0m             'enable': None,
+[36m(OneStepTaskRunner pid=540677)[0m             'forward_max_token_len_per_gpu': 32768,
+[36m(OneStepTaskRunner pid=540677)[0m             'forward_micro_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m             'forward_micro_batch_size_per_gpu': None,
+[36m(OneStepTaskRunner pid=540677)[0m             'grad_clip': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m             'loss_agg_mode': 'token-mean',
+[36m(OneStepTaskRunner pid=540677)[0m             'model': {'_target_': 'verl.workers.config.FSDPCriticModelCfg',
+[36m(OneStepTaskRunner pid=540677)[0m                       'enable_activation_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                       'enable_gradient_checkpointing': True,
+[36m(OneStepTaskRunner pid=540677)[0m                       'external_lib': None,
+[36m(OneStepTaskRunner pid=540677)[0m                       'fsdp_config': {'_target_': 'verl.workers.config.FSDPEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                       'dtype': 'bfloat16',
+[36m(OneStepTaskRunner pid=540677)[0m                                       'entropy_checkpointing': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'entropy_from_logits_with_chunking': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'forward_only': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'forward_prefetch': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'fsdp_size': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'full_determinism': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'model_dtype': 'fp32',
+[36m(OneStepTaskRunner pid=540677)[0m                                       'offload_policy': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'optimizer_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'param_offload': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'qat': {'_target_': 'verl.workers.config.QATEngineConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                               'activation_observer': 'static_minmax',
+[36m(OneStepTaskRunner pid=540677)[0m                                               'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                               'group_size': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                                               'ignore_patterns': ['lm_head',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   'embed_tokens',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                   're:.*mlp.gate$'],
+[36m(OneStepTaskRunner pid=540677)[0m                                               'mode': 'w4a16',
+[36m(OneStepTaskRunner pid=540677)[0m                                               'quantization_config_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                       'reshard_after_forward': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'seed': 42,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'strategy': 'fsdp',
+[36m(OneStepTaskRunner pid=540677)[0m                                       'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'use_orig_params': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'use_torch_compile': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                       'wrap_policy': {'min_num_params': 0}},
+[36m(OneStepTaskRunner pid=540677)[0m                       'lora_alpha': 16,
+[36m(OneStepTaskRunner pid=540677)[0m                       'lora_rank': 0,
+[36m(OneStepTaskRunner pid=540677)[0m                       'override_config': {},
+[36m(OneStepTaskRunner pid=540677)[0m                       'path': '~/models/deepseek-llm-7b-chat',
+[36m(OneStepTaskRunner pid=540677)[0m                       'target_modules': 'all-linear',
+[36m(OneStepTaskRunner pid=540677)[0m                       'tiled_mlp': {'enabled': False, 'num_shards': 4},
+[36m(OneStepTaskRunner pid=540677)[0m                       'tokenizer_path': '/home/tiendat/mg/framework-hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e',
+[36m(OneStepTaskRunner pid=540677)[0m                       'trust_remote_code': False,
+[36m(OneStepTaskRunner pid=540677)[0m                       'use_remove_padding': False,
+[36m(OneStepTaskRunner pid=540677)[0m                       'use_shm': False},
+[36m(OneStepTaskRunner pid=540677)[0m             'optim': {'_target_': 'verl.workers.config.FSDPOptimizerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                       'betas': [0.9, 0.999],
+[36m(OneStepTaskRunner pid=540677)[0m                       'clip_grad': 1.0,
+[36m(OneStepTaskRunner pid=540677)[0m                       'lr': 1e-05,
+[36m(OneStepTaskRunner pid=540677)[0m                       'lr_scheduler_type': 'constant',
+[36m(OneStepTaskRunner pid=540677)[0m                       'lr_warmup_steps': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                       'lr_warmup_steps_ratio': 0.0,
+[36m(OneStepTaskRunner pid=540677)[0m                       'min_lr_ratio': 0.0,
+[36m(OneStepTaskRunner pid=540677)[0m                       'num_cycles': 0.5,
+[36m(OneStepTaskRunner pid=540677)[0m                       'optimizer': 'AdamW',
+[36m(OneStepTaskRunner pid=540677)[0m                       'optimizer_impl': 'torch.optim',
+[36m(OneStepTaskRunner pid=540677)[0m                       'override_optimizer_config': None,
+[36m(OneStepTaskRunner pid=540677)[0m                       'total_training_steps': -1,
+[36m(OneStepTaskRunner pid=540677)[0m                       'warmup_style': None,
+[36m(OneStepTaskRunner pid=540677)[0m                       'weight_decay': 0.01,
+[36m(OneStepTaskRunner pid=540677)[0m                       'zero_indexed_step': True},
+[36m(OneStepTaskRunner pid=540677)[0m             'ppo_epochs': 1,
+[36m(OneStepTaskRunner pid=540677)[0m             'ppo_max_token_len_per_gpu': 32768,
+[36m(OneStepTaskRunner pid=540677)[0m             'ppo_micro_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m             'ppo_micro_batch_size_per_gpu': None,
+[36m(OneStepTaskRunner pid=540677)[0m             'ppo_mini_batch_size': 32,
+[36m(OneStepTaskRunner pid=540677)[0m             'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                          'all_ranks': False,
+[36m(OneStepTaskRunner pid=540677)[0m                          'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                          'ranks': [],
+[36m(OneStepTaskRunner pid=540677)[0m                          'save_path': 'outputs/profile',
+[36m(OneStepTaskRunner pid=540677)[0m                          'tool': None,
+[36m(OneStepTaskRunner pid=540677)[0m                          'tool_config': {'npu': {'_target_': 'verl.utils.profiler.config.NPUToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'analysis': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'discrete': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                  'level': 'level0'},
+[36m(OneStepTaskRunner pid=540677)[0m                                          'nsys': {'_target_': 'verl.utils.profiler.config.NsightToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                   'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                          'torch': {'_target_': 'verl.utils.profiler.config.TorchProfilerToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                    'contents': [],
+[36m(OneStepTaskRunner pid=540677)[0m                                                    'discrete': False},
+[36m(OneStepTaskRunner pid=540677)[0m                                          'torch_memory': {'_target_': 'verl.utils.profiler.config.TorchMemoryToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                           'stack_depth': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                                           'trace_alloc_max_entries': 100000}}},
+[36m(OneStepTaskRunner pid=540677)[0m             'rollout_n': 8,
+[36m(OneStepTaskRunner pid=540677)[0m             'shuffle': False,
+[36m(OneStepTaskRunner pid=540677)[0m             'strategy': 'fsdp',
+[36m(OneStepTaskRunner pid=540677)[0m             'ulysses_sequence_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m             'use_dynamic_bsz': False},
+[36m(OneStepTaskRunner pid=540677)[0m  'custom_reward_function': {'name': 'compute_score',
+[36m(OneStepTaskRunner pid=540677)[0m                             'path': '/home/tiendat/mg/boxed_gsm8k.py'},
+[36m(OneStepTaskRunner pid=540677)[0m  'data': {'apply_chat_template_kwargs': {'enable_thinking': False},
+[36m(OneStepTaskRunner pid=540677)[0m           'custom_cls': {'name': None, 'path': None},
+[36m(OneStepTaskRunner pid=540677)[0m           'datagen': {'name': None, 'path': None},
+[36m(OneStepTaskRunner pid=540677)[0m           'dataloader_num_workers': 8,
+[36m(OneStepTaskRunner pid=540677)[0m           'filter_overlong_prompts': True,
+[36m(OneStepTaskRunner pid=540677)[0m           'filter_overlong_prompts_workers': 1,
+[36m(OneStepTaskRunner pid=540677)[0m           'image_key': 'images',
+[36m(OneStepTaskRunner pid=540677)[0m           'image_patch_size': 14,
+[36m(OneStepTaskRunner pid=540677)[0m           'max_prompt_length': 512,
+[36m(OneStepTaskRunner pid=540677)[0m           'max_response_length': 512,
+[36m(OneStepTaskRunner pid=540677)[0m           'prompt_key': 'prompt',
+[36m(OneStepTaskRunner pid=540677)[0m           'return_full_prompt': False,
+[36m(OneStepTaskRunner pid=540677)[0m           'return_multi_modal_inputs': True,
+[36m(OneStepTaskRunner pid=540677)[0m           'return_raw_chat': True,
+[36m(OneStepTaskRunner pid=540677)[0m           'return_raw_input_ids': False,
+[36m(OneStepTaskRunner pid=540677)[0m           'reward_fn_key': 'data_source',
+[36m(OneStepTaskRunner pid=540677)[0m           'sampler': {'class_name': None, 'class_path': None},
+[36m(OneStepTaskRunner pid=540677)[0m           'seed': 1,
+[36m(OneStepTaskRunner pid=540677)[0m           'shuffle': True,
+[36m(OneStepTaskRunner pid=540677)[0m           'tokenizer': None,
+[36m(OneStepTaskRunner pid=540677)[0m           'tool_config_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m           'train_batch_size': 32,
+[36m(OneStepTaskRunner pid=540677)[0m           'train_files': '/home/tiendat/mg/framework-data/gsm8k/train.parquet',
+[36m(OneStepTaskRunner pid=540677)[0m           'train_max_samples': -1,
+[36m(OneStepTaskRunner pid=540677)[0m           'truncation': 'error',
+[36m(OneStepTaskRunner pid=540677)[0m           'trust_remote_code': False,
+[36m(OneStepTaskRunner pid=540677)[0m           'use_shm': False,
+[36m(OneStepTaskRunner pid=540677)[0m           'val_batch_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m           'val_files': '/home/tiendat/mg/framework-data/gsm8k/test.parquet',
+[36m(OneStepTaskRunner pid=540677)[0m           'val_max_samples': 256,
+[36m(OneStepTaskRunner pid=540677)[0m           'validation_shuffle': False,
+[36m(OneStepTaskRunner pid=540677)[0m           'video_key': 'videos'},
+[36m(OneStepTaskRunner pid=540677)[0m  'global_profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                      'global_tool_config': {'nsys': {'_target_': 'verl.utils.profiler.config.NsightToolConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                                      'controller_nsight_options': {'cuda-graph-trace': 'graph',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                    'cuda-memory-usage': 'true',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                    'trace': 'cuda,nvtx,cublas,ucx'},
+[36m(OneStepTaskRunner pid=540677)[0m                                                      'discrete': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                                      'worker_nsight_options': {'capture-range': 'cudaProfilerApi',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'capture-range-end': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'cuda-graph-trace': 'graph',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'cuda-memory-usage': 'true',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'kill': 'none',
+[36m(OneStepTaskRunner pid=540677)[0m                                                                                'trace': 'cuda,nvtx,cublas,ucx'}},
+[36m(OneStepTaskRunner pid=540677)[0m                                             'torch_memory': {'context': 'all',
+[36m(OneStepTaskRunner pid=540677)[0m                                                              'kw_args': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                                              'stack_depth': 32,
+[36m(OneStepTaskRunner pid=540677)[0m                                                              'stacks': 'all',
+[36m(OneStepTaskRunner pid=540677)[0m                                                              'trace_alloc_max_entries': 100000}},
+[36m(OneStepTaskRunner pid=540677)[0m                      'profile_continuous_steps': False,
+[36m(OneStepTaskRunner pid=540677)[0m                      'save_path': 'outputs/profile',
+[36m(OneStepTaskRunner pid=540677)[0m                      'steps': None,
+[36m(OneStepTaskRunner pid=540677)[0m                      'tool': None},
+[36m(OneStepTaskRunner pid=540677)[0m  'model_engine': 'dp',
+[36m(OneStepTaskRunner pid=540677)[0m  'ray_kwargs': {'ray_init': {'num_cpus': None}, 'timeline_json_file': None},
+[36m(OneStepTaskRunner pid=540677)[0m  'reward': {'custom_reward_function': {'name': 'compute_score',
+[36m(OneStepTaskRunner pid=540677)[0m                                        'path': '/home/tiendat/mg/boxed_gsm8k.py'},
+[36m(OneStepTaskRunner pid=540677)[0m             'num_workers': 8,
+[36m(OneStepTaskRunner pid=540677)[0m             'reward_manager': {'_target_': 'verl.workers.config.reward_model.RewardManagerConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                'module': {'_target_': 'verl.trainer.config.config.ModuleConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                           'name': 'custom_reward_manager',
+[36m(OneStepTaskRunner pid=540677)[0m                                           'path': None},
+[36m(OneStepTaskRunner pid=540677)[0m                                'name': 'naive',
+[36m(OneStepTaskRunner pid=540677)[0m                                'source': 'register'},
+[36m(OneStepTaskRunner pid=540677)[0m             'reward_model': {'enable': False,
+[36m(OneStepTaskRunner pid=540677)[0m                              'enable_resource_pool': False,
+[36m(OneStepTaskRunner pid=540677)[0m                              'model_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                              'n_gpus_per_node': 8,
+[36m(OneStepTaskRunner pid=540677)[0m                              'nnodes': 0,
+[36m(OneStepTaskRunner pid=540677)[0m                              'rollout': {'_target_': 'verl.workers.config.RolloutConfig',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'cudagraph_capture_sizes': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'data_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'disable_log_stats': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'dtype': 'bfloat16',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable_chunked_prefill': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enable_prefix_caching': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'enforce_eager': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'engine_kwargs': {},
+[36m(OneStepTaskRunner pid=540677)[0m                                          'expert_parallel_size': 1,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'free_cache_engine': True,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'gpu_memory_utilization': 0.5,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'limit_images': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'load_format': 'auto',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'max_model_len': None,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'max_num_batched_tokens': 8192,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'max_num_seqs': 1024,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'name': '???',
+[36m(OneStepTaskRunner pid=540677)[0m                                          'prompt_length': 2048,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'response_length': 2048,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'skip_tokenizer_init': False,
+[36m(OneStepTaskRunner pid=540677)[0m                                          'tensor_model_parallel_size': 2}},
+[36m(OneStepTaskRunner pid=540677)[0m             'sandbox_fusion': {'max_concurrent': 64,
+[36m(OneStepTaskRunner pid=540677)[0m                                'memory_limit_mb': 1024,
+[36m(OneStepTaskRunner pid=540677)[0m                                'url': None}},
+[36m(OneStepTaskRunner pid=540677)[0m  'reward_model': {'enable': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'enable_resource_pool': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'model': {'external_lib': None,
+[36m(OneStepTaskRunner pid=540677)[0m                             'path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                             'trust_remote_code': None},
+[36m(OneStepTaskRunner pid=540677)[0m                   'n_gpus_per_node': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'nnodes': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'num_workers': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'reward_loop_class_name': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'reward_loop_module_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'reward_loop_source': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'reward_manager': None,
+[36m(OneStepTaskRunner pid=540677)[0m                   'rollout': {'cudagraph_capture_sizes': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'data_parallel_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'disable_log_stats': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'dtype': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'enable_chunked_prefill': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'enable_prefix_caching': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'enforce_eager': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'engine_kwargs': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'expert_parallel_size': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'free_cache_engine': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'gpu_memory_utilization': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'limit_images': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'load_format': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'max_model_len': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'max_num_batched_tokens': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'max_num_seqs': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'name': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'prompt_length': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'response_length': None,
+[36m(OneStepTaskRunner pid=540677)[0m                               'skip_tokenizer_init': None,
+[36m(OneStepTaskRunner pid=540677)[0m /home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/main_ppo.py:56: UserWarning: Disabled critic as algorithm.adv_estimator != gae. If it is not intended, please set critic.enable=True
+[36m(OneStepTaskRunner pid=540677)[0m   use_critic=need_critic(config),
+[36m(OneStepTaskRunner pid=540677)[0m Setting TOKENIZERS_PARALLELISM=false for forked processes.
+[36m(OneStepTaskRunner pid=540677)[0m WARNING:2026-12-01 23:02:08,256:Setting TOKENIZERS_PARALLELISM=false for forked processes.
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):   0%|          | 0/7473 [00:00<?, ? examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  13%|█▎        | 1000/7473 [00:01<00:08, 736.23 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  27%|██▋       | 2000/7473 [00:01<00:04, 1186.00 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  40%|████      | 3000/7473 [00:02<00:03, 1473.21 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  54%|█████▎    | 4000/7473 [00:02<00:02, 1661.69 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  67%|██████▋   | 5000/7473 [00:03<00:01, 1790.98 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  80%|████████  | 6000/7473 [00:03<00:00, 1883.68 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):  94%|█████████▎| 7000/7473 [00:04<00:00, 1950.96 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1): 100%|██████████| 7473/7473 [00:04<00:00, 1979.73 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1): 100%|██████████| 7473/7473 [00:04<00:00, 1615.10 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Setting TOKENIZERS_PARALLELISM=false for forked processes.
+[36m(OneStepTaskRunner pid=540677)[0m WARNING:2026-12-01 23:02:13,189:Setting TOKENIZERS_PARALLELISM=false for forked processes.
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1):   0%|          | 0/256 [00:00<?, ? examples/s]
+[33m(raylet)[0m [2026-12-01 23:02:13,639 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1861 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1): 100%|██████████| 256/256 [00:00<00:00, 261.70 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m Filtering prompts longer than 512 tokens (num_proc=1): 100%|██████████| 256/256 [00:01<00:00, 224.75 examples/s]
+[36m(OneStepTaskRunner pid=540677)[0m /home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/ray_trainer.py:97: UserWarning: Disabled critic as algorithm.adv_estimator != gae. If it is not intended, please set critic.enable=True
+[36m(OneStepTaskRunner pid=540677)[0m   self.use_critic = need_critic(self.config)
+[33m(raylet)[0m [2026-12-01 23:02:23,653 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1861 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(WorkerDict pid=541436)[0m `torch_dtype` is deprecated! Use `dtype` instead!
+[36m(WorkerDict pid=541436)[0m Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+[36m(WorkerDict pid=541436)[0m Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.10it/s]
+[36m(WorkerDict pid=541436)[0m Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  2.08it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.83it/s]
+[33m(raylet)[0m [2026-12-01 23:02:33,668 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.186 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:02:43,682 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1858 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:02:53,696 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1857 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:03:03,710 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1854 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:03:13,723 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1854 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(vLLMHttpServer pid=542716)[0m [0;36m(Worker pid=543156)[0;0m Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+[36m(vLLMHttpServer pid=542716)[0m [0;36m(Worker pid=543156)[0;0m Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.90it/s]
+[36m(vLLMHttpServer pid=542716)[0m [0;36m(Worker pid=543156)[0;0m Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.89it/s]
+[36m(vLLMHttpServer pid=542716)[0m [0;36m(Worker pid=543156)[0;0m 
+[33m(raylet)[0m [2026-12-01 23:03:23,733 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1854 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(OneStepTaskRunner pid=540677)[0m                               'tensor_model_parallel_size': None}},
+[36m(OneStepTaskRunner pid=540677)[0m  'rollout': {'n_gpus_per_node': 1, 'nnodes': 1},
+[36m(OneStepTaskRunner pid=540677)[0m  'sandbox_fusion': {'max_concurrent': None,
+[36m(OneStepTaskRunner pid=540677)[0m                     'memory_limit_mb': None,
+[36m(OneStepTaskRunner pid=540677)[0m                     'url': None},
+[36m(OneStepTaskRunner pid=540677)[0m  'trainer': {'balance_batch': True,
+[36m(OneStepTaskRunner pid=540677)[0m              'critic_warmup': 0,
+[36m(OneStepTaskRunner pid=540677)[0m              'default_hdfs_dir': None,
+[36m(OneStepTaskRunner pid=540677)[0m              'default_local_dir': 'checkpoints/mg_framework/q3_1p7b_grpo_lora_1step_off',
+[36m(OneStepTaskRunner pid=540677)[0m              'del_local_ckpt_after_load': False,
+[36m(OneStepTaskRunner pid=540677)[0m              'device': 'cuda',
+[36m(OneStepTaskRunner pid=540677)[0m              'esi_redundant_time': 0,
+[36m(OneStepTaskRunner pid=540677)[0m              'experiment_name': 'q3_1p7b_grpo_lora_1step_off',
+[36m(OneStepTaskRunner pid=540677)[0m              'log_val_generations': 0,
+[36m(OneStepTaskRunner pid=540677)[0m              'logger': ['console', 'file'],
+[36m(OneStepTaskRunner pid=540677)[0m              'max_actor_ckpt_to_keep': None,
+[36m(OneStepTaskRunner pid=540677)[0m              'max_critic_ckpt_to_keep': None,
+[36m(OneStepTaskRunner pid=540677)[0m              'n_gpus_per_node': 1,
+[36m(OneStepTaskRunner pid=540677)[0m              'nnodes': 1,
+[36m(OneStepTaskRunner pid=540677)[0m              'project_name': 'mg_framework',
+[36m(OneStepTaskRunner pid=540677)[0m              'ray_wait_register_center_timeout': 300,
+[36m(OneStepTaskRunner pid=540677)[0m              'resume_from_path': None,
+[36m(OneStepTaskRunner pid=540677)[0m              'resume_mode': 'auto',
+[36m(OneStepTaskRunner pid=540677)[0m              'rollout_data_dir': '/home/tiendat/mg/framework-run9/logs/rollout_gen',
+[36m(OneStepTaskRunner pid=540677)[0m              'save_freq': -1,
+[36m(OneStepTaskRunner pid=540677)[0m              'test_freq': 3,
+[36m(OneStepTaskRunner pid=540677)[0m              'total_epochs': 1,
+[36m(OneStepTaskRunner pid=540677)[0m              'total_training_steps': 3,
+[36m(OneStepTaskRunner pid=540677)[0m              'use_legacy_worker_impl': 'disable',
+[36m(OneStepTaskRunner pid=540677)[0m              'val_before_train': True,
+[36m(OneStepTaskRunner pid=540677)[0m              'val_only': False,
+[36m(OneStepTaskRunner pid=540677)[0m              'validation_data_dir': '/home/tiendat/mg/framework-run9/logs/val_gen'},
+[36m(OneStepTaskRunner pid=540677)[0m  'transfer_queue': {'enable': False}}
+[36m(OneStepTaskRunner pid=540677)[0m [validate_config] All configuration checks passed successfully!
+[36m(OneStepTaskRunner pid=540677)[0m Using dataset class: RLHFDataset
+[36m(OneStepTaskRunner pid=540677)[0m dataset len: 7473
+[36m(OneStepTaskRunner pid=540677)[0m filter dataset len: 7473
+[36m(OneStepTaskRunner pid=540677)[0m Using dataset class: RLHFDataset
+[36m(OneStepTaskRunner pid=540677)[0m dataset len: 1319
+[36m(OneStepTaskRunner pid=540677)[0m selected 256 random samples out of 1319
+[36m(OneStepTaskRunner pid=540677)[0m filter dataset len: 256
+[36m(OneStepTaskRunner pid=540677)[0m Size of train dataloader: 233, Size of val dataloader: 1
+[36m(OneStepTaskRunner pid=540677)[0m Total training steps: 3
+[36m(OneStepTaskRunner pid=540677)[0m colocated worker base class <class 'verl.single_controller.base.worker.Worker'>
+[36m(WorkerDict pid=541436)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(WorkerDict pid=541436)[0m Skipping monkey patch for Qwen3ForCausalLM as use_fused_kernels is False or fused_kernels_backend is torch
+[36m(WorkerDict pid=541436)[0m PeftModelForCausalLM contains 1.76B parameters
+[36m(WorkerDict pid=541436)[0m Before FSDP, memory allocated (GB): 0.00, memory reserved (GB): 0.00, device memory used/total (GB): 5.10/23.65
+[36m(WorkerDict pid=541436)[0m After FSDP, memory allocated (GB): 6.54, memory reserved (GB): 8.01, device memory used/total (GB): 13.61/23.65
+[36m(WorkerDict pid=541436)[0m Total steps: 3, num_warmup_steps: 0
+[36m(CheckpointEngineWorker pid=542338)[0m [Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[36m(vLLMHttpServer pid=542716)[0m ['serve',
+[36m(vLLMHttpServer pid=542716)[0m  '/home/tiendat/mg/framework-hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e',
+[36m(vLLMHttpServer pid=542716)[0m  '--dtype',
+[36m(vLLMHttpServer pid=542716)[0m  'bfloat16',
+[36m(vLLMHttpServer pid=542716)[0m  '--load_format',
+[36m(vLLMHttpServer pid=542716)[0m  'safetensors',
+[36m(vLLMHttpServer pid=542716)[0m  '--distributed_executor_backend',
+[36m(vLLMHttpServer pid=542716)[0m  'mp',
+[36m(vLLMHttpServer pid=542716)[0m  '--worker_extension_cls',
+[36m(vLLMHttpServer pid=542716)[0m  'verl.workers.rollout.vllm_rollout.utils.vLLMColocateWorkerExtension',
+[36m(vLLMHttpServer pid=542716)[0m  '--max_model_len',
+[36m(vLLMHttpServer pid=542716)[0m  '1024',
+[36m(vLLMHttpServer pid=542716)[0m  '--max_num_seqs',
+[36m(vLLMHttpServer pid=542716)[0m  '64',
+[36m(vLLMHttpServer pid=542716)[0m  '--enable_chunked_prefill',
+[36m(vLLMHttpServer pid=542716)[0m  '--max_num_batched_tokens',
+[36m(vLLMHttpServer pid=542716)[0m  '2048',
+[36m(vLLMHttpServer pid=542716)[0m  '--enable_prefix_caching',
+[36m(vLLMHttpServer pid=542716)[0m  '--enable_sleep_mode',
+[36m(vLLMHttpServer pid=542716)[0m  '--logprobs_mode',
+[36m(vLLMHttpServer pid=542716)[0m  'processed_logprobs',
+[36m(vLLMHttpServer pid=542716)[0m  '--enforce_eager',
+[36m(vLLMHttpServer pid=542716)[0m  '--gpu_memory_utilization',
+[36m(vLLMHttpServer pid=542716)[0m  '0.28',
+[36m(vLLMHttpServer pid=542716)[0m  '--disable_log_stats',
+[36m(vLLMHttpServer pid=542716)[0m  '--tensor_parallel_size',
+[36m(vLLMHttpServer pid=542716)[0m  '1',
+[36m(vLLMHttpServer pid=542716)[0m  '--seed',
+[36m(vLLMHttpServer pid=542716)[0m  '0',
+[36m(vLLMHttpServer pid=542716)[0m  '--override_generation_config',
+[36m(vLLMHttpServer pid=542716)[0m  '{"temperature": 1.0, "top_k": -1, "top_p": 1, "repetition_penalty": 1.0, '
+[36m(vLLMHttpServer pid=542716)[0m  '"max_new_tokens": 512}',
+[36m(vLLMHttpServer pid=542716)[0m  '--hf_overrides',
+[36m(vLLMHttpServer pid=542716)[0m  '{}',
+[36m(vLLMHttpServer pid=542716)[0m  '--scheduling_policy',
+[36m(vLLMHttpServer pid=542716)[0m  'fcfs',
+[36m(vLLMHttpServer pid=542716)[0m  '--compilation_config',
+[36m(vLLMHttpServer pid=542716)[0m  '{"cudagraph_mode": "FULL_AND_PIECEWISE"}',
+[36m(vLLMHttpServer pid=542716)[0m  '--enable_lora',
+[36m(vLLMHttpServer pid=542716)[0m  '--max_loras',
+[36m(vLLMHttpServer pid=542716)[0m  '1',
+[36m(vLLMHttpServer pid=542716)[0m  '--max_lora_rank',
+[36m(vLLMHttpServer pid=542716)[0m  '32']
+[36m(vLLMHttpServer pid=542716)[0m WARNING 12-01 23:03:02 [vllm.py:601] Enforce eager set, overriding optimization level to -O0
+[36m(vLLMHttpServer pid=542716)[0m WARNING 12-01 23:03:03 [system_utils.py:136] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: In a Ray actor and can only be spawned; CUDA is initialized
+[36m(vLLMHttpServer pid=542716)[0m [0;36m(EngineCore_DP0 pid=542997)[0;0m WARNING 12-01 23:03:26 [vllm.py:608] Inductor compilation was disabled by user settings,Optimizations settings that are only active duringInductor compilation will be ignored.
+[36m(vLLMHttpServer pid=542716)[0m WARNING 12-01 23:03:27 [api_server.py:1358] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+[36m(WorkerDict pid=541436)[0m Using blocking ray.get inside async actor. This blocks the event loop. Please use `await` on object ref with asyncio.gather if you want to yield execution to the event loop instead.
+[33m(raylet)[0m [2026-12-01 23:03:33,742 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1852 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(CheckpointEngineWorker pid=542338)[0m Using blocking ray.get inside async actor. This blocks the event loop. Please use `await` on object ref with asyncio.gather if you want to yield execution to the event loop instead.
+[33m(raylet)[0m [2026-12-01 23:03:43,756 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1851 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:03:53,768 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1851 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:04:03,780 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1785 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(AgentLoopWorker pid=543494)[0m You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+[33m(raylet)[0m [2026-12-01 23:04:13,794 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1783 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(AgentLoopWorker pid=543495)[0m You're using a Qwen2TokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+[33m(raylet)[0m [2026-12-01 23:04:23,807 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1782 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:04:33,821 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1782 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:04:43,835 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1781 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(OneStepTaskRunner pid=540677)[0m Training Progress:   0%|          | 0/3 [00:00<?, ?it/s]
+[33m(raylet)[0m [2026-12-01 23:04:53,848 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1776 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:03,861 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1773 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:13,874 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1773 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:23,887 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1772 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:33,900 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.177 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:43,913 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.177 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[33m(raylet)[0m [2026-12-01 23:05:53,926 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1769 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(OneStepTaskRunner pid=540677)[0m W1201 23:06:02.122000 540677 site-packages/torch/fx/_symbolic_trace.py:52] is_fx_tracing will return true for both fx.symbolic_trace and torch.export. Please use is_fx_tracing_symbolic_tracing() for specifically fx.symbolic_trace or torch.compiler.is_compiling() for specifically torch.export/compile.
+[33m(raylet)[0m [2026-12-01 23:06:03,938 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1765 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(WorkerDict pid=541436)[0m [rank0]:W1201 23:06:03.603000 541436 site-packages/torch/fx/_symbolic_trace.py:52] is_fx_tracing will return true for both fx.symbolic_trace and torch.export. Please use is_fx_tracing_symbolic_tracing() for specifically fx.symbolic_trace or torch.compiler.is_compiling() for specifically torch.export/compile.
+[33m(raylet)[0m [2026-12-01 23:06:13,951 E 536976 537008] (raylet) file_system_monitor.cc:116: /home/tiendat/mg/framework-tmp/r/ray/session_2026-12-01_23-01-50_863321_536199 is over 95% full, available space: 13.1765 GB; capacity: 1876.22 GB. Object creation will fail if spilling is required.
+[36m(vLLMHttpServer pid=542716)[0m WARNING 12-01 23:03:27 [model.py:1576] Default sampling parameters have been overridden by the model's Hugging Face generation config recommended from the model creator. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+[36m(OneStepTaskRunner pid=540677)[0m AgentLoopManager: ['114.71.220.60:42975']
+[36m(OneStepTaskRunner pid=540677)[0m Checkpoint tracker file does not exist: /home/tiendat/mg/framework-src/verl-src/checkpoints/mg_framework/q3_1p7b_grpo_lora_1step_off/latest_checkpointed_iteration.txt
+[36m(OneStepTaskRunner pid=540677)[0m Training from scratch
+[33m(raylet)[0m It looks like you're creating a detached actor in an anonymous namespace. In order to access this actor in the future, you will need to explicitly connect to this namespace with ray.init(namespace="053fedba-4df5-49e3-85eb-1a1163d25df4", ...)
+[36m(WorkerDict pid=541436)[0m NCCL version 2.27.5+cuda12.9
+[36m(AgentLoopWorker pid=543495)[0m Using dataset class: RLHFDataset
+[36m(OneStepTaskRunner pid=540677)[0m test_gen_batch meta info: {'eos_token_id': 151645, 'pad_token_id': 151643, 'recompute_log_prob': False, 'do_sample': False, 'validate': True, 'global_steps': 0}
+[36m(AgentLoopWorker pid=543494)[0m Using dataset class: RLHFDataset
+[36m(OneStepTaskRunner pid=540677)[0m validation generation end
+[36m(OneStepTaskRunner pid=540677)[0m Dumped generations to /home/tiendat/mg/framework-run9/logs/val_gen/0.jsonl
+[36m(OneStepTaskRunner pid=540677)[0m ("Initial validation metrics: {'val-aux/openai/gsm8k/reward/mean@1': "
+[36m(OneStepTaskRunner pid=540677)[0m  "0.67578125, 'val-core/openai/gsm8k/acc/mean@1': 0.67578125, "
+[36m(OneStepTaskRunner pid=540677)[0m  "'val-aux/num_turns/min': 2, 'val-aux/num_turns/max': 2, "
+[36m(OneStepTaskRunner pid=540677)[0m  "'val-aux/num_turns/mean': 2.0}")
+[36m(OneStepTaskRunner pid=540677)[0m step:0 - val-aux/openai/gsm8k/reward/mean@1:0.67578125 - val-core/openai/gsm8k/acc/mean@1:0.67578125 - val-aux/num_turns/min:2 - val-aux/num_turns/max:2 - val-aux/num_turns/mean:2.0
+Error executing job with overrides: ['algorithm.adv_estimator=grpo', 'algorithm.use_kl_in_reward=False', 'data.train_files=/home/tiendat/mg/framework-data/gsm8k/train.parquet', 'data.val_files=/home/tiendat/mg/framework-data/gsm8k/test.parquet', 'data.train_batch_size=32', 'data.val_max_samples=256', 'data.max_prompt_length=512', 'data.max_response_length=512', 'data.filter_overlong_prompts=True', 'data.truncation=error', 'data.seed=1', '+data.apply_chat_template_kwargs.enable_thinking=False', 'actor_rollout_ref.hybrid_engine=False', 'actor_rollout_ref.model.path=/home/tiendat/mg/framework-hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e', 'actor_rollout_ref.model.use_remove_padding=False', '+actor_rollout_ref.model.override_config.attn_implementation=sdpa', 'actor_rollout_ref.model.enable_gradient_checkpointing=True', 'actor_rollout_ref.model.lora_rank=32', 'actor_rollout_ref.model.lora_alpha=64', 'actor_rollout_ref.model.target_modules=all-linear', 'actor_rollout_ref.actor.strategy=fsdp2', 'actor_rollout_ref.actor.fsdp_config.strategy=fsdp2', 'actor_rollout_ref.actor.fsdp_config.model_dtype=bf16', 'actor_rollout_ref.actor.fsdp_config.param_offload=False', 'actor_rollout_ref.actor.fsdp_config.optimizer_offload=False', 'actor_rollout_ref.actor.optim.lr=5e-5', 'actor_rollout_ref.actor.ppo_mini_batch_size=32', 'actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=4', 'actor_rollout_ref.actor.use_kl_loss=True', 'actor_rollout_ref.actor.kl_loss_coef=0.001', 'actor_rollout_ref.actor.kl_loss_type=low_var_kl', 'actor_rollout_ref.actor.entropy_coeff=0', 'actor_rollout_ref.rollout.name=vllm', 'actor_rollout_ref.rollout.tensor_model_parallel_size=1', 'actor_rollout_ref.rollout.gpu_memory_utilization=0.28', 'actor_rollout_ref.rollout.max_num_seqs=64', 'actor_rollout_ref.rollout.max_num_batched_tokens=2048', 'actor_rollout_ref.rollout.n=8', 'actor_rollout_ref.rollout.max_model_len=1024', 'actor_rollout_ref.rollout.load_format=safetensors', 'actor_rollout_ref.rollout.enforce_eager=True', 'actor_rollout_ref.rollout.agent.num_workers=2', 'actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=8', 'actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=700', 'actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=8', 'trainer.critic_warmup=0', 'trainer.val_before_train=True', 'trainer.test_freq=3', 'trainer.save_freq=-1', 'trainer.total_epochs=1', 'trainer.total_training_steps=3', 'trainer.logger=["console","file"]', 'trainer.project_name=mg_framework', 'trainer.experiment_name=q3_1p7b_grpo_lora_1step_off', 'trainer.validation_data_dir=/home/tiendat/mg/framework-run9/logs/val_gen', 'trainer.rollout_data_dir=/home/tiendat/mg/framework-run9/logs/rollout_gen', 'trainer.nnodes=1', 'trainer.n_gpus_per_node=1', 'rollout.nnodes=1', 'rollout.n_gpus_per_node=1', 'actor_rollout_ref.actor.fsdp_config.model_dtype=fp32', 'reward.custom_reward_function.path=/home/tiendat/mg/boxed_gsm8k.py', 'reward.custom_reward_function.name=compute_score', 'custom_reward_function.path=/home/tiendat/mg/boxed_gsm8k.py', 'custom_reward_function.name=compute_score', 'actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=1300']
+Traceback (most recent call last):
+  File "/home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/main_ppo.py", line 125, in main
+    run_ppo(config, task_runner_class=OneStepTaskRunner)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/trainer/main_ppo.py", line 99, in run_ppo
+    ray.get(runner.run.remote(config))
+  File "/home/tiendat/mg/framework-env/lib/python3.10/site-packages/ray/_private/auto_init_hook.py", line 22, in auto_init_wrapper
+    return fn(*args, **kwargs)
+  File "/home/tiendat/mg/framework-env/lib/python3.10/site-packages/ray/_private/client_mode_hook.py", line 134, in wrapper
+    return func(*args, **kwargs)
+  File "/home/tiendat/mg/framework-env/lib/python3.10/site-packages/ray/_private/worker.py", line 3009, in get
+    values, debugger_breakpoint = worker.get_objects(
+  File "/home/tiendat/mg/framework-env/lib/python3.10/site-packages/ray/_private/worker.py", line 1053, in get_objects
+    raise value.as_instanceof_cause()
+ray.exceptions.RayTaskError(RuntimeError): [36mray::OneStepTaskRunner.run()[39m (pid=540677, ip=114.71.220.60, actor_id=6982b324f4b09b4aa8c3dd5301000000, repr=<main_ppo.OneStepTaskRunner object at 0x7f81929ddc00>)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/main_ppo.py", line 107, in run
+    asyncio.run(trainer.fit())
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+  File "/home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/ray_trainer.py", line 314, in fit
+    batch_data_future = await self.fit_step(batch_data_future, continuous_iterator)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/experimental/one_step_off_policy/ray_trainer.py", line 364, in fit_step
+    batch = self._fit_update_actor(batch)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/experimental/separation/ray_trainer.py", line 624, in _fit_update_actor
+    actor_output = self._update_actor(batch)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/trainer/ppo/ray_trainer.py", line 1189, in _update_actor
+    actor_output = self.actor_rollout_wg.update_actor(batch_td)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/single_controller/ray/base.py", line 55, in __call__
+    output = ray.get(output)
+ray.exceptions.RayTaskError(RuntimeError): [36mray::WorkerDict.actor_update_actor()[39m (pid=541436, ip=114.71.220.60, actor_id=92c42fb7f40c2f387f35a1eb01000000, repr=<verl.single_controller.ray.base.WorkerDict object at 0x7f0eba01f3a0>)
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/home/tiendat/mg/framework-src/verl-src/verl/single_controller/ray/base.py", line 932, in func
+    return getattr(self.worker_dict[key], name)(*args, **kwargs)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/single_controller/base/decorator.py", line 427, in inner
+    return func(*args, **kwargs)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/utils/profiler/profile.py", line 173, in wrapper
+    return func(self_instance, *args, **kwargs_inner)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine_workers.py", line 58, in wrapper
+    return func(self, data, *args, **kwargs)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine_workers.py", line 604, in update_actor
+    output = self.actor.train_mini_batch(data=data)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/single_controller/base/decorator.py", line 427, in inner
+    return func(*args, **kwargs)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine_workers.py", line 276, in train_mini_batch
+    actor_output = self.train_batch(mini_batch_td)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/single_controller/base/decorator.py", line 427, in inner
+    return func(*args, **kwargs)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine_workers.py", line 324, in train_batch
+    output = self.engine.train_batch(data, loss_function=self.loss_fn)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine/base.py", line 126, in train_batch
+    outputs = self.forward_backward_batch(data, loss_function, forward_only=False)
+  File "/home/tiendat/mg/framework-src/verl-src/verl/workers/engine/fsdp/transformer_impl.py", line 595, in forward_backward_batch
+    loss.backward()
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/_tensor.py", line 625, in backward
+    torch.autograd.backward(
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/autograd/__init__.py", line 354, in backward
+    _engine_run_backward(
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/autograd/graph.py", line 841, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/autograd/function.py", line 315, in apply
+    return user_fn(self, *args)
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py", line 855, in backward
+    ctx.param_group.post_backward()
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py", line 544, in post_backward
+    ) = foreach_reduce(
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/tiendat/miniconda3/envs/marl/lib/python3.10/site-packages/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py", line 614, in foreach_reduce
+    fsdp_param.sharded_param.grad = new_sharded_dtensor_grad
+RuntimeError: attempting to assign a gradient with dtype 'c10::BFloat16' to a tensor with dtype 'float'. Please ensure that the gradient and the tensor have the same dtype
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
