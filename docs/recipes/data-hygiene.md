@@ -153,9 +153,50 @@ stage are listed separately. The base rate of the 20,000-row slice without plant
 run's contamination count minus the planted hits. Recall below 100% would mean the detector misses
 exact verbatim copies and the zero-overlap results would not be interpretable.
 
-**Not in this protocol.** The optional retrain of a 5M model on the filtered mix needs its own
-protocol (arms, seeds, held-out text and verdict rule) committed before its first seed. It is added
-below only if it is run.
+## Retrain on the filtered mix: protocol (committed before any seed of this part)
+
+The issue says "if time allows, retrain a 5M model on the filtered mix and compare with the paired
+statistics". This part is a four-seed comparison with the repo's range rule.
+
+**Filtered mix.** One more full-pipeline run over the same JSONL with the default settings and one
+reference file, the four benchmark references concatenated in the order ARC-Easy, PIQA,
+OpenBookQA, HellaSwag. The kept rows (quality, exact, near duplicates and contamination against
+all four benchmarks) are joined with `<|endoftext|>` into a `chatmix.txt` of the original format.
+The raw arm uses the unchanged `chatmix.txt`. Both arms are tokenised with the chat tokenizer
+(6,400 tokens) and cut 90/10 by `pretrain` as usual.
+
+**Model and training.** The repo's 5M shape: 6 layers, d_model 256, 8 heads, context 256, GPT-2 block
+(LayerNorm, GELU, learned positions), dropout 0.1, AdamW, learning rate 1e-3, batch 32, 4,000 steps
+(32.8M tokens, about 14% of one epoch of the raw mix), `--final`, seeds 0-3, bf16 autocast. A seed
+gives the same initial weights in both arms. The parameter count is reported (the 6,400-token
+vocabulary makes it larger than the 5.07M of the 1,024-token models). One process per GPU on the
+Korea server.
+
+**Held-out text.** One fixed file for both arms: the documents of the raw mix that follow the first
+`<|endoftext|>` at or after 95% of its characters, in order, up to 4,000,000 bytes at a document
+boundary, joined by a blank line (the depth-scaling run of issue #76 uses the same file).
+Neither arm may train on it. Check before scoring: the 90% token cut of each arm's file is mapped
+to a position in the raw document order by cumulative characters; if the filtered arm's training
+portion reaches the 95% mark of the raw file (which would happen if filtering removed more than
+about 5% of the text), the comparison is declared invalid and reported as such; the file is not
+moved after the fact.
+
+**Metric and verdict (fixed now).** Bits per byte of the final-step model on that file
+(`score-text`, context 256). The filtered mix is better only if the four per-seed ranges of the two
+arms do not overlap and the gap between them (the raw arm's minimum minus the filtered arm's maximum)
+exceeds the wider of the two ranges; worse by the mirror rule; otherwise no measurable difference.
+Per-seed numbers are tabulated.
+
+**Paired benchmark statistics.** Each of the eight models is scored by `minigpt benchmark` on the
+four tasks (the items and ids of chat-model.md section 3), and for each seed `benchmark-compare`
+gives the filtered-minus-raw paired difference, standard error, 95% interval and minimum
+detectable effect per task for `acc` and `acc_norm`. A 5M model near chance makes the minimum
+detectable effect large; the result is reported as it is. These intervals cover item sampling for
+two models, not seed variation; the four seeds are shown side by side and no benchmark verdict is
+claimed beyond whether an interval excludes 0 in every seed.
+
+**Budget.** About 1 GPU-hour (8 runs of a few minutes, 8 benchmark passes), below the ~2 GPU-hour
+ceiling.
 
 ## Not done yet
 
