@@ -1,0 +1,249 @@
+{
+ "inferential": true,
+ "spec_sha256": "0f20f92c85d99fae92b1350ac8049084821a664dae95de39f42740404ab7fe21",
+ "scored_at": "2026-12-01T23:56:36+00:00",
+ "test": {
+  "path": "/home/tiendat/mg/loop83/data/heldout_test.jsonl",
+  "sha256": "5b444eb8a134fca028071c3181bd8faee8750c725cd59336250ecb582f681b16",
+  "docs": 128,
+  "bytes": 168670
+ },
+ "arms": {
+  "baseline": {
+   "config_sha256": "a3c67f47aa55ae74103db0c36501aeab2be83c7c9e462da31133b5d3cff9c966",
+   "config": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "warmup_frac": 0.05,
+    "min_lr_ratio": 0.1,
+    "optim": "adamw",
+    "batch_size": 32,
+    "grad_accum_steps": 1,
+    "context_length": 256,
+    "d_model": 256,
+    "num_layers": 6,
+    "num_heads": 8,
+    "dropout": 0.1,
+    "pos_encoding": "rope",
+    "norm": "rmsnorm",
+    "mlp_type": "swiglu"
+   },
+   "seed_bpb": [
+    1.2093426878622158,
+    1.198261344204176,
+    1.2012319107573204,
+    1.1968136709873067
+   ],
+   "mean_bpb": 1.2014124034527547
+  },
+  "agent": {
+   "config_sha256": "0da2e0a775f29d45dc49b95b5d860580813921ca139f47854cf20554e56ca46e",
+   "config": {
+    "batch_size": 16,
+    "context_length": 256,
+    "d_model": 320,
+    "dropout": 0.0,
+    "grad_accum_steps": 1,
+    "grad_clip": 1.0,
+    "learning_rate": 0.002,
+    "min_lr_ratio": 0.1,
+    "mlp_type": "swiglu",
+    "norm": "rmsnorm",
+    "num_heads": 8,
+    "num_layers": 6,
+    "optim": "adamw",
+    "pos_encoding": "rope",
+    "warmup_frac": 0.05,
+    "weight_decay": 0.1
+   },
+   "seed_bpb": [
+    1.0713629687070405,
+    1.0733927275173725,
+    1.070286237003296,
+    1.0759298408373401
+   ],
+   "mean_bpb": 1.0727429435162623
+  },
+  "random": {
+   "config_sha256": "26d080589aba94d876c1174d7a4493d8f186156e1bf0a0fe2ec54bed24c14b83",
+   "config": {
+    "batch_size": 32,
+    "context_length": 256,
+    "d_model": 256,
+    "dropout": 0.05,
+    "grad_accum_steps": 1,
+    "grad_clip": 1.0,
+    "learning_rate": 0.001,
+    "min_lr_ratio": 0.1,
+    "mlp_type": "swiglu",
+    "norm": "rmsnorm",
+    "num_heads": 8,
+    "num_layers": 6,
+    "optim": "adamw",
+    "pos_encoding": "rope",
+    "warmup_frac": 0.05,
+    "weight_decay": 0.1
+   },
+   "seed_bpb": [
+    1.1769311512768093,
+    1.1749060759577357,
+    1.1809665896052004,
+    1.1719658935622872
+   ],
+   "mean_bpb": 1.176192427600508
+  },
+  "noop": {
+   "config_sha256": "a3c67f47aa55ae74103db0c36501aeab2be83c7c9e462da31133b5d3cff9c966",
+   "config": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "warmup_frac": 0.05,
+    "min_lr_ratio": 0.1,
+    "optim": "adamw",
+    "batch_size": 32,
+    "grad_accum_steps": 1,
+    "context_length": 256,
+    "d_model": 256,
+    "num_layers": 6,
+    "num_heads": 8,
+    "dropout": 0.1,
+    "pos_encoding": "rope",
+    "norm": "rmsnorm",
+    "mlp_type": "swiglu"
+   },
+   "seed_bpb": [
+    1.2093426899504383,
+    1.1982613462923983,
+    1.2012319097132091,
+    1.1968136709873067
+   ],
+   "mean_bpb": 1.201412404235838
+  }
+ },
+ "threshold_bpb": 0.01,
+ "comparisons": {
+  "agent_vs_baseline": {
+   "n_seeds": 4,
+   "n_docs": 128,
+   "n_clusters": 16,
+   "delta_bpb": -0.12866945993649248,
+   "seed_deltas": [
+    -0.13797971915517526,
+    -0.12486861668680342,
+    -0.13094567375402438,
+    -0.12088383014996665
+   ],
+   "per_seed_doc_se": [
+    0.003473725951685256,
+    0.002166247235828402,
+    0.002604958875909527,
+    0.002005969247607075
+   ],
+   "se_seed": 0.00372966169873059,
+   "se_docs": 0.002193940349798598,
+   "se_total": 0.0043270949429672035,
+   "ci95": [
+    -0.14244020725035028,
+    -0.1148987126226347
+   ],
+   "mde_trial_bpb": 0.012122724285792775,
+   "method": "mean +/- t(0.975, 3) * se_total; MDE with normal quantiles",
+   "decision": {
+    "accept": true,
+    "checks": {
+     "every_seed_improves": true,
+     "improvement_meets_threshold": true,
+     "upper_bound_below_zero": true
+    },
+    "threshold_bpb": 0.01,
+    "alpha_level": 0.0125,
+    "t_quantile": 4.176534846104504,
+    "df": 3
+   }
+  },
+  "random_vs_baseline": {
+   "n_seeds": 4,
+   "n_docs": 128,
+   "n_clusters": 16,
+   "delta_bpb": -0.025219975852246612,
+   "seed_deltas": [
+    -0.0324115365854066,
+    -0.023355268246440335,
+    -0.020265321152119993,
+    -0.024847777425019577
+   ],
+   "per_seed_doc_se": [
+    0.0015067359792204685,
+    0.0014054752925187143,
+    0.001305904952944878,
+    0.001106831014917623
+   ],
+   "se_seed": 0.002580097141268718,
+   "se_docs": 0.0010597584852237068,
+   "se_total": 0.002789263219093289,
+   "ci95": [
+    -0.03409665627831379,
+    -0.016343295426179436
+   ],
+   "mde_trial_bpb": 0.007814357995663473,
+   "method": "mean +/- t(0.975, 3) * se_total; MDE with normal quantiles",
+   "decision": {
+    "accept": true,
+    "checks": {
+     "every_seed_improves": true,
+     "improvement_meets_threshold": true,
+     "upper_bound_below_zero": true
+    },
+    "threshold_bpb": 0.01,
+    "alpha_level": 0.0125,
+    "t_quantile": 4.176534846104504,
+    "df": 3
+   }
+  },
+  "agent_vs_random": {
+   "n_seeds": 4,
+   "n_docs": 128,
+   "n_clusters": 16,
+   "delta_bpb": -0.10344948408424587,
+   "seed_deltas": [
+    -0.10556818256976869,
+    -0.10151334844036308,
+    -0.11068035260190441,
+    -0.09603605272494709
+   ],
+   "per_seed_doc_se": [
+    0.0026927711325740985,
+    0.0018928315143797426,
+    0.0021188389817748026,
+    0.0014259471708884404
+   ],
+   "se_seed": 0.003102175695416183,
+   "se_docs": 0.0015023717582876102,
+   "se_total": 0.0034468267936365884,
+   "ci95": [
+    -0.11441882527860751,
+    -0.09248014288988422
+   ],
+   "mde_trial_bpb": 0.009656578242650362,
+   "method": "mean +/- t(0.975, 3) * se_total; MDE with normal quantiles",
+   "decision": {
+    "accept": true,
+    "checks": {
+     "every_seed_improves": true,
+     "improvement_meets_threshold": true,
+     "upper_bound_below_zero": true
+    },
+    "threshold_bpb": 0.01,
+    "alpha_level": 0.0125,
+    "t_quantile": 4.176534846104504,
+    "df": 3
+   }
+  },
+  "noop_vs_baseline": {
+   "identical_config": true,
+   "delta_bpb": 0.0
+  }
+ }
+}

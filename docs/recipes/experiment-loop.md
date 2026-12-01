@@ -250,3 +250,105 @@ reading the result:
 - Whatever the result: "the agent did not beat random search" and "the loop kept nothing" are
   acceptable results; the loop selects on validation, so a kept change that does not hold on the
   held-out test is reported as exactly that.
+
+## Results of the run (#83)
+
+Run on the Korea server, GPU 1 (RTX 4090, shared with another user's job), 2026-12-02, from a clean
+clone of the protocol commit `6289126467dbaad852e17cd73f64c4a3734ce151` (`spec.json`: `formal` true,
+spec sha256 `0f20f92c...`). Everything is in [`results/experiment-loop/`](results/experiment-loop/):
+`spec.json`, `calibration.json`, `trials-<arm>.jsonl` (one record per trial), `ledger-*.jsonl` (one
+row per training run), `agent-replies.jsonl` (the agent's six replies) and `final.json` (the
+held-out test, scored once). 85 training jobs of about 26 s (21 s of training) each, no crash and no
+timeout; the whole run took 48 minutes of wall time including the minutes the agent arm waited for
+replies, about 0.5 GPU-hours.
+
+Deviations, all outside the pre-registered rule. The first launch of the chain script aborted at its
+clone step (a commit that the local clone did not carry) before `init`: nothing was trained or
+scored, and the chain was relaunched after fixing that step. The tokenizer file was read from the
+checkout that holds the leaderboard's `runs/tokenizer.json` (same sha256), not from `runs/` of the
+clean clone. The `agent` arm ran after `random` and `noop` had sealed; it saw only its own history, as
+the protocol says. The language-model agent that wrote the replies is the same session that ran the
+rest of this issue and the others in this roadmap, and it knew what a short-budget TinyStories run
+usually rewards (limits above); it did not see any result of the `random` or `noop` arm.
+
+### Calibration
+
+A/A over four seed pairs: the SD of the pair differences is 0.00448 bits per byte, the null SE of a
+four-seed mean 0.00224, the MDE 0.00627 (3 degrees of freedom), so the keep threshold is
+`max(0.00627, 0.01) = 0.01` (the practical margin governs). Retraining the first adoption seed
+reproduces its score to 2.5e-9: training is deterministic on this device, which is why the margin
+exists. Baseline validation bits per byte at the four adoption seeds: 1.2701, 1.2599, 1.2620, 1.2573.
+
+### Trials (validation, paired over seeds 0 to 3)
+
+`delta` is candidate minus incumbent in bits per byte (negative is better) with the loop's 95% interval
+(Student $t$, 3 degrees of freedom).
+
+| Arm | Trial | Proposal | Delta | 95% interval | Decision |
+|---|---|---|---|---|---|
+| agent | 1 | `learning_rate` 0.002 | -0.0410 | -0.0539 to -0.0282 | keep |
+| agent | 2 | `batch_size` 16 | -0.0348 | -0.0455 to -0.0240 | keep |
+| agent | 3 | `dropout` 0.0 | -0.0293 | -0.0355 to -0.0229 | keep |
+| agent | 4 | `num_layers` 8 | -0.0050 | -0.0104 to +0.0004 | discard |
+| agent | 5 | `learning_rate` 0.004 | +0.0160 | +0.0052 to +0.0267 | discard |
+| agent | 6 | `d_model` 320 | -0.0227 | -0.0334 to -0.0119 | keep |
+| random | 1 | `weight_decay` 0.3 | +0.0018 | +0.0013 to +0.0024 | discard |
+| random | 2 | `dropout` 0.05 | -0.0257 | -0.0346 to -0.0167 | keep |
+| random | 3 | `grad_accum_steps` 2 | +0.1224 | +0.1117 to +0.1331 | discard |
+| random | 4 | `learning_rate` 0.0003 | +0.2538 | +0.2393 to +0.2683 | discard |
+| random | 5 | `num_layers` 8 | -0.0139 | -0.0273 to -0.0004 | discard |
+| random | 6 | `weight_decay` 0.3 | +0.0019 | +0.0014 to +0.0025 | discard |
+
+The agent kept 4 of 6, the random arm 1 of 6. Random trial 5 improved on every seed (mean -0.0139) but is
+discarded: its Bonferroni-adjusted upper bound is not below zero (the interval's upper end is -0.0004
+before adjustment). Agent trial 4 is the same change at a different incumbent and gains 0.0050 (below
+the 0.01 margin). The `noop` arm retrains the incumbent at shadow seeds: its six deltas are -0.0056,
+-0.0058, -0.0060, -0.0055, -0.0026, -0.0029 (all below the margin, none passes the rule): observed
+false accepts **0 of 6**. All six are negative, so the shadow seeds score slightly better than the
+adoption seeds; this does not enter the paired candidate comparisons, where candidate and incumbent
+share the seed.
+
+The agent's rationales are in `agent-replies.jsonl`; each states a prediction, and three missed:
+trial 4 (expected -0.01 to -0.03 from 8 layers, got -0.0050), trial 5 (expected `learning_rate` 0.004
+to help, got +0.0160) and trial 6 (expected -0.005 to -0.015 from `d_model` 320, got -0.0227).
+
+### Held-out test, scored once (`finalize`, after the agent and random arms were sealed)
+
+128 documents (sha256 `5b444eb8...`) never in a proposal, trial or ledger. Mean bits per byte over
+the four seeds (per seed in `final.json`):
+
+| Final config | Held-out bpb | Seeds |
+|---|---|---|
+| baseline | 1.2014 | 1.2093, 1.1983, 1.2012, 1.1968 |
+| `noop` (the baseline config) | 1.2014 | identical config |
+| `random` (dropout 0.05) | 1.1762 | 1.1769, 1.1749, 1.1810, 1.1720 |
+| `agent` (lr 0.002, batch 16, dropout 0, d_model 320) | 1.0727 | 1.0714, 1.0734, 1.0703, 1.0759 |
+
+| Comparison | Delta | 95% interval | Seeds below 0 | Rule |
+|---|---|---|---|---|
+| agent vs baseline | -0.1287 | -0.1424 to -0.1149 | 4 of 4 | accepted |
+| random vs baseline | -0.0252 | -0.0341 to -0.0163 | 4 of 4 | accepted |
+| agent vs random | -0.1034 | -0.1144 to -0.0925 | 4 of 4 | accepted |
+| noop vs baseline | 0 | | | `identical_config` |
+
+"How many accepted changes survive": the final config of the agent arm (four accepted changes)
+beats the baseline on the held-out test on every seed, and the test gain (-0.1287) is the size of
+the sum of the four validation gains (-0.1278), so there is no sign here of selection on validation
+noise; the random arm's accepted change likewise (-0.0252 on the test against -0.0257 on validation).
+Only whole final configs are scored on the test, not each change alone, so the survival of the four
+changes is shown for their sum, not one by one.
+
+### What this does and does not show
+
+- The loop works as designed: a deterministic A/A calibration, a margin that governs, no false accept
+  by the no-op control, every accepted gain reproduced on a test the loop never saw.
+- The agent arm beat random search here (final test difference -0.103, all four seeds), with 4 keeps
+  against 1. [INFERENCE] The baseline (learning rate 1e-3, batch 32, dropout 0.1, 500 steps) is far
+  from tuned for a four-million-token run, so the wins are textbook (a larger learning rate, more
+  optimizer steps, no dropout); a proposer that knows that finds them and uniform search over every
+  valid one-key change wastes trials on bad draws (learning rate 0.0003: +0.254, accumulation 2:
+  +0.122). This says little about a baseline that is already tuned, and the agent had seen similar
+  results earlier in the session.
+- One run of each arm, six trials, one task and one device. The random arm's trial path is fixed by
+  the spec hash; another spec would give another path, so "agent beat random" is one comparison of
+  two paths, not a rate. The agent's replies are not reproducible from a seed.
