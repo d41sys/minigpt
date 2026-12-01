@@ -583,9 +583,11 @@ def train(
     is given.
 
     With `model.config.qk_clip` > 0 every optimizer step is followed by QK-clip (`apply_qk_clip`);
-    `log_max_logit` adds that step's largest attention logit to each history row. Both measure
-    the explicit attention scores, so they skip the fused SDPA kernel in training forwards and
-    cannot be combined with `compile_model`.
+    `log_max_logit` adds that step's largest attention logit to each history row, and returns
+    `step_loss` and `step_max_logit`: this rank's training loss and largest logit of every step
+    run in this call (empty without the flag; a resumed call logs only its own steps). Both
+    measure the explicit attention scores, so they skip the fused SDPA kernel in training
+    forwards and cannot be combined with `compile_model`.
     """
     if max_steps < 1 or grad_accum_steps < 1 or eval_interval < 1 or warmup_steps < 0:
         raise ValueError(
@@ -751,6 +753,8 @@ def train(
             on_trace_ready=lambda p: p.export_chrome_trace(str(trace_path)),
         )
 
+    step_loss: list[float] = []
+    step_logit: list[float] = []
     t_seg = time.perf_counter()
     with prof_ctx as prof:
         for step in range(start, end):
@@ -792,6 +796,9 @@ def train(
             scaler.update()
             if track:
                 peak = apply_qk_clip(model, cfg.qk_clip)  # the raw model: DDP/compile wrap a copy
+                if log_max_logit:
+                    step_loss.append(float(loss))
+                    step_logit.append(float(peak))
             if moe:  # per-rank expert load moved route_bias differently on each rank
                 for name, buf in model.named_buffers():
                     if name.endswith("route_bias"):
@@ -880,4 +887,6 @@ def train(
         "flops_per_token": per_token,
         "mfu": mfu,
         "profile_trace": str(trace_path) if trace_path and trace_path.exists() else None,
+        "step_loss": step_loss,
+        "step_max_logit": step_logit,
     }
