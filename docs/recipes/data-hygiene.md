@@ -103,6 +103,60 @@ while a 7-token overlap and a short row are kept, Chinese text kept and a fullwi
 removed, quality reasons, stage order, report hashes, and error paths that leave the source and
 earlier outputs untouched.
 
+## Chat-mix run: protocol (committed before any run)
+
+Issue [#64](https://github.com/d41sys/minigpt/issues/64). Deterministic counting, so there are no
+seeds and no verdict rule; the run is one measurement per configuration with the defaults below
+(none tuned on this data). Everything runs on CPU on the Korea server.
+
+**Corpus.** The chat-model mix of [chat-model.md](chat-model.md#data-and-licences) rebuilt with the
+same command (`minigpt data chatmix --tinystories-bytes 400000000 --fineweb-docs 120000`: the first
+400 MB of TinyStories plus the first 120,000 FineWeb-edu `sample-10BT` documents, shuffled with seed
+0). The 2026-11-28 file's hash was not recorded, so identity with the file that trained the chat
+model is not verified; the rebuilt file's SHA-256 and row counts are recorded. One JSONL row per
+document: `{"text": ..., "source": "tinystories" | "fineweb-edu"}`. The source label comes from
+re-reading the TinyStories prefix and matching document text exactly; every other document is
+FineWeb-edu.
+
+**Stages and settings.** `clean_jsonl` with its defaults: `min_chars` 20, non-text 0.30, repeated
+characters 0.30, repeated words 0.50, exact SHA-256 of the normalised text, near duplicates at
+character 5-shingle Jaccard 0.8 (128 permutations, seed 0), contamination n-gram 8 words.
+
+**Benchmarks.** ARC-Easy test (2,376), PIQA validation (1,838), HellaSwag validation (10,042) and
+OpenBookQA test (500), the rows of `load_benchmark`. One reference JSONL per benchmark, one row per
+item: `text` = the context with the harness template removed (`Question: ` and `\nAnswer:`) plus
+the correct option. HellaSwag contexts keep their activity-label prefix. Rows with fewer than 4 words
+are skipped by the reference loader and counted. Verbatim overlap only; paraphrase is not measured.
+
+**Runs.** Four full-pipeline runs, one per benchmark reference, over the whole mix. Stages 1-3 do
+not depend on the reference, so their counts must be identical across the four reports (a
+consistency check, stated as part of the result). Two further runs without reference, one per
+source file, give the per-source counts. All numbers are exactly as the reports print them.
+
+**What is reported.**
+
+- Share removed by each filter (quality with its four reasons, exact, near, contamination), of the
+  rows read, in the pipeline's stage order; a row counts once.
+- Per benchmark: documents removed by contamination (and their share of the documents that reached
+  stage 4), distinct benchmark items hit by at least one such document (`rows_hit`, as a share of all
+  items and of the items long enough to be matched), and up to five bounded examples of shared
+  n-grams. A documents-that-were-already-removed exclusion applies (a duplicate document is not
+  tested), as documented above.
+- Per-source counts from the source runs.
+
+**Planted-leak recall check.** For each benchmark, 100 items drawn with `random.Random(0)` are
+inserted (context plus correct option, in the middle of the text) into 100 FineWeb-edu documents
+that are not in the scanned slice, and these 100 documents are appended to the first 20,000 rows of
+the mix. The benchmark's pipeline is run on that file. Recall = planted documents flagged by the
+contamination stage / planted documents that reached it; planted documents removed by an earlier
+stage are listed separately. The base rate of the 20,000-row slice without planting is the same
+run's contamination count minus the planted hits. Recall below 100% would mean the detector misses
+exact verbatim copies and the zero-overlap results would not be interpretable.
+
+**Not in this protocol.** The optional retrain of a 5M model on the filtered mix needs its own
+protocol (arms, seeds, held-out text and verdict rule) committed before its first seed. It is added
+below only if it is run.
+
 ## Not done yet
 
 The issue's "done" condition is still open:
