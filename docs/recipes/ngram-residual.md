@@ -98,3 +98,71 @@ wall-clock cost only, and the same reduction applies whatever those values were.
   "no measurable difference at 2 seeds". The `base` seeds 2 and 3 are shown for pairs 1, 2 and 5.
 
 Nothing else changes: the metric, the rule, the data and the arms are as above.
+
+## Results
+
+Run on the Korea server, GPU 1 (shared with another user's job), 2026-12-02, from the protocol
+commit `a4573416c49f82adf04a27e9c8a77d76fd6be77f`; the seed reduction for `mhc` and `gated` is the
+commit `e8a4220a109a6fe896d42bd77a402fc5d218938f`, made before their seed-1 runs. 20 runs, all
+completed and scored, no crash; about 2.6 hours of wall clock, of which about 1.6 hours was
+training (the rest is pure-Python tokenisation of the slice at the start of every run). Final-step
+models; the 20 rows are in [`leaderboard/ledger.jsonl`](../leaderboard/ledger.jsonl) as `ng74-*`.
+Table and verdicts from `docs/recipes/range_rule.py`. Bits per byte on the leaderboard text, lower
+is better.
+
+| Arm | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Range | Mean |
+|---|---|---|---|---|---|---|
+| `base` | 0.8455 | 0.8425 | 0.8401 | 0.8448 | 0.8401-0.8455 | 0.8432 |
+| `ngram` | 0.8400 | 0.8369 | 0.8325 | 0.8366 | 0.8325-0.8400 | 0.8365 |
+| `deep` | 0.8327 | 0.8282 | 0.8235 | 0.8278 | 0.8235-0.8327 | 0.8280 |
+| `attnres` | 0.8377 | 0.8315 | 0.8445 | 0.8416 | 0.8315-0.8445 | 0.8388 |
+| `mhc` (2 seeds) | 0.8275 | 0.8342 | - | - | 0.8275-0.8342 | 0.8308 |
+| `gated` (2 seeds) | 0.8333 | 0.8288 | - | - | 0.8288-0.8333 | 0.8311 |
+
+| Pair (X vs Y) | Seeds | Gap, wider range | Verdict | Mean X - Y |
+|---|---|---|---|---|
+| 1. `ngram` vs `base` (equal compute) | 4 | 0.0001, 0.0076 | no measurable difference | -0.0067 |
+| 2. `ngram` vs `deep` (equal parameters) | 4 | ranges overlap | no measurable difference | +0.0085 |
+| 3. `mhc` vs `base` | 2 (0, 1) | 0.0083, 0.0067 | better, underpowered | -0.0132 |
+| 4. `gated` vs `base` | 2 (0, 1) | 0.0092, 0.0045 | better, underpowered | -0.0129 |
+| 5. `attnres` vs `base` | 4 | ranges overlap | no measurable difference | -0.0044 |
+
+Paired differences to the base at the same seed (the seed fixes init and data order; descriptive,
+they do not decide): `ngram` -0.0055 / -0.0056 / -0.0076 / -0.0082 (seeds 0 to 3, all below zero),
+`deep` -0.0128 / -0.0143 / -0.0166 / -0.0170, `attnres` -0.0078 / -0.0110 / +0.0044 / -0.0032,
+`mhc` -0.0180 / -0.0083 (seeds 0, 1), `gated` -0.0122 / -0.0137 (seeds 0, 1).
+
+Cost per arm (one run per seed; the card is shared and every arm is plain PyTorch, so seconds are
+descriptive and not a ranking; the FLOPs column is the repo's estimate `flops_per_token`, which
+counts the n-gram table as dense parameters although it is a gather, so the `ngram` row overstates
+its compute):
+
+| Arm | Parameters | FLOPs per token (estimate) | Train seconds per run (min-max) | Tokens per second (median) | Peak CUDA MiB |
+|---|---|---|---|---|---|
+| `base` | 6,710,528 | 46.6M | 161-192 | 192,046 | 1170 |
+| `ngram` | 8,807,680 (+31%) | 59.1M | 176-197 | 182,857 | 1194 |
+| `deep` (11 layers) | 9,128,576 (+36%) | 63.4M | 216-249 | 157,740 | 1559 |
+| `attnres` | 6,712,832 | 46.6M | 278-330 | 115,489 | 1432 |
+| `mhc` | 7,104,176 (+6%) | 48.9M | 626-778 | 48,259 | 2709 |
+| `gated` | 7,239,040 (+8%) | 49.7M | 313-362 | 101,384 | 2328 |
+
+What the data say, and what they do not:
+
+- The n-gram table lowers bits per byte on every seed (paired differences -0.0055 to -0.0082) but
+  the gain is smaller than the seed-to-seed spread of the arms (ranges 0.0054 and 0.0076 wide), and
+  the range rule needs a gap wider than that: the closest base seed (0.8401) and the worst table
+  seed (0.8400) are 0.0001 apart. Verdict: no measurable difference. Against the equal-parameter
+  11-layer model, the table is not separated either (the ranges touch: 0.8325 against 0.8327), but
+  the deeper model is lower on all four paired seeds (mean 0.0085 lower) at +36% FLOPs, so the
+  table's advantage is its compute, not its loss per parameter. [INFERENCE] The corpus is 50 MB
+  with a 1024-token vocabulary, where a 4096-row hashed table sees most of the 10^6 possible
+  bigrams collide; a larger corpus or vocabulary might favour it, which this run does not test.
+- `attnres` is not separated from the base: two seeds are better and one is worse, and its range
+  (0.8315-0.8445) is the widest of the arms. [INFERENCE] Mixing in earlier layer outputs at eight
+  layers has little to do; the study expected the gain at depth 12 to 24.
+- `mhc` and `gated` are below the base on both seeds run, by a gap that passes the rule with two
+  seeds. By the stated reading this is a prompt for a four-seed run, not a finding. Their cost is
+  large: `mhc` trains 3 to 4 times slower than the base and `gated` about 1.8 times, and both hold
+  more memory.
+- Not tested: whether these gains persist at the study's 12 to 24 layers, at a larger scale, or
+  with a learning rate tuned per arm (all used 1e-3).
