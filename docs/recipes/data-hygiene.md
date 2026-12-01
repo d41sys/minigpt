@@ -2,8 +2,9 @@
 
 `minigpt data-clean` cleans a JSONL text corpus and writes a provenance report
 (`src/minigpt/hygiene.py`, tests in `tests/test_minigpt_hygiene.py`). This page documents
-the mechanism that is implemented. **No corpus has been cleaned with it for this page and no
-filtered-versus-raw training comparison exists yet** (see [Not done yet](#not-done-yet)).
+the mechanism that is implemented and, under [Results](#results-chat-mix-run), its run on the
+chat-model mix (share removed per filter, overlap with four benchmarks, a planted-leak recall
+check) and a four-seed retrain of a 5M model on the filtered mix (no measurable difference).
 Background: [study 01-foundation, section 5](../study/01-foundation.md); issue #64.
 
 ## Usage
@@ -198,16 +199,175 @@ claimed beyond whether an interval excludes 0 in every seed.
 **Budget.** About 1 GPU-hour (8 runs of a few minutes, 8 benchmark passes), below the ~2 GPU-hour
 ceiling.
 
-## Not done yet
+## Results: chat-mix run
 
-The issue's "done" condition is still open:
+Run on 2026-12-02 (Korea clock), CPU only, source at `main` commit `149604b`, protocol commit
+`197e5b7` as pushed before any run (rebased onto `main` afterwards). Reports, manifest and planted
+check are in [`data-hygiene/`](../data-hygiene/). The rebuilt file: `chatmix.txt` SHA-256
+`7bf2afb82bacd594e0ca258188825f8966841b39e35156a4ae95d0c9908f0fc0`, 978,747,817 bytes, 559,266
+documents (439,266 TinyStories by exact match against the re-read 400 MB prefix, 120,000
+FineWeb-edu). It has the original's token counts (258,710,199 tokens) with the chat tokenizer; its
+identity with the 2026-11-28 file is not shown. The prefix holds 439,320 stories, 54 more than the
+mix; not investigated. Default settings, seed 0; the four benchmark runs took about 41 minutes each
+when run six at a time, so the pipeline's pure-Python MinHash costs roughly 2 ms per short document.
 
-- No run on the chat-model mix (TinyStories + FineWeb-edu), so there is no share removed per filter.
-- No overlap rate against ARC-Easy, PIQA, HellaSwag or OpenBookQA. The benchmark test sets must
-  first be exported as JSONL with a text field (one file per benchmark gives one report per
-  benchmark); this repo does not ship them and the command downloads nothing.
-- No planted-leak recall test of the detector on real data, and no retrain of a 5M model on the
-  filtered mix. A verdict rule must be committed before any seed runs; none is written yet.
+**Share removed, by filter** (rows read: 559,266; a row counts once, in stage order). Stages 1-3 gave
+identical counts in all four benchmark reports, as the protocol required.
 
-Until those exist, claims about how much the filters remove, or whether filtering helps a model,
-would be `[INFERENCE]`.
+| Stage | Rows removed | Share of rows read |
+|---|---|---|
+| Quality: repeated words 6, repeated characters 1, too short 0, non-text 0 | 7 | 0.0013% |
+| Exact duplicate | 13,518 | 2.42% |
+| Near duplicate (Jaccard >= 0.8) | 43 | 0.0077% |
+| Contamination, ARC-Easy reference | 86 | 0.015% |
+| Contamination, PIQA reference | 30 | 0.0054% |
+| Contamination, OpenBookQA reference | 0 | 0% |
+| Contamination, HellaSwag reference | 1,107 | 0.198% |
+| All four references together (the filtered mix of the retrain) | 1,221 | 0.218% |
+
+The contamination rows are separate runs; 1,221 is the combined run (two documents hit more than one
+benchmark: 86 + 30 + 0 + 1,107 = 1,223). Kept in the combined run: 544,477 documents (2.65% removed).
+
+**Per source** (runs without reference):
+
+| Source | Rows | Quality | Exact duplicate | Near duplicate | Kept |
+|---|---|---|---|---|---|
+| TinyStories | 439,266 | 7 | 13,500 (3.07%) | 0 | 425,759 |
+| FineWeb-edu | 120,000 | 0 | 18 (0.015%) | 43 (0.036%) | 119,939 |
+
+The totals add up to the mix (13,500 + 18 = 13,518; 43), so no exact or near duplicate crosses the
+two sources. The TinyStories near-duplicate stage verified 103,870 candidate pairs and none reached
+Jaccard 0.8, so TinyStories' redundancy is exact repetition, not near-repetition, at these settings.
+Three of the five FineWeb-edu near-duplicate examples in the report are genealogy-site boilerplate pages.
+
+**Overlap with the benchmarks** (documents that reached stage 4: 545,698):
+
+| Benchmark | Items | Items matchable (>= 4 words) | Distinct reference 8-grams | Documents removed | Items hit by a removed document |
+|---|---|---|---|---|---|
+| ARC-Easy | 2,376 | 2,376 | 38,618 | 86 (0.016%) | 55 (2.3%) |
+| PIQA | 1,838 | 1,828 | 34,519 | 30 (0.0055%) | 25 (1.4% of all, 1.4% of matchable) |
+| OpenBookQA | 500 | 499 | 3,466 | 0 | 0 |
+| HellaSwag | 10,042 | 10,042 | 569,525 | 1,107 (0.20%) | 461 (4.6%) |
+
+All shown examples (five per benchmark in the reports) are FineWeb-edu documents sharing one generic
+8-gram with an item, for example "which of the following is an example of" (ARC-Easy), "look at
+something 20 feet away for 20 seconds" (PIQA), "to get from point a to point b" (HellaSwag).
+[INFERENCE] most hits are shared stock phrases, not leaked test items; I did not count how many of the
+1,221 documents contain a whole item. Verbatim overlap only; paraphrase is not measured. Reading:
+at these settings the mix has a verbatim 8-gram overlap with a small share of items (at most 4.6% for
+HellaSwag, 0 for OpenBookQA) and removing it costs 0.22% of the documents.
+
+**Planted-leak recall** (first 20,000 rows of the mix plus 100 items per benchmark inserted into
+FineWeb-edu documents; benchmark items sampled with `random.Random(0)`):
+
+| Benchmark | Planted | Removed before stage 4 | Reached stage 4 | Flagged by contamination | Recall |
+|---|---|---|---|---|---|
+| ARC-Easy | 100 | 0 | 100 | 100 | 100% |
+| PIQA | 100 | 0 | 100 | 99 | 99% |
+| OpenBookQA | 100 | 0 | 100 | 100 | 100% |
+| HellaSwag | 100 | 0 | 100 | 100 | 100% |
+
+The one PIQA miss is the item "sofa sits floor " (3 words), below the 4-word floor; exactly one of
+the 100 sampled PIQA items is that short and exactly one was missed. So every verbatim item the
+detector can match was flagged, and the zero or small overlaps above are interpretable as the
+detector's output, not as a blind spot for verbatim copies. The slice itself had 4 / 2 / 0 / 31
+documents flagged by ARC-Easy / PIQA / OpenBookQA / HellaSwag, in line with the full-mix rates.
+
+## Results: retrain on the filtered mix
+
+Run on GPU 3 (raw arm) and GPU 2 (filtered arm), one process each, protocol commit `3e7ec3d` as
+pushed before any seed (rebased afterwards). The filtered mix is one more pipeline run with all four
+references (544,477 documents, 252,685,329 tokens, 2.33% fewer tokens than the raw 258,710,199).
+Held-out file: 3,951,022 bytes, 1,053,606 tokens, SHA-256
+`3d409a0a8b1cfe50054dc6694a6eeb6ab172abf7dd4ce5e8d453c3680cf0b63d`. **Held-out check (stated in the
+protocol): valid.** The 90% token cut of the raw file ends after raw document 503,483 and that of the
+filtered file after raw document 502,883 of 559,266, both below the held-out file's first document
+(531,218); neither arm trained on it. Both arms have 6,443,008 parameters.
+
+### Per-seed bits per byte (final-step model, `score-text`)
+
+| Arm | Seed | bpb | Params | Tokens/s | Train s |
+|---|---|---|---|---|---|
+| raw | 0 | 1.4228 | 6,443,008 | 191,240 | 171 |
+| raw | 1 | 1.4192 | 6,443,008 | 276,422 | 119 |
+| raw | 2 | 1.4236 | 6,443,008 | 174,986 | 187 |
+| raw | 3 | 1.4210 | 6,443,008 | 177,742 | 184 |
+| filtered | 0 | 1.4208 | 6,443,008 | 185,797 | 176 |
+| filtered | 1 | 1.4222 | 6,443,008 | 185,252 | 177 |
+| filtered | 2 | 1.4220 | 6,443,008 | 177,410 | 185 |
+| filtered | 3 | 1.4215 | 6,443,008 | 177,034 | 185 |
+
+| Arm | bpb range | Mean | Range width |
+|---|---|---|---|
+| Raw | 1.4192-1.4236 | 1.4216 | 0.0044 |
+| Filtered | 1.4208-1.4222 | 1.4216 | 0.0014 |
+
+**Verdict (the range rule committed before the seeds): no measurable difference.** The ranges
+overlap (the filtered arm's range lies inside the raw arm's), and the means are equal to four
+decimals. Filtering removed 2.65% of the documents (2.33% of the tokens), most of them exact TinyStories
+repeats, and 4,000 steps see 14% of one epoch of the raw mix, so a model trained for this budget
+sees most documents at most once; this budget cannot show an effect of a few percent of data.
+[INFERENCE, untested] That is the likely reason; a longer budget was not run.
+
+### Paired benchmark statistics (`benchmark-compare`, filtered minus raw, per seed)
+
+Each seed's models start from the same initial weights. Intervals cover item sampling for the two
+models, not seed variation. A 5M model at 4,000 steps is near chance on all four tasks.
+
+| Task | Metric | Seed | Raw | Filtered | Difference | Paired se | 95% interval | MDE | Excludes 0 |
+|---|---|---|---|---|---|---|---|---|---|
+| arc_easy | acc | 0 | 0.290 | 0.292 | +0.0013 | 0.0067 | [-0.0120, +0.0145] | 0.0189 | no |
+| arc_easy | acc | 1 | 0.286 | 0.280 | -0.0055 | 0.0065 | [-0.0182, +0.0072] | 0.0182 | no |
+| arc_easy | acc | 2 | 0.286 | 0.287 | +0.0008 | 0.0068 | [-0.0124, +0.0141] | 0.0189 | no |
+| arc_easy | acc | 3 | 0.291 | 0.287 | -0.0042 | 0.0065 | [-0.0170, +0.0086] | 0.0183 | no |
+| arc_easy | acc_norm | 0 | 0.298 | 0.301 | +0.0034 | 0.0063 | [-0.0089, +0.0157] | 0.0176 | no |
+| arc_easy | acc_norm | 1 | 0.293 | 0.293 | +0.0000 | 0.0062 | [-0.0122, +0.0122] | 0.0175 | no |
+| arc_easy | acc_norm | 2 | 0.295 | 0.301 | +0.0051 | 0.0062 | [-0.0072, +0.0173] | 0.0175 | no |
+| arc_easy | acc_norm | 3 | 0.301 | 0.295 | -0.0059 | 0.0058 | [-0.0173, +0.0055] | 0.0163 | no |
+| piqa | acc | 0 | 0.530 | 0.534 | +0.0038 | 0.0068 | [-0.0095, +0.0171] | 0.0190 | no |
+| piqa | acc | 1 | 0.529 | 0.528 | -0.0011 | 0.0071 | [-0.0151, +0.0129] | 0.0200 | no |
+| piqa | acc | 2 | 0.523 | 0.534 | +0.0114 | 0.0069 | [-0.0020, +0.0249] | 0.0192 | no |
+| piqa | acc | 3 | 0.547 | 0.523 | -0.0234 | 0.0071 | [-0.0372, -0.0096] | 0.0198 | yes |
+| piqa | acc_norm | 0 | 0.514 | 0.504 | -0.0098 | 0.0073 | [-0.0241, +0.0045] | 0.0204 | no |
+| piqa | acc_norm | 1 | 0.491 | 0.508 | +0.0163 | 0.0082 | [+0.0002, +0.0324] | 0.0230 | yes |
+| piqa | acc_norm | 2 | 0.510 | 0.507 | -0.0027 | 0.0075 | [-0.0175, +0.0120] | 0.0211 | no |
+| piqa | acc_norm | 3 | 0.516 | 0.511 | -0.0054 | 0.0077 | [-0.0205, +0.0096] | 0.0216 | no |
+| openbookqa | acc | 0 | 0.118 | 0.126 | +0.0080 | 0.0085 | [-0.0086, +0.0246] | 0.0238 | no |
+| openbookqa | acc | 1 | 0.132 | 0.128 | -0.0040 | 0.0090 | [-0.0215, +0.0135] | 0.0251 | no |
+| openbookqa | acc | 2 | 0.112 | 0.116 | +0.0040 | 0.0094 | [-0.0144, +0.0224] | 0.0263 | no |
+| openbookqa | acc | 3 | 0.124 | 0.126 | +0.0020 | 0.0087 | [-0.0151, +0.0191] | 0.0244 | no |
+| openbookqa | acc_norm | 0 | 0.214 | 0.236 | +0.0220 | 0.0100 | [+0.0025, +0.0415] | 0.0279 | yes |
+| openbookqa | acc_norm | 1 | 0.228 | 0.244 | +0.0160 | 0.0098 | [-0.0032, +0.0352] | 0.0274 | no |
+| openbookqa | acc_norm | 2 | 0.234 | 0.234 | +0.0000 | 0.0120 | [-0.0235, +0.0235] | 0.0337 | no |
+| openbookqa | acc_norm | 3 | 0.238 | 0.226 | -0.0120 | 0.0102 | [-0.0320, +0.0080] | 0.0286 | no |
+| hellaswag | acc | 0 | 0.260 | 0.262 | +0.0017 | 0.0018 | [-0.0018, +0.0052] | 0.0050 | no |
+| hellaswag | acc | 1 | 0.263 | 0.264 | +0.0005 | 0.0018 | [-0.0029, +0.0039] | 0.0049 | no |
+| hellaswag | acc | 2 | 0.259 | 0.259 | -0.0004 | 0.0018 | [-0.0040, +0.0032] | 0.0051 | no |
+| hellaswag | acc | 3 | 0.263 | 0.261 | -0.0028 | 0.0017 | [-0.0062, +0.0006] | 0.0049 | no |
+| hellaswag | acc_norm | 0 | 0.259 | 0.260 | +0.0012 | 0.0025 | [-0.0037, +0.0061] | 0.0070 | no |
+| hellaswag | acc_norm | 1 | 0.259 | 0.261 | +0.0016 | 0.0025 | [-0.0032, +0.0064] | 0.0069 | no |
+| hellaswag | acc_norm | 2 | 0.257 | 0.259 | +0.0020 | 0.0024 | [-0.0027, +0.0067] | 0.0068 | no |
+| hellaswag | acc_norm | 3 | 0.263 | 0.262 | -0.0011 | 0.0024 | [-0.0059, +0.0037] | 0.0068 | no |
+
+Three of the 32 intervals exclude 0 (PIQA `acc` seed 3: -0.023; PIQA `acc_norm` seed 1: +0.016;
+OpenBookQA `acc_norm` seed 0: +0.022), with mixed signs and none in the same task and metric for
+every seed; 32 intervals at 5% would exclude 0 about 1.6 times by chance. No benchmark verdict is
+claimed beyond: no task and metric has an interval excluding 0 in every seed.
+
+## Deviations and limits
+
+- **Budget.** The retrain protocol estimated about 1 GPU-hour; it took about 1.7 GPU-hours (two arms
+  of about 50 minutes each; the final-step scoring of the train, validation and test halves of
+  each run takes about 7 minutes of it). Still below the 2 GPU-hour ceiling; nothing was shrunk.
+- **Server reboot** at about 00:54 Korea time before these runs started: the hygiene job, which had
+  started before it, was relaunched from scratch with the same command and all reported counts come from
+  the relaunch.
+- A first launch of the raw arm scored `ckpt.pt` (best validation) in `benchmark`; it was stopped
+  during its first pretraining and restarted with `last.pt` so that both scores use the
+  final-step model, as the protocol says. No result of the stopped launch was used.
+- The pipeline's own scripts that wrapped `clean_jsonl`, the planted check and the held-out check were
+  throwaway and are not committed; the settings are the defaults and the planted procedure is
+  described above. The raw reports are committed.
+- One model size (6.4M), one budget (4,000 steps), one mix; paraphrase contamination, other
+  benchmarks and larger budgets are not covered. An overlap of 8-grams is not proof that a model
+  saw an item.

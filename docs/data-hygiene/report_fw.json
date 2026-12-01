@@ -1,0 +1,144 @@
+{
+  "schema": "minigpt.data-clean/1",
+  "parameters": {
+    "field": "text",
+    "min_chars": 20,
+    "max_repeat_char": 0.3,
+    "max_repeat_word": 0.5,
+    "max_non_text": 0.3,
+    "jaccard": 0.8,
+    "shingle": 5,
+    "num_perm": 128,
+    "ngram": 8,
+    "min_ref_tokens": 4,
+    "seed": 0,
+    "max_examples": 5,
+    "license_field": null,
+    "lsh": {
+      "bands": 16,
+      "rows_per_band": 8,
+      "candidate_probability_at_jaccard": 0.947
+    }
+  },
+  "stage_order": [
+    "quality",
+    "exact_duplicate",
+    "near_duplicate",
+    "contamination"
+  ],
+  "input": {
+    "path": "/dev/shm/mfound/fw.jsonl",
+    "sha256": "c3308a343f1864b1504e671ea4f252a6d2da679c3f3e69f2993bbd35eb023a15",
+    "rows": 120000,
+    "blank_lines": 0
+  },
+  "reference": null,
+  "output": {
+    "path": "/dev/shm/mfound/fw.out.jsonl",
+    "sha256": "cf1df910945cd496a93dc00bda50fdb00717c9ac531426fa042ac1a96731bea4",
+    "rows": 119939
+  },
+  "counts": {
+    "rows_read": 120000,
+    "kept": 119939,
+    "removed": {
+      "quality": 0,
+      "exact_duplicate": 18,
+      "near_duplicate": 43,
+      "contamination": 0
+    },
+    "removed_share": {
+      "quality": 0.0,
+      "exact_duplicate": 0.00015,
+      "near_duplicate": 0.00035833333333333333,
+      "contamination": 0.0
+    },
+    "quality_reasons": {
+      "too_short": 0,
+      "non_text": 0,
+      "repeated_chars": 0,
+      "repeated_words": 0
+    },
+    "near_duplicate_pairs_verified": 439,
+    "near_duplicate_pairs_below_threshold": 396
+  },
+  "examples": {
+    "quality": [],
+    "exact_duplicate": [
+      {
+        "line": 33716,
+        "duplicate_of": 932,
+        "preview": "alternate hypotheses as a base for private and public experience 1. all of creat"
+      },
+      {
+        "line": 43852,
+        "duplicate_of": 18634,
+        "preview": "four seasons did not suffice for laplanders and the sami people in the olden day"
+      },
+      {
+        "line": 46416,
+        "duplicate_of": 27301,
+        "preview": "i spent the day today with some of my students, a few more preservice teachers f"
+      },
+      {
+        "line": 60153,
+        "duplicate_of": 44506,
+        "preview": "somehow we have reached the point where a few townships have decided it suitable"
+      },
+      {
+        "line": 64419,
+        "duplicate_of": 55603,
+        "preview": "we always hear about the 3rs in school: readin’, writin’, & rithmetic. but effec"
+      }
+    ],
+    "near_duplicate": [
+      {
+        "line": 10007,
+        "duplicate_of": 5722,
+        "jaccard": 0.8388,
+        "preview": "find more cassley relatives and grow your tree by exploring billions of historic"
+      },
+      {
+        "line": 11524,
+        "duplicate_of": 5722,
+        "jaccard": 0.8396,
+        "preview": "find more jurca relatives and grow your tree by exploring billions of historical"
+      },
+      {
+        "line": 31520,
+        "duplicate_of": 18055,
+        "jaccard": 0.9611,
+        "preview": "children as authors many children have written books that have been published. o"
+      },
+      {
+        "line": 32776,
+        "duplicate_of": 1241,
+        "jaccard": 0.9981,
+        "preview": "10. sao tome and principe poverty rate: 66.2% gdp: $248 million (5th lowest) gdp"
+      },
+      {
+        "line": 38045,
+        "duplicate_of": 5722,
+        "jaccard": 0.8251,
+        "preview": "find more grzechowiak relatives and grow your tree by exploring billions of hist"
+      }
+    ],
+    "contamination": []
+  },
+  "license": {
+    "status": "not_assessed",
+    "field": null,
+    "recorded_values": null,
+    "statement": "Licences are never assessed. The report never states that data is licensed or safe to train on; if license_field is set it only counts the values recorded in the source."
+  },
+  "semantics": {
+    "normalisation": "text = NFKC(field), then casefold, then every whitespace run becomes one space, stripped. Every stage below sees this string, so case, width variants (fullwidth digits and letters) and spacing differences do not matter.",
+    "quality": "First failing rule wins, in this order. too_short: fewer than min_chars code points. non_text: share of non-space characters whose Unicode general category starts with S (symbols, including emoji) or C (control, format, surrogate, private use, unassigned) is above max_non_text. repeated_chars: share of characters inside runs of 5 or more identical characters is above max_repeat_char. repeated_words: with at least 10 word tokens, 1 - distinct/total over word 3-grams is above max_repeat_word.",
+    "word_tokens": "A token is one CJK ideograph, kana or hangul syllable, or a maximal run of other letters/digits (underscore and punctuation separate tokens and are dropped).",
+    "exact_duplicate": "SHA-256 of the UTF-8 normalised text equals that of an earlier row that passed the quality filter; the first such row is kept.",
+    "near_duplicate": "Character shingles of the normalised text (length `shingle`, the whole text if it is shorter). MinHash with num_perm affine hashes mod 2**32-5, seeded by `seed`, split into LSH bands only to find candidates. A candidate is removed only if the exact Jaccard similarity of the two shingle sets is >= jaccard. Compared against kept rows only, first row wins, not transitive clustering; similarity below jaccard is retained.",
+    "contamination": "Word tokens of each reference row are cut into n-grams of `ngram` tokens (a reference row with fewer tokens, but at least min(min_ref_tokens, ngram), uses its whole token sequence as one n-gram; shorter rows are skipped and counted). A training row sharing any n-gram with any reference row is removed. N-grams are compared by 64-bit BLAKE2b hash. Only rows that reached this stage are tested, so duplicates already removed are not counted. Verbatim overlap only: paraphrase and translation are not detected.",
+    "order": "quality, exact_duplicate, near_duplicate, contamination; a removed row is counted once, under the first stage that rejects it. Duplicates are matched against the first earlier row that passed the previous stages, even if that row is removed later.",
+    "license": "Licences are never assessed. The report never states that data is licensed or safe to train on; if license_field is set it only counts the values recorded in the source."
+  }
+}
