@@ -1,0 +1,11 @@
+{
+ "chatmix_txt_sha256": "7bf2afb82bacd594e0ca258188825f8966841b39e35156a4ae95d0c9908f0fc0",
+ "chatmix_txt_bytes": 978747817,
+ "documents": 559266,
+ "source_counts": {
+  "tinystories": 439266,
+  "fineweb-edu": 120000
+ },
+ "tinystories_documents_in_400MB_prefix": 439320,
+ "fineweb_docs_requested": 60000
+}

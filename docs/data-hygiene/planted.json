@@ -1,0 +1,122 @@
+{
+ "arc_easy": {
+  "planted": 100,
+  "removed_before_contamination": 0,
+  "reached_contamination_stage": 100,
+  "flagged_by_contamination": 100,
+  "recall": 1.0,
+  "slice_rows_flagged_by_contamination": 4,
+  "detail": {
+   "noref": {
+    "planted_kept": 100,
+    "slice_kept": 19979,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 0
+    }
+   },
+   "ref": {
+    "planted_kept": 0,
+    "slice_kept": 19975,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 104
+    }
+   }
+  }
+ },
+ "piqa": {
+  "planted": 100,
+  "removed_before_contamination": 0,
+  "reached_contamination_stage": 100,
+  "flagged_by_contamination": 99,
+  "recall": 0.99,
+  "slice_rows_flagged_by_contamination": 2,
+  "detail": {
+   "noref": {
+    "planted_kept": 100,
+    "slice_kept": 19979,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 0
+    }
+   },
+   "ref": {
+    "planted_kept": 1,
+    "slice_kept": 19977,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 101
+    }
+   }
+  }
+ },
+ "openbookqa": {
+  "planted": 100,
+  "removed_before_contamination": 0,
+  "reached_contamination_stage": 100,
+  "flagged_by_contamination": 100,
+  "recall": 1.0,
+  "slice_rows_flagged_by_contamination": 0,
+  "detail": {
+   "noref": {
+    "planted_kept": 100,
+    "slice_kept": 19979,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 0
+    }
+   },
+   "ref": {
+    "planted_kept": 0,
+    "slice_kept": 19979,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 100
+    }
+   }
+  }
+ },
+ "hellaswag": {
+  "planted": 100,
+  "removed_before_contamination": 0,
+  "reached_contamination_stage": 100,
+  "flagged_by_contamination": 100,
+  "recall": 1.0,
+  "slice_rows_flagged_by_contamination": 31,
+  "detail": {
+   "noref": {
+    "planted_kept": 100,
+    "slice_kept": 19979,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 0
+    }
+   },
+   "ref": {
+    "planted_kept": 0,
+    "slice_kept": 19948,
+    "removed": {
+     "quality": 0,
+     "exact_duplicate": 21,
+     "near_duplicate": 0,
+     "contamination": 131
+    }
+   }
+  }
+ }
+}
