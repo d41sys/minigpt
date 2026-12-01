@@ -154,7 +154,7 @@ What the data say, and what they do not:
   seed (0.8400) are 0.0001 apart. Verdict: no measurable difference. Against the equal-parameter
   11-layer model, the table is not separated either (the ranges touch: 0.8325 against 0.8327), but
   the deeper model is lower on all four paired seeds (mean 0.0085 lower) at +36% FLOPs, so the
-  table's advantage is its compute, not its loss per parameter. [INFERENCE] The corpus is 50 MB
+  table is the cheaper of the two, not the better one per parameter. [INFERENCE] The corpus is 50 MB
   with a 1024-token vocabulary, where a 4096-row hashed table sees most of the 10^6 possible
   bigrams collide; a larger corpus or vocabulary might favour it, which this run does not test.
 - `attnres` is not separated from the base: two seeds are better and one is worse, and its range
@@ -162,7 +162,7 @@ What the data say, and what they do not:
   layers has little to do; the study expected the gain at depth 12 to 24.
 - `mhc` and `gated` are below the base on both seeds run, by a gap that passes the rule with two
   seeds. By the stated reading this is a prompt for a four-seed run, not a finding. Their cost is
-  large: `mhc` trains 3 to 4 times slower than the base and `gated` about 1.8 times, and both hold
+  large: `mhc` trains about 4 times slower than the base and `gated` about 1.8 times, and both hold
   more memory.
 - Not tested: whether these gains persist at the study's 12 to 24 layers, at a larger scale, or
   with a learning rate tuned per arm (all used 1e-3).
