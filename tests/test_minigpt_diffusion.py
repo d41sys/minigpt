@@ -6,8 +6,16 @@ import pytest
 import torch
 import torch.nn as nn
 
+from minigpt.bpe import BPETokenizer
 from minigpt.data import create_dataloader
-from minigpt.diffusion import T_MIN, masked_loss, sample_diffusion, train_diffusion
+from minigpt.diffusion import (
+    T_MIN,
+    masked_loss,
+    sample_diffusion,
+    score_text_bound,
+    train_diffusion,
+)
+from minigpt.leaderboard import score_text
 from minigpt.model import GPTConfig, GPTModel
 from minigpt.train import load_checkpoint, load_model
 
@@ -112,6 +120,43 @@ def test_masked_loss_rejects_bad_inputs() -> None:
         masked_loss(Table(), torch.full((1, 3), MASK), MASK)
     with pytest.raises(ValueError, match="masking rate"):
         masked_loss(Table(), clean, MASK, t=0.0)
+
+
+class Flat(nn.Module):
+    """Bidirectional stub with uniform logits, so every masked token costs exactly ln(vocab)."""
+
+    def __init__(self, vocab: int) -> None:
+        super().__init__()
+        self.config = SimpleNamespace(causal=False, vocab_size=vocab, context_length=24)
+        self.vocab = vocab
+
+    def forward(self, idx: torch.Tensor) -> tuple[torch.Tensor, None]:
+        return torch.zeros(*idx.shape, self.vocab), None
+
+
+def test_text_bound_matches_the_uniform_model_and_the_ar_score_bookkeeping() -> None:
+    tok = BPETokenizer()
+    tok.initialize()
+    mask = tok.vocab_size  # one extra row for [MASK]
+    text = "abcdefghij" * 5  # 50 bytes: windows of 8 leave a short last window
+    model = Flat(mask + 1).train()
+    kw = {"context_length": 8, "batch_size": 3, "device": CPU}
+    r = score_text_bound(model, tok, text, mask_id=mask, draws=400, seed=1, **kw)
+    ar = score_text(model, tok, text, **kw)
+    assert (r["tokens"], r["bytes"], r["text_sha256"]) == (
+        ar["tokens"],
+        ar["bytes"],
+        ar["text_sha256"],
+    )
+    assert r["bpb"] == pytest.approx(math.log2(mask + 1), rel=0.05)  # E[sum masked / t] = tokens
+    assert model.training
+    again = score_text_bound(model, tok, text, mask_id=mask, draws=400, seed=1, **kw)
+    other = score_text_bound(model, tok, text, mask_id=mask, draws=400, seed=2, **kw)
+    assert again["nll"] == r["nll"] and other["nll"] != r["nll"]
+    with pytest.raises(ValueError, match="nonempty"):
+        score_text_bound(model, tok, "", mask_id=mask, **kw)
+    with pytest.raises(ValueError, match="causal=False"):
+        score_text_bound(Table(causal=True), tok, text, mask_id=3, **kw)
 
 
 def test_sampler_never_emits_the_mask_token_even_when_it_is_the_argmax() -> None:
