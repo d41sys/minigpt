@@ -73,9 +73,9 @@ done
 minigpt benchmark-compare --baseline runs/pair_pre.bench.json --arm runs/pair_sft.bench.json
 ```
 
-The pretrain checkpoint used by SFT is the final-step model (`last.pt`); at this schedule the
-best-validation checkpoint is the last step in the original run, and the run is reported as
-trained, not selected.
+SFT starts from `ckpt.pt`, the best-validation checkpoint, as in the original run (where it was
+the last step). The pretrained arm that is benchmarked is the same file. If the best-validation step
+is not the last step, that is reported with the results.
 
 ## Deviations
 
