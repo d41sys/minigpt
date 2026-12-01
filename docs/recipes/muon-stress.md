@@ -1,6 +1,6 @@
 # Muon stability stress test: QK-clip and per-head orthogonalisation (issue #68)
 
-**Status: protocol committed before any run. No result is in this file yet.**
+**Status: protocol (sections 1 to 6) committed before any run; threshold fixed in section 7 from the seed-100 calibration, before any decision seed; results in section 9 once run.**
 Study page: [`../study/02-architectures.md`](../study/02-architectures.md), arm a. Harness:
 [`arch_exp.py`](arch_exp.py), driver [`muon_stress.py`](muon_stress.py). Best learning rate and the
 model come from [`speedrun-muon.md`](speedrun-muon.md).
@@ -76,7 +76,24 @@ logit; checkpoints are deleted after scoring.
 
 ## 7. Calibration result and fixed threshold
 
-(To be filled in before the decision seeds run.)
+Calibration, `muon` at the three rates, seed 100, validation text, one run each (committed before
+seeds 0 to 3 started; the calibration rows are in the ledger):
+
+| Run | Learning rate | Largest logit in training (any step) | Logit at the last step | Final validation bits per byte |
+|---|---|---|---|---|
+| `muon_x1` | 2e-3 | 40.75 | 35.25 | 0.9441 |
+| `muon_x2` | 4e-3 | 158.0 | 146.0 | 0.9874 |
+| `muon_x4` | 8e-3 | 3024.0 | 2688.0 | 1.2553 |
+
+(The logits are measured under bf16 autocast, so large values are rounded to a coarse grid.) No run
+diverged. `peak` = 3024, so by the rule of section 4 **`tau = 1512`**.
+
+Consequence stated now, before the decision seeds: at 1x and 2x the logits of the calibration run stay
+far below 1512, so `muon_clip` is expected to be inert there (identical updates to `muon`); only
+the 4x runs can reach the threshold. The rule is kept as committed rather than tuned after seeing
+the numbers. The decision seeds also run `muon_clip` at 1x and 2x to show that directly. A K2-style
+smaller threshold is not run (budget): the clip's effect at thresholds below the largest logit
+is therefore not tested here.
 
 ## 8. Known limits
 
