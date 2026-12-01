@@ -1778,7 +1778,14 @@ def add_grpo_args(s: argparse.ArgumentParser, out: Path) -> None:
     s.add_argument("--lr", type=float, default=5e-5)
     s.add_argument("--beta", type=float, default=0.04, help="weight of the KL to the SFT model")
     s.add_argument("--clip-eps", type=float, default=0.2)
-    s.add_argument("--mu", type=int, default=1, help="inner optimizer steps per batch")
+    s.add_argument(
+        "--mu",
+        type=int,
+        default=1,
+        help="inner optimizer steps per batch. At the default 1 the update uses fresh samples and "
+        "the importance ratio is exactly 1, so --clip-eps and --is-mask-low/--is-mask-high change "
+        "nothing; use > 1 (or --lag > 0) for the ratio to matter (docs/recipes/off-policy.md)",
+    )
     s.add_argument(
         "--no-std-norm",
         action="store_true",

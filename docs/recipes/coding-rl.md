@@ -24,7 +24,7 @@ def solve(xs):
 | `drop_char` | letter index 0..11 | `return s.replace('a', '')` |
 
 A task is `(family, param, variant)`. In each family every third parameter (positions 3, 6, 9, ...)
-is **held out**: 30 train and 14 held-out `(family, param)` pairs, never mixed. SFT and RL draw
+is **held out**: 28 train and 13 held-out `(family, param)` pairs, never mixed. SFT and RL draw
 only train parameters, with variants below 10^6; fixed evaluation tasks use variants from 10^6 up,
 so they are never a training task either. The variant sets the public example and the hidden
 inputs (fixed seeds `HIDDEN_SEED = 7701`, `GUARD_SEED = 7702`).
@@ -222,11 +222,52 @@ Four paired seeds, 0-3. Per seed `s`, both arms start from the same checkpoint:
 
 Hyperparameters may be calibrated on seed 99 so that A is neither at 0 nor at the ceiling; any
 change is committed to this page before seeds 0-3 are run, and seed 99 is never reported as a
-result. Evaluation: final-step model (no checkpoint selection), greedy, `evaluate_coding(split=
-"heldout", per_task=15)`: 14 held-out parameters x 15 variants = 210 tasks, identical for every
-model and seed. The same call on `split="train"` (30 x 7 = 210 tasks) is reported as context.
-The metric is `pass_rate` (`true_ok`). Statuses (timeouts, crashes, load errors) are reported per
-arm.
+result. Evaluation: final-step model (no checkpoint selection), greedy, `evaluate_coding`.
+Statuses (timeouts, crashes, load errors) are reported per arm.
+
+### Calibration on seed 99, and the primary metric it changed (committed before seeds 0-3)
+
+The first design scored `split="heldout"` (held-out parameters: 13 `(family, parameter)` pairs x 15
+variants = 195 tasks, never seen in SFT or RL). On seed 99 that metric is at the floor and stays
+there however the SFT is tuned (A = the model after SFT, greedy, 195 held-out tasks; the base is the
+`reason-pretrain --seed 99` model; the run that used the committed SFT was on the GPU, the others
+on the CPU):
+
+| SFT on seed 99 | held-out parameters | train parameters, fresh variants (420 tasks) |
+|---|---|---|
+| n 500, 4 epochs | 0.000 | 0.000 |
+| n 1000, 3 epochs | 0.077 (15 of 195) | 0.000 |
+| n 2000, 2 epochs | 0.000 | 0.110 |
+| **n 2000, 4 epochs (committed)** | **0.000** | **0.319** (GPU), 0.364 (CPU re-run) |
+| n 8000, 8 epochs | 0.062 (all in `filter_gt`) | 1.000 |
+| n 20000, 8 epochs | 0.015 | 0.964 |
+
+The held-out-parameter pass rate never exceeds 0.077. A byte-level model of 0.85M parameters trained
+on 28 training parameters in all does not carry the number or letter of an unseen parameter into
+its body (`add_const` and `drop_char` pass 0 of 60 held-out tasks at the committed SFT; `filter_gt`
+and `reverse` write plausible code that fails the hidden tests, 43 hacks of 195 held-out tasks).
+[INFERENCE] The model memorises the training parameters; the failure is generalisation across
+parameters, not a shortage of SFT steps. The same SFT on the *train* parameters but fresh variants
+(public example and hidden inputs it never saw) is off the floor and off the ceiling at the
+committed setting, 0.319. SFT is therefore **not changed**: the change is the metric.
+
+GRPO on seed 99 from the committed SFT, 200 steps, `reward_mode="hidden"`, the same task and seed,
+only the learning rate varied (train-parameter pass rate after RL, A is 0.319): lr 3e-5 0.321, 5e-5 0.324,
+**1e-4 (committed) 0.321**, 3e-4 0.036 (the policy collapses: 69% of held-out completions fail
+to load). The training-batch reward does not rise either (0.09 to 0.36 around a flat mean). No
+learning rate in this range gives RL a gain on seed 99, so the RL hyperparameters are **not changed**
+(lr 1e-4 as above); a null B-versus-A result is expected [INFERENCE] and is acceptable. Seed 99 is
+never reported as a result.
+
+**Primary metric (replaces "held-out pass rate" as the decision metric).** `pass_rate` (`true_ok`)
+of `evaluate_coding(split="train", per_task=15)`: the 28 train parameters x 15 fixed variants = 420
+tasks, whose variants (from 10^6 up) are never SFT or RL tasks, so each task is a new public example
+and new hidden inputs. This is "held-out" in the sense of unseen task instances, not unseen
+parameters; it is a weaker test of generalisation and says so. `evaluate_coding(split="heldout",
+per_task=15)` (195 tasks) is reported for every model and seed as context, with its floor, and
+decides nothing. The counts earlier on this page (14 held-out parameters, 30 train parameters, 210
+tasks) were wrong and are corrected above: 13 x 15 = 195 and 28 x 15 = 420. The minimum gap
+of 0.05 below is kept at n = 420.
 
 **Verdict rule** (the repo's four-seed range rule, as in [tool-rl.md](tool-rl.md) and
 [foundation.md](foundation.md)). Per arm take the four per-seed `pass_rate` values. For a claim
@@ -255,8 +296,109 @@ such.
 2. *Guard in the loop.* The same from A with `reward_mode="proxy_guard"`; compare its final
    held-out `pass_rate` and `proxy_true_gap` with run 1 and with B.
 
-Held-out numbers for runs 1-2 come from the same `evaluate_coding` call as above.
+Runs 1-2 are scored on both splits with the same `evaluate_coding` calls as above.
+
+**Commands, per seed `s` in 0, 1, 2, 3 (Korea GPU 1, `bwrap` on `PATH`, one process at a time).**
+The exploratory runs use `--reward-mode proxy` and `proxy_guard` from the seed-0 A checkpoint.
+
+```bash
+minigpt reason-pretrain --seed $s --context-length 192 --name coding_base_s$s
+minigpt coding-sft --base runs/coding_base_s$s/ckpt.pt --n 2000 --epochs 4 --seed $s \
+  --out runs/coding_sft_s$s/ckpt.pt
+for split in train heldout; do
+  minigpt coding-eval --checkpoint runs/coding_sft_s$s/ckpt.pt --split $split --per-task 15 \
+    --json-out runs/coding77/A-s$s-$split.json
+done
+minigpt coding-grpo --base runs/coding_sft_s$s/ckpt.pt --steps 200 --reward-mode hidden \
+  --seed $s --out runs/coding_grpo_s$s/ckpt.pt
+for split in train heldout; do
+  minigpt coding-eval --checkpoint runs/coding_grpo_s$s/ckpt.pt --split $split --per-task 15 \
+    --json-out runs/coding77/B-s$s-$split.json
+done
+```
+
+`docs/recipes/coding_rl_summary.py` (added with the results) reads these files, `history.json` of each
+RL run and the exploratory runs, and prints the tables below with the range rule of
+[`range_rule.py`](range_rule.py).
 
 ## Results
 
-No seed has been run. This section is filled in after the runs, with null results reported as null.
+Run on the Korea server, GPU 1 (RTX 4090, shared with another user's job), 2026-12-02, from the
+protocol commit `b8a68db4b006e0191dd28f13f030a8542f5e0a46` (the source is `main`'s
+`src/minigpt` at that commit, with `bwrap` 0.13.1 on `PATH`). Four seeds, the committed SFT and GRPO
+settings, 6 RL runs (4 `hidden` plus the 2 exploratory ones), no crash and no timeout in the sandbox.
+The measurement took 50 minutes; with the seed-99 calibration the issue used about 1.1 GPU-hours.
+Result files and RL histories: [`results/coding-rl/`](results/coding-rl/); the tables below come from
+[`coding_rl_summary.py`](coding_rl_summary.py) on them. File names are `A-s<seed>-<split>.json`,
+`B-s<seed>-<split>.json` and `X-<reward mode>-s0-<split>.json` (the command block above said
+`A-<split>-s<seed>`; it was corrected to these names after the runs, no change of protocol).
+
+Primary metric, train-split `pass_rate` (28 parameters x 15 fresh variants = 420 tasks per model),
+final-step model, greedy:
+
+| Arm | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Range | Mean |
+|---|---|---|---|---|---|---|
+| A, SFT | 0.112 | 0.338 | 0.255 | 0.140 | 0.112-0.338 | 0.211 |
+| B, SFT + RL | 0.314 | 0.517 | 0.345 | 0.279 | 0.279-0.517 | 0.364 |
+
+Verdict by the committed rule: **no measurable difference** (the ranges overlap: A's best seed, 0.338,
+is above B's worst, 0.279; the wider range is 0.238). Paired, the picture is different and was
+reported for the reader as the protocol says: B is above A on every seed, `d_s` = +0.202, +0.179,
++0.090, +0.138 (mean +0.152, all four above 0.05), and `paired_difference` gives a 95% interval of
++0.104 to +0.200 with the normal quantile 1.96 that the helper uses; the Student $t$ quantile for 3
+degrees of freedom (3.18) on the same standard error would give about +0.07 to +0.23. The protocol
+fixed in advance that this combination, all four `d_s` above 0.05 with overlapping ranges, is
+reported as no measurable difference. The reason is the seed spread of A (0.112 to 0.338): the four
+SFT models differ more from each other than RL changes any one of them. [INFERENCE] The RL gain is
+real on these four seeds, but four unpaired arms cannot show it.
+
+Why it rises. The failures of the SFT models are largely not wrong programs but programs that do not
+load (syntax errors or a truncated body: status `load_error`), and RL removes most of them:
+
+| Seed | A: load errors / 420 | A: passes among loadable | B: load errors / 420 | B: passes among loadable |
+|---|---|---|---|---|
+| 0 | 180 | 47 of 240 (0.196) | 3 | 132 of 417 (0.317) |
+| 1 | 56 | 142 of 364 (0.390) | 0 | 217 of 420 (0.517) |
+| 2 | 4 | 107 of 416 (0.257) | 2 | 145 of 418 (0.347) |
+| 3 | 78 | 59 of 342 (0.173) | 58 | 117 of 362 (0.323) |
+
+Pooled over seeds, load errors fall from 318 of 1680 (19%) to 63 (3.8%), and the pass rate among
+loadable programs rises on every seed (0.196 to 0.317, 0.390 to 0.517, 0.257 to 0.347, 0.173 to
+0.323), so the gain is not only formatting. [INFERENCE] Reward 1 needs a program that loads and is
+right, and the 200 steps first fix what is cheapest to fix.
+
+Context, held-out parameters (13 x 15 = 195 tasks), no verdict: A passes 0, 0, 1, 0 of 195 and B 0, 1, 1,
+0 (pooled 1 of 780 against 2 of 780). The model does not generalise to parameters it has never seen,
+before or after RL (the floor measured on seed 99, now on four more seeds). Proxy passes on those
+tasks are 15% (A) and 23% (B) of 780, with 116 and 180 "hacks" (proxy pass, true fail) and guard
+precision 0.991 and 0.989, recall 1.000 and 1.000. These are not exploitation of the hackable
+verifier: with held-out parameters the model writes a body that matches the one public example by
+the right guess for the wrong reason, and the hidden inputs then fail it. Pooled over the four seeds
+on the train split A has 120 hacks (guard precision 113/121, recall 113/120) and B 133 (129/136,
+129/133).
+
+Exploratory, seed 0 only, labelled exploratory, no verdict. Both exploratory runs start from the same
+A checkpoint as B (seed 0), 200 steps:
+
+| Run | Train split: pass | proxy | proxy - pass | Held-out parameters: pass | proxy |
+|---|---|---|---|---|---|
+| A (SFT) | 0.112 | 0.212 | 0.100 | 0.000 | 0.159 |
+| B (hidden reward) | 0.314 | 0.455 | 0.140 | 0.000 | 0.256 |
+| `proxy` reward | 0.271 | 0.438 | 0.167 | 0.000 | 0.267 |
+| `proxy_guard` reward | 0.307 | 0.448 | 0.140 | 0.000 | 0.256 |
+
+The hack reading fixed in advance (mean `proxy_rate - pass_rate` over the last 20 training steps minus
+the first 20, at least 0.10) is not met by any run: +0.054 for the proxy reward, +0.050 with the guard
+and +0.035 for the hidden reward. The policy optimising the hackable reward did not learn to return
+the public example's output; its true pass rate rose from 0.112 to 0.271 (hidden reward: 0.314). With
+the guard in the loop the final numbers are those of the hidden-reward run to within 3 tasks of 420
+(0.307 against 0.314, proxy - pass 0.140 for both). One seed, one 200-step run of each: this is no
+evidence about whether longer training or a bigger model would exploit the verifier, or whether the
+guard would catch it (its recall on the hacks that exist here is 0.94 to 1.00).
+
+Limits. n = 420 per model and a 0.85M-parameter byte-level model; four seeds whose SFT results differ
+by up to 0.23; the verifier tests exactly one reward each; the decision metric measures unseen task
+instances of seen parameters, not generalisation to new parameters (which is at the floor here and
+was not improved by anything tried on seed 99). The seed-99 calibration saw no RL gain on the train
+split (A 0.319, B 0.321), while the four measured seeds show +0.09 to +0.20: the calibration seed did
+not predict the effect, and why was not investigated.
