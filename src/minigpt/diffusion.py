@@ -26,6 +26,8 @@ trades quality for fewer passes.
 
 from __future__ import annotations
 
+import hashlib
+import math
 from collections.abc import Iterable
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
@@ -36,6 +38,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
+from minigpt.bpe import BPETokenizer
 from minigpt.train import configure_optimizers, get_device, get_lr_multiplier, save_checkpoint
 
 if TYPE_CHECKING:
@@ -142,6 +145,67 @@ def sample_diffusion(
     finally:
         model.train(was_training)
     return x
+
+
+@torch.no_grad()
+def score_text_bound(
+    model: nn.Module,
+    tokenizer: BPETokenizer,
+    text: str,
+    context_length: int,
+    batch_size: int,
+    device: torch.device,
+    mask_id: int,
+    draws: int = 16,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Upper bound on the bits per UTF-8 byte of `text` from the masked-diffusion NELBO.
+
+    Tokens, bytes and windows are those of `leaderboard.score_text` (every text token once, in
+    non-overlapping windows of at most `context_length`, a shorter last window), so the byte
+    denominator is identical. Differences, none of which can be removed: the bound is not the
+    likelihood (`bpb` is at least the true bits per byte of the same model's implied
+    distribution, by an unknown slack); the autoregressive score conditions the first token of
+    every window on EOS, the bound has no start token; and the bound is a Monte Carlo estimate.
+    The estimate of the integral over t in (0, 1] uses `draws` stratified masking rates per
+    window, (k + u) / draws with u uniform, so it is unbiased; its noise shrinks with `draws`
+    and with the number of windows, and repeating with another `seed` measures it.
+    """
+    if not text or context_length < 1 or batch_size < 1 or draws < 1:
+        raise ValueError("nonempty text, positive context length, batch size and draws required")
+    _check(model, mask_id)
+    raw = text.encode("utf-8")
+    ids = tokenizer.encode(text)
+    gen = torch.Generator(device=device).manual_seed(seed)
+    total = 0.0
+    was_training = model.training
+    model.eval()
+    try:
+        windows = [ids[i : i + context_length] for i in range(0, len(ids), context_length)]
+        for n in sorted({len(w) for w in windows}):  # equal-length windows share a batch
+            same = [w for w in windows if len(w) == n]
+            for i in range(0, len(same), batch_size):
+                x = torch.tensor(same[i : i + batch_size], device=device)
+                for k in range(draws):
+                    u = torch.rand(x.size(0), generator=gen, device=device)
+                    t = ((k + u) / draws).clamp(min=1e-6)
+                    masked = torch.rand(x.shape, generator=gen, device=device) < t[:, None]
+                    logits, _ = model(torch.where(masked, torch.full_like(x, mask_id), x))
+                    ce = F.cross_entropy(logits.float().transpose(1, 2), x, reduction="none")
+                    total += float((ce * masked / t[:, None]).sum()) / draws
+    finally:
+        model.train(was_training)
+    return {
+        "bpb": total / (math.log(2) * len(raw)),
+        "nll": total,
+        "tokens": len(ids),
+        "bytes": len(raw),
+        "text_sha256": hashlib.sha256(raw).hexdigest(),
+        "context_length": context_length,
+        "boundary": "mdlm-nelbo-v1",
+        "draws": draws,
+        "seed": seed,
+    }
 
 
 @torch.no_grad()

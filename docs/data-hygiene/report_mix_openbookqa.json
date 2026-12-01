@@ -1,0 +1,186 @@
+{
+  "schema": "minigpt.data-clean/1",
+  "parameters": {
+    "field": "text",
+    "min_chars": 20,
+    "max_repeat_char": 0.3,
+    "max_repeat_word": 0.5,
+    "max_non_text": 0.3,
+    "jaccard": 0.8,
+    "shingle": 5,
+    "num_perm": 128,
+    "ngram": 8,
+    "min_ref_tokens": 4,
+    "seed": 0,
+    "max_examples": 5,
+    "license_field": null,
+    "lsh": {
+      "bands": 16,
+      "rows_per_band": 8,
+      "candidate_probability_at_jaccard": 0.947
+    }
+  },
+  "stage_order": [
+    "quality",
+    "exact_duplicate",
+    "near_duplicate",
+    "contamination"
+  ],
+  "input": {
+    "path": "/dev/shm/mfound/mix.jsonl",
+    "sha256": "4b67e833e82cc28597f7421feec45408a7fbc531117c0523dc57c419f22a9a02",
+    "rows": 559266,
+    "blank_lines": 0
+  },
+  "reference": {
+    "path": "data/hygiene/ref_openbookqa.jsonl",
+    "sha256": "993e802560cbce68282d116168846dca8e0f71f52ce2fe8f63985fd0d4148d1c",
+    "field": "text",
+    "rows": 500,
+    "blank_lines": 0,
+    "rows_skipped_too_short": 1,
+    "ngram_lengths": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "distinct_ngrams": 3466,
+    "rows_hit": 0
+  },
+  "output": {
+    "path": "/dev/shm/mfound/mix_openbookqa.out.jsonl",
+    "sha256": "24f4686c6b038a18dda2368b21bb08fae3c457d35bc35a779fef36f225fee38c",
+    "rows": 545698
+  },
+  "counts": {
+    "rows_read": 559266,
+    "kept": 545698,
+    "removed": {
+      "quality": 7,
+      "exact_duplicate": 13518,
+      "near_duplicate": 43,
+      "contamination": 0
+    },
+    "removed_share": {
+      "quality": 1.2516405431404734e-05,
+      "exact_duplicate": 0.024170966945961315,
+      "near_duplicate": 7.688649050720051e-05,
+      "contamination": 0.0
+    },
+    "quality_reasons": {
+      "too_short": 0,
+      "non_text": 0,
+      "repeated_chars": 1,
+      "repeated_words": 6
+    },
+    "near_duplicate_pairs_verified": 104322,
+    "near_duplicate_pairs_below_threshold": 104279
+  },
+  "examples": {
+    "quality": [
+      {
+        "line": 86156,
+        "reason": "repeated_words",
+        "preview": "tom and jen were twins who liked to play with toys. they had a big box of toys i"
+      },
+      {
+        "line": 160171,
+        "reason": "repeated_words",
+        "preview": "tim and sue are in school. they sit on small chairs and look at the blackboard. "
+      },
+      {
+        "line": 211379,
+        "reason": "repeated_words",
+        "preview": "lila was a big sister. she had a baby brother named max. max was an infant. he w"
+      },
+      {
+        "line": 259167,
+        "reason": "repeated_words",
+        "preview": "lily and ben were friends. they liked to play with toys and run in the park. one"
+      },
+      {
+        "line": 426297,
+        "reason": "repeated_words",
+        "preview": "tom and lily were twins who liked to play outside. they liked to dig in the dirt"
+      }
+    ],
+    "exact_duplicate": [
+      {
+        "line": 1945,
+        "duplicate_of": 444,
+        "preview": "sam liked to watch movies with his dad. they had a big tv and a box that played "
+      },
+      {
+        "line": 7004,
+        "duplicate_of": 6588,
+        "preview": "once upon a time there was a small girl who always wanted to explore far away pl"
+      },
+      {
+        "line": 7763,
+        "duplicate_of": 4102,
+        "preview": "once upon a time, there was a little boy named timmy. timmy loved to help his mo"
+      },
+      {
+        "line": 9429,
+        "duplicate_of": 9167,
+        "preview": "once upon a time, there was a little kitten named mittens. mittens loved to play"
+      },
+      {
+        "line": 9640,
+        "duplicate_of": 3179,
+        "preview": "once upon a time, there was a little girl named lily. she loved to play with her"
+      }
+    ],
+    "near_duplicate": [
+      {
+        "line": 46180,
+        "duplicate_of": 26558,
+        "jaccard": 0.8388,
+        "preview": "find more cassley relatives and grow your tree by exploring billions of historic"
+      },
+      {
+        "line": 53251,
+        "duplicate_of": 26558,
+        "jaccard": 0.8396,
+        "preview": "find more jurca relatives and grow your tree by exploring billions of historical"
+      },
+      {
+        "line": 147064,
+        "duplicate_of": 83605,
+        "jaccard": 0.9611,
+        "preview": "children as authors many children have written books that have been published. o"
+      },
+      {
+        "line": 152898,
+        "duplicate_of": 5899,
+        "jaccard": 0.9981,
+        "preview": "10. sao tome and principe poverty rate: 66.2% gdp: $248 million (5th lowest) gdp"
+      },
+      {
+        "line": 177058,
+        "duplicate_of": 26558,
+        "jaccard": 0.8251,
+        "preview": "find more grzechowiak relatives and grow your tree by exploring billions of hist"
+      }
+    ],
+    "contamination": []
+  },
+  "license": {
+    "status": "not_assessed",
+    "field": null,
+    "recorded_values": null,
+    "statement": "Licences are never assessed. The report never states that data is licensed or safe to train on; if license_field is set it only counts the values recorded in the source."
+  },
+  "semantics": {
+    "normalisation": "text = NFKC(field), then casefold, then every whitespace run becomes one space, stripped. Every stage below sees this string, so case, width variants (fullwidth digits and letters) and spacing differences do not matter.",
+    "quality": "First failing rule wins, in this order. too_short: fewer than min_chars code points. non_text: share of non-space characters whose Unicode general category starts with S (symbols, including emoji) or C (control, format, surrogate, private use, unassigned) is above max_non_text. repeated_chars: share of characters inside runs of 5 or more identical characters is above max_repeat_char. repeated_words: with at least 10 word tokens, 1 - distinct/total over word 3-grams is above max_repeat_word.",
+    "word_tokens": "A token is one CJK ideograph, kana or hangul syllable, or a maximal run of other letters/digits (underscore and punctuation separate tokens and are dropped).",
+    "exact_duplicate": "SHA-256 of the UTF-8 normalised text equals that of an earlier row that passed the quality filter; the first such row is kept.",
+    "near_duplicate": "Character shingles of the normalised text (length `shingle`, the whole text if it is shorter). MinHash with num_perm affine hashes mod 2**32-5, seeded by `seed`, split into LSH bands only to find candidates. A candidate is removed only if the exact Jaccard similarity of the two shingle sets is >= jaccard. Compared against kept rows only, first row wins, not transitive clustering; similarity below jaccard is retained.",
+    "contamination": "Word tokens of each reference row are cut into n-grams of `ngram` tokens (a reference row with fewer tokens, but at least min(min_ref_tokens, ngram), uses its whole token sequence as one n-gram; shorter rows are skipped and counted). A training row sharing any n-gram with any reference row is removed. N-grams are compared by 64-bit BLAKE2b hash. Only rows that reached this stage are tested, so duplicates already removed are not counted. Verbatim overlap only: paraphrase and translation are not detected.",
+    "order": "quality, exact_duplicate, near_duplicate, contamination; a removed row is counted once, under the first stage that rejects it. Duplicates are matched against the first earlier row that passed the previous stages, even if that row is removed later.",
+    "license": "Licences are never assessed. The report never states that data is licensed or safe to train on; if license_field is set it only counts the values recorded in the source."
+  }
+}
