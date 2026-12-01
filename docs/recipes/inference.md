@@ -143,3 +143,67 @@ after a long row finishes; early EOS; rejected configurations; the exact accept/
 zero-residual edge, greedy equality with `generate` at every context boundary, marginal frequencies of
 speculative samples against the target's exact distribution (temperature and top-k), the MTP block cache
 against its training forward, and the benchmark accounting.
+
+## 5. Measurement run (#80): protocol, written before any measurement
+
+Issue [#80](https://github.com/d41sys/minigpt/issues/80). This section fixes what is run on the
+Korea server and how it is read. The results follow in section 6; this text is not edited after the
+first measurement.
+
+**Model.** One TinyStories model with multi-token-prediction heads, trained for this measurement:
+the 8-layer, `d_model` 256, 8-head, context-256 modern-block configuration of
+[`looped-transformer.md`](looped-transformer.md) (4000 steps, batch 32, lr 1e-3, dropout 0.1, seed 0,
+bf16, `--final`) with `--mtp-depth 3` (`mtp_weight` 0.3, the default), scored by the final-step
+`last.pt`. One model, one seed: every number below is a single measurement of that model, not a
+seed range. Its held-out loss from the training log is reported next to the numbers.
+
+**The draft is the model's own MTP heads.** The code has no separate smaller draft model; adding one
+is outside this issue, so "a smaller draft" is not measured and nothing is claimed about one.
+
+**Prompts.** The first 16, 64 or 128 tokens of the held-out stories of the leaderboard's fixed text
+(`data/heldout_tinystories.txt`, never trained on), 64 stories cycling through the three lengths. The
+speculative grid uses three prompts per cell; the batched benchmark uses all 64, row `i` of a batch
+being prompt `i mod 64`. Every row generates exactly 128 new tokens (no EOS).
+
+**What runs** (`docs/recipes/inference_bench.py`): `benchmark_batches` at batch 1, 8, 32 (greedy,
+warm-up 1, median of 5); `benchmark_speculative` for prompt length {16, 64, 128} x depth {1, 2, 3}
+x temperature {0, 0.7} x 3 prompts (warm-up 1, median of 5). The whole script is run three times
+in a row on the same idle-checked card (`nvidia-smi` before each), because one invocation has no
+estimate of its own spread; the three invocations are three measurements of one model, not three
+models.
+
+**Rules, fixed now.**
+
+1. Correctness. Every temperature-0 cell of every invocation must have `tokens_match` true. A false
+   is a bug: it is reported as such, the run is not averaged over, and no speedup is claimed. The
+   exact-match test at temperature 0 against greedy `generate` also exists in
+   `tests/test_minigpt_inference.py` and is run on the Korea CPU for this commit.
+2. Throughput against batch size. Report, per batch size, TTFT, decode tokens per second, prefill
+   tokens per second and end-to-end tokens per second as the median over the three invocations with
+   the min-max, and the pad share of the prefill. No verdict is attached: one model, shared card.
+3. Speculative speed-up. For a (prompt length, depth, temperature) cell take its 3 prompts x 3
+   invocations = 9 ratios `plain_over_speculative`. The cell is "faster" only if all nine exceed
+   1.05, "slower" only if all nine are below 0.95, otherwise "no measurable speed difference". No
+   average over cells is a headline number.
+4. Acceptance. Report per cell `acceptance_rate`, `judged_acceptance_rate`, the mean accepted draft
+   length per verification round (`accepted / verify_forwards`) and `tokens_per_target_forward`,
+   as the median over the nine with the min-max. The issue's reference figure (GLM-5.2's 4.56 to
+   5.47 accepted tokens) is a 700B-class model with trained heads: this toy comparison is for the
+   mechanism, and a figure far below it is not a failure.
+5. Failures. A crash or out-of-memory is reported with the command; the grid is not shrunk after
+   seeing results.
+
+Throughput numbers of a tiny model on a shared GPU are launch-bound. [INFERENCE] The speculative
+loop may be slower than plain decoding here because every round adds a draft forward, a verify
+forward and a cache trim; if it is, that is the result.
+
+```bash
+minigpt pretrain --name mtp-base --corpus tinystories --steps 4000 --batch-size 32 \
+  --context-length 256 --d-model 256 --num-layers 8 --num-heads 8 --lr 1e-3 --dropout 0.1 \
+  --seed 0 --dtype bf16 --final --norm rmsnorm --pos-encoding rope --mlp-type swiglu \
+  --mtp-depth 3
+for i in 1 2 3; do
+  python docs/recipes/inference_bench.py runs/mtp-base/last.pt data/heldout_tinystories.txt \
+    runs/inference/bench$i.json
+done
+```
