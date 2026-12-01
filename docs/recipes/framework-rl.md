@@ -177,6 +177,13 @@ Everything as in attempt 8, plus
 tied embedding (1,245 MB) fits one sync bucket. Launcher `attempt9.sh`; verdict rule, scorer,
 GPU checks and the 30-minute cap are unchanged.
 
+### Attempt 10 change (written 2026-12-01, before the run; owner-approved, one bounded run)
+
+Everything as in attempt 9, plus `actor_rollout_ref.actor.strategy=fsdp` and
+`actor_rollout_ref.actor.fsdp_config.strategy=fsdp` (FSDP1, whose wrap policy shards LoRA
+modules separately; the reference model follows the actor strategy). Launcher `attempt10.sh`;
+verdict rule, scorer, GPU checks and the 30-minute cap are unchanged.
+
 ## Attempts (measured)
 
 Logs: `runs/logs/framework/`. Attempts 1–6 ran `verl.experimental.one_step_off_policy.main_ppo`
