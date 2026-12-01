@@ -152,6 +152,23 @@ The run **passes** as a framework functional check only if all hold, read from t
 Any other outcome is a **fail**, reported with the exact error and the setting that was changed
 before a retry (retries are listed, not hidden).
 
+### Attempt 8 changes (written 2026-12-01, before the run; owner-approved, one bounded run)
+
+Only these differ from attempt 7 (launcher `attempt8.sh`, scorer `boxed_gsm8k.py`, both in
+`runs/logs/framework/`):
+
+- `actor_rollout_ref.actor.fsdp_config.model_dtype=fp32` (verl's training default) instead of
+  `bf16`, to fix the attempt-7 crash.
+- Reward: `boxed_gsm8k.compute_score`, 1.0 when the last `\boxed{…}` (commas, `$` and spaces
+  removed) equals the ground truth string, else 0. It replaces verl's strict `####` scorer in
+  verdict items 2 and 5. Measured on the attempt-7 validation dump before this run: 183 of 256.
+- GPU choice: trainer GPU at least 16 GB free, rollout GPU at least 12 GB free, neither with a
+  `dtgssm` or minigpt job; the choice is re-checked 5 s later, and the run is aborted if such a
+  job is on either GPU 60 s after launch. Wall-clock cap 30 minutes, then TERM and KILL of the
+  run's session.
+- Item 5 noise bound is unchanged (about 6 points at 256 prompts); with a starting score near
+  0.7, a change smaller than that is "no measurable difference".
+
 ## Attempts (measured)
 
 Logs: `runs/logs/framework/`. Attempts 1–6 ran `verl.experimental.one_step_off_policy.main_ppo`
