@@ -21,6 +21,7 @@ Code-only changes and documentation fixes are not experiments.
 | 2026-11-28 | Modern block versus GPT-2 block, then a 50M chat model? | Modern block improves held-out loss across four seeds. GQA does not separate. The one-seed chat model remains weak; SFT and pretrain do not separate on the four benchmarks. | [Chat model](recipes/chat-model.md), [PR #55](https://github.com/d41sys/minigpt/pull/55) |
 | 2026-11-28 | Does RL add to calculator-tool SFT? | No measurable difference from SFT. A no-tool control starts at the floor; longer SFT also reaches the RL arm's range. | [Tool RL](recipes/tool-rl.md), [PR #56](https://github.com/d41sys/minigpt/pull/56) |
 | 2026-11-30 | English-only versus 80/20 English/Vietnamese (by bytes) pretraining at 5M parameters, equal steps? | Mixed cuts Vietnamese test bits per byte by a mean of 1.91 (every seed improves, 1.71–2.07). English cost +0.039 passes the committed paired rule but not the stricter range rule (gap 0.0125 < range 0.023). | [English/Vietnamese](recipes/english-vietnamese.md), [PR #94](https://github.com/d41sys/minigpt/pull/94) |
+| 2026-12-01 | Can a named RL framework (verl 0.7.1, vLLM rollout) run GRPO with LoRA on Qwen3-1.7B, GSM8K? | Functional check passes on attempt 10 of 10: three optimizer steps with finite losses. Held-out 0.684 before and after (no measurable difference; not a capability claim). Needed FSDP1, two processes on the rollout GPU and a `\boxed{}` scorer. | [Framework RL](recipes/framework-rl.md) |
 
 ## Adding an experiment
 

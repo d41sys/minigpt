@@ -1,11 +1,11 @@
 # One GRPO run on verl (Qwen3-1.7B, GSM8K)
 
 Issue #81. Postings name verl, slime and Megatron. This page records the install of a named RL
-framework, nine attempts at one short GRPO run, and why none finished. **Status: framework
-acceptance is not complete**: rollout, weight sync and validation work, but no optimizer step
-ran (attempts 7 and 9 crashed in the first backward pass, attempt 8 at the first weight sync),
-and the layout needs two CUDA processes on one GPU. It would have been a functional check, not
-a capability claim: three optimizer steps, one seed.
+framework and ten attempts at one short GRPO run. **Status: the framework functional check
+passes on attempt 10** (FSDP1 actor, three optimizer steps, verdict items 1–6 met under the
+amended GPU rule). Attempts 1–9 failed before an optimizer step; their causes are listed below.
+This is a functional check, not a capability claim: three optimizer steps, one seed, and the
+held-out score did not change.
 
 Everything ran on the Korea server (RTX 4090 x4, driver 535.171.04 = CUDA 12.2, shared with other
 users), never on a laptop. Status of each section is marked: **measured** (a run happened and the
@@ -258,12 +258,40 @@ GPU 2 trainer, GPU 3 rollout, started 23:01:41 KST, exited with code 1 at 23:06:
   19.4 GB free at launch); rollout GPU 3 held two (up to 4,466 MiB and 7,346 MiB). No `dtgssm`
   or minigpt job on GPU 2 or 3; amended rule 6 held. Nothing remained afterwards.
 
+Attempt 10 (2026-12-01, the attempt-9 setup with an FSDP1 actor; logs in `attempt10/`). GPU 2
+trainer, GPU 3 rollout, started 23:11:11 KST, exited with code 0 at 23:22:28.
+
+| Step | `critic/score/mean` | `response_length/mean` | `actor/pg_loss` | `actor/grad_norm` | `actor/kl_loss` | Step time, s |
+|---|---|---|---|---|---|---|
+| 1 | 0.711 | 263.9 | 0.0029 | 0.0716 | 0.0052 | 185.5 |
+| 2 | 0.883 | 243.4 | −0.0101 | 0.0774 | 0.0033 | 129.3 |
+| 3 | 0.797 | 241.7 | −0.0148 | 0.0676 | 0.0068 | 138.4 |
+
+Held-out (256 GSM8K test prompts, greedy, `\boxed{…}` scorer): 0.684 (175 of 256) before step 1
+and 0.684 after step 3. Process layout (22 samples, 30 s apart): trainer GPU 2 held one process
+of ours (up to 19,370 MiB) next to another user's 4,813 MiB `llama serve`; rollout GPU 3 held
+two (up to 4,466 MiB and 7,252 MiB). The `dtgssm` jobs stayed on GPUs 0 and 1. Nothing of this
+run remained afterwards.
+
 ## Results
 
-**Framework acceptance is not complete.** Verdict rule items 1 to 4 were not reached: no optimizer
-step ran in any attempt, so there is no `grad_norm`, `kl_loss`, reward curve or after-training
-score. Item 6 fails in attempts 1–7: before the amendment by two of our processes on the rollout
-GPU, and in attempt 7 because a `dtgssm` job shared the trainer GPU. It held in attempts 8 and 9.
+**Framework functional check: pass (attempt 10).** Against the verdict rule:
+
+1. `training/global_step` reached 3 and the run exited 0.
+2. Rollouts were real (`response_length/mean` 242–264 tokens) and scored by the committed
+   `\boxed{…}` scorer; the training reward varied (0.711, 0.883, 0.797).
+3. `actor/pg_loss` and `actor/grad_norm` were finite on every step; `grad_norm` was 0.068–0.077.
+4. `actor/kl_loss` was finite and positive after the first step (0.0033, 0.0068). It was
+   already 0.0052 at step 1, when the LoRA `B` matrices are still zero, so positive KL here is
+   not clean evidence that the adapter moved. [INFERENCE] The actor (fp32 weights, bf16
+   compute) and the reference pass differ numerically; this was not checked.
+5. Held-out 0.684 before and 0.684 after: **no measurable difference**, as expected from three
+   steps (noise bound about 6 points).
+6. Met under the amendment: one process of ours on the trainer GPU, two on the rollout GPU, no
+   `dtgssm` job on either.
+
+Items 1–6 failed or were not reached in attempts 1–9 (no optimizer step; item 6 failed in
+attempts 1–7).
 
 Held-out score before training, strict `####` scorer: 0.0039 (1 of 256 prompts, greedy) in
 attempts 5 and 7. The attempt-7 generations show why: the model answers in `\boxed{…}` or in
@@ -307,15 +335,13 @@ Apache-2.0); nothing was installed or run.
 
 ## Where this leaves the issue
 
-The framework is installed and verified to start, load Qwen3-1.7B, run real vLLM rollouts under
-verl's own trainer with a real GSM8K reward, and sync weights over NCCL. What is missing is a
-completed optimizer step, and a layout that satisfies one CUDA process per GPU does not exist for
-verl 0.7.1 or, on this hardware, for slime. All three approved bounded runs failed before an
-optimizer step: attempts 7 and 9 at the first backward pass (FSDP2 with LoRA, both weight
-dtypes), attempt 8 at the first weight sync (fp32 embedding larger than the 700 MB bucket; fixed
-in attempt 9). [INFERENCE] verl's FSDP1 strategy (`actor.strategy=fsdp`), which has a LoRA wrap
-policy, may avoid the FSDP2 error; not tested. A further attempt needs the repo owner's
-approval. The other way forward is a machine with CUDA 13 drivers or Docker access and the
-unmodified slime or verl `main` images.
+verl is installed and one short GRPO run on Qwen3-1.7B finished under verl's own trainer:
+vLLM rollouts, a GSM8K reward, NCCL weight sync, three LoRA optimizer steps with finite losses
+and gradients. That is what issue #81 asked for. It needed two CUDA processes on the rollout
+GPU (owner-approved), FSDP1 instead of FSDP2 for the LoRA actor, fp32 actor weights with a
+1,300 MB sync bucket (bf16 weights were not retried under FSDP1), and a scorer that accepts
+`\boxed{…}`. It says nothing about whether GRPO
+improves GSM8K here: the held-out score did not move in three steps. A run that does needs
+many more steps, more than one seed and its own committed protocol.
 
 Disk: `~/mg/framework-env` 3.2 GB, model cache 3.9 GB, verl checkout 12 MB, data 8 MB.
