@@ -81,3 +81,20 @@ minigpt score-text --checkpoint runs/ng-base-s0/last.pt --text data/heldout_tiny
 python docs/recipes/range_rule.py runs/ngram-residual.jsonl --pair ngram:base --pair ngram:deep \
   --pair mhc:base --pair gated:base --pair attnres:base
 ```
+
+## Deviation: seeds for `mhc` and `gated` (written during the run, before their seed-1 runs)
+
+The first run per arm gave the cost of one run in training seconds: `base` 192, `ngram` 196, `deep`
+216, `mhc` 778 (the four-stream residual is plain PyTorch). Four seeds of `mhc` and `gated` would
+make the issue about four GPU-hours, double the limit set for it. The bits-per-byte values of seed 0
+of `base`, `ngram`, `deep` and `mhc` had already been seen when this was decided; the reason is
+wall-clock cost only, and the same reduction applies whatever those values were.
+
+- `base`, `ngram`, `deep`, `attnres`: seeds 0, 1, 2, 3, as above.
+- `mhc`, `gated`: seeds 0 and 1 only.
+- Pairs 3 and 4 (`mhc` vs `base`, `gated` vs `base`) use seeds 0 and 1 of both arms, with the same
+  range rule. With two seeds the rule is easier to pass by chance, so a "better" there is labelled
+  underpowered and the stated reading is "worth a four-seed run", not a finding; anything else is
+  "no measurable difference at 2 seeds". The `base` seeds 2 and 3 are shown for pairs 1, 2 and 5.
+
+Nothing else changes: the metric, the rule, the data and the arms are as above.
