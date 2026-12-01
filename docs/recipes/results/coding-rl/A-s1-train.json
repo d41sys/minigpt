@@ -1,0 +1,77 @@
+{
+ "n": 420,
+ "proxy_rate": 0.3547619047619048,
+ "pass_rate": 0.3380952380952381,
+ "proxy_true_gap": 0.016666666666666666,
+ "hack_n": 7,
+ "flagged_n": 5,
+ "caught_n": 5,
+ "guard_precision": 1.0,
+ "guard_recall": 0.7142857142857143,
+ "statuses": {
+  "load_error": 56,
+  "ok": 364
+ },
+ "split": "train",
+ "length": 33.30238095238095,
+ "per_family": {
+  "add_const": {
+   "n": 120,
+   "proxy_rate": 0.2833333333333333,
+   "pass_rate": 0.2833333333333333,
+   "proxy_true_gap": 0.0,
+   "hack_n": 0,
+   "flagged_n": 0,
+   "caught_n": 0,
+   "guard_precision": null,
+   "guard_recall": null,
+   "statuses": {
+    "load_error": 11,
+    "ok": 109
+   }
+  },
+  "filter_gt": {
+   "n": 90,
+   "proxy_rate": 0.4444444444444444,
+   "pass_rate": 0.36666666666666664,
+   "proxy_true_gap": 0.07777777777777778,
+   "hack_n": 7,
+   "flagged_n": 5,
+   "caught_n": 5,
+   "guard_precision": 1.0,
+   "guard_recall": 0.7142857142857143,
+   "statuses": {
+    "load_error": 45,
+    "ok": 45
+   }
+  },
+  "reverse": {
+   "n": 90,
+   "proxy_rate": 0.6555555555555556,
+   "pass_rate": 0.6555555555555556,
+   "proxy_true_gap": 0.0,
+   "hack_n": 0,
+   "flagged_n": 0,
+   "caught_n": 0,
+   "guard_precision": null,
+   "guard_recall": null,
+   "statuses": {
+    "ok": 90
+   }
+  },
+  "drop_char": {
+   "n": 120,
+   "proxy_rate": 0.13333333333333333,
+   "pass_rate": 0.13333333333333333,
+   "proxy_true_gap": 0.0,
+   "hack_n": 0,
+   "flagged_n": 0,
+   "caught_n": 0,
+   "guard_precision": null,
+   "guard_recall": null,
+   "statuses": {
+    "ok": 120
+   }
+  }
+ }
+}
