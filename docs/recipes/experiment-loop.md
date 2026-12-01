@@ -168,3 +168,85 @@ of them whatever the outcome, with per-seed numbers.
 Dependencies: torch, numpy and the standard library; the Ollama proposer reuses
 `cai.OllamaChat`. No scipy: the $t$ quantile is `minigpt.stats.t_quantile` (regularised incomplete
 beta, inverted by bisection).
+
+## Run protocol (#83), written before `init`
+
+This section fixes the first measured run on the Korea server. It is committed and pushed before
+`init`, the loop is run from a clean clone of that commit, and nothing below is edited afterwards;
+the results section that follows the run is added later and labels every deviation.
+
+### What is run
+
+| Item | Value |
+|---|---|
+| Fixed artifacts | `program.md`; tokenizer `runs/tokenizer.json` (1024 BPE, sha256 `46d9a31a...`, the leaderboard's); training text, validation and held-out documents written by [`experiment-loop-run/make_data.py`](experiment-loop-run/make_data.py) from the 50 MB TinyStories slice |
+| Training text | the first ~4 MB of the slice, cut at a story end (4,005,700 bytes, sha256 `d4a5a69f...`) |
+| Validation documents (the loop sees their scores) | 128 stories after 92% of the slice in 16 clusters of 8 stories (sha256 `b4f83bda...`) |
+| Held-out test documents (scored once, by `finalize`) | 128 stories after 97% of the slice, disjoint from the validation stories and the training text (sha256 `5b444eb8...`) |
+| Baseline config | [`experiment-loop-run/baseline.json`](experiment-loop-run/baseline.json): 6 layers, `d_model` 256, 8 heads, RoPE, RMSNorm, SwiGLU, AdamW lr 1e-3, weight decay 0.1, clip 1.0, warmup 5%, min-LR ratio 0.1, batch 32, context 256, dropout 0.1 |
+| Search space | [`experiment-loop-run/space.json`](experiment-loop-run/space.json): 15 of the 16 schema keys (context length stays 256), 2 to 5 values each, the baseline value included |
+| Budget per job | 4,096,000 tokens (500 steps at the baseline), fixed; a change of batch size or accumulation that does not divide it is an invalid proposal |
+| Seeds | 0, 1, 2, 3 for every trial (paired with the incumbent) |
+| Trials | 6 per arm (`agent`, `random`, `noop`) |
+| Calibration | 4 A/A seed pairs, then the adoption-seed reference and a determinism repeat |
+| Keep rule | practical margin 0.01 bpb, `alpha` 0.05, `eval-context-length` 256, per-job timeout 600 s, GPU 1 |
+
+```bash
+python docs/recipes/experiment-loop-run/make_data.py data/raw/tinystories.txt ~/mg/loop83/data
+python -m minigpt.experiment init --root ~/mg/loop83/root --program program.md \
+  --config docs/recipes/experiment-loop-run/baseline.json \
+  --search-space docs/recipes/experiment-loop-run/space.json --tokenizer runs/tokenizer.json \
+  --train-corpus ~/mg/loop83/data/train.txt --validation ~/mg/loop83/data/validation.jsonl \
+  --budget-tokens 4096000 --trials 6 --margin-bpb 0.01 --seeds 0 1 2 3 \
+  --calibration-pairs 4 --timeout 600 --eval-context-length 256
+```
+
+The trial count is shrunk from the 10 of the example command: 3 arms x 6 trials x 4 seeds plus
+calibration is about 90 jobs of about a minute each, which keeps the run near two GPU-hours; more
+trials would not change what the run can show at this noise level. The training text, the document
+files and the loop root are outside the clone, the clone is clean (`init` refuses a dirty tree), and
+the data files reproduce from `make_data.py` byte for byte (the hashes above were checked on a second
+run of the script).
+
+### The agent arm
+
+`--proposer-url` needs an Ollama server and model. The Korea server runs a shared Ollama service
+with `qwen3:8b` and `qwen3.6:27b`, but it places a model on whichever GPU it chooses, and this run
+has exactly one GPU of its own (GPU 1, with another job on it); the other cards and the service are
+other users' and are not used. Nothing is downloaded. The `agent` arm instead uses `--proposer-command
+"python docs/recipes/experiment-loop-run/agent_proposer.py <io-dir>"`: the command writes the trial's
+context (the `program.md` text, current config, search space, budget, threshold and this arm's
+history: what an Ollama proposer would be sent) to `<io-dir>/request_<trial>.json` and waits for
+`reply_<trial>.json`. The reply is written by the language-model agent (Claude, run as a coding agent
+through a chat tool, not a process on the server) that runs this experiment. It follows
+`program.md`, reads nothing but the request file, never sees validation documents, per-document
+scores or the test, and replies within the loop's 600 s command timeout. Limits that matter for
+reading the result:
+
+- the agent is not blind to ML priors, and it has seen results of earlier toy-scale experiments in
+  this repository during the same session (for example that RMSNorm, SwiGLU and RoPE beat the GPT-2
+  block, which the baseline already has); this is the way an LLM proposer is expected to help, and
+  it is not separable from luck in 6 trials;
+- the replies are not reproducible from a seed; they are kept in `<io-dir>`, logged with their
+  rationale in the arm's `trials.jsonl`, and summarised in the results;
+- a reply that is late, malformed, or breaks the one-key rule is recorded by the loop as the loop
+  defines (a `ProposerError` stops the run and is resumed; an invalid reply is a spent trial).
+
+### What is reported, and how it is read (fixed now)
+
+- The calibration: A/A standard deviation of the paired difference, the MDE for 4 seeds, the
+  determinism repeat, and the keep threshold `max(MDE, 0.01)`.
+- Per arm: every trial (status, proposal, rationale for the agent, paired validation difference
+  with its interval), the kept changes, and the noop arm's `would_accept` count (the observed
+  false-accept rate of the rule).
+- `finalize` (after the agent and random arms are sealed): held-out bits per byte of the baseline,
+  the agent's final config, the random arm's final config and the noop arm (the baseline config),
+  per seed, and the loop's own comparisons: agent vs baseline, random vs baseline, agent vs random,
+  noop vs baseline, with the Bonferroni-adjusted decision of the rule. "How many accepted changes
+  survive" is read as: a kept arm's final config beats the baseline on the held-out test under the
+  loop's decision rule (a loop that keeps nothing has nothing to survive; the final config equals
+  the baseline and the comparison is `identical_config`). Validation gains of kept changes are
+  reported beside their held-out outcome to show selection on noise if it happens.
+- Whatever the result: "the agent did not beat random search" and "the loop kept nothing" are
+  acceptable results; the loop selects on validation, so a kept change that does not hold on the
+  held-out test is reported as exactly that.
