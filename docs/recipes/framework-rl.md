@@ -282,9 +282,12 @@ run remained afterwards.
    `\boxed{…}` scorer; the training reward varied (0.711, 0.883, 0.797).
 3. `actor/pg_loss` and `actor/grad_norm` were finite on every step; `grad_norm` was 0.068–0.077.
 4. `actor/kl_loss` was finite and positive after the first step (0.0033, 0.0068). It was
-   already 0.0052 at step 1, when the LoRA `B` matrices are still zero, so positive KL here is
-   not clean evidence that the adapter moved. [INFERENCE] The actor (fp32 weights, bf16
-   compute) and the reference pass differ numerically; this was not checked.
+   already 0.0052 at step 1, when the LoRA `B` matrices are still zero: each step is one
+   optimizer update, because the trainer's mini-batch (`ppo_mini_batch_size` 32 × `rollout.n` 8
+   = 256 samples, `ppo_epochs` 1; `verl/trainer/ppo/ray_trainer.py` `_update_actor`) is the
+   whole step's batch, so step 1's KL is computed before any update. Positive KL here is
+   therefore not clean evidence that the adapter moved. [INFERENCE] The actor (fp32 weights,
+   bf16 compute) and the reference pass differ numerically; this was not checked.
 5. Held-out 0.684 before and 0.684 after: **no measurable difference**, as expected from three
    steps (noise bound about 6 points).
 6. Met under the amendment: one process of ours on the trainer GPU, two on the rollout GPU, no
