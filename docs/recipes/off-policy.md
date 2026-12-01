@@ -148,7 +148,77 @@ same runs: the logged clip share, masked share, kl, realised lag and the mean re
 
 ## Results
 
-Not run yet. This page gets its table once the four-seed measurement exists.
+Run on the Korea server, GPU 1 (RTX 4090, shared with another user's job), 2026-12-02, from the
+protocol commit `148696e0c704b85568825f0bff5a187537b2519e` (the setup, the six cells, the band
+`(0.5, 2.0)` and the verdict rule above were not changed afterwards). 24 runs (6 cells x seeds 0 to
+3), all completed, none crashed, about 4.3 minutes each: 1.7 GPU-hours. One task, one base model, one
+band, 50 evaluation tasks per digit count. Per-run rows are in
+[`results/off-policy.jsonl`](results/off-policy.jsonl) (written by `off_policy_collect.py`).
+
+Final greedy accuracy after RL, seeds 0 to 3, `range_rule.py --min-gap 0.07`. Digit count 3 is the
+decision column; the base model (before RL) scores 0.68 / 0.62 / 0.30 at 1 / 2 / 3 digits.
+
+| Cell | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Range | Mean |
+|---|---|---|---|---|---|---|
+| `lag0`, 3 digits | 0.68 | 0.60 | 0.50 | 0.50 | 0.50-0.68 | 0.570 |
+| `lag2` | 0.42 | 0.38 | 0.50 | 0.38 | 0.38-0.50 | 0.420 |
+| `lag8` | 0.32 | 0.36 | 0.24 | 0.16 | 0.16-0.36 | 0.270 |
+| `lag2m` | 0.20 | 0.24 | 0.26 | 0.32 | 0.20-0.32 | 0.255 |
+| `lag8m` | 0.10 | 0.28 | 0.28 | 0.20 | 0.10-0.28 | 0.215 |
+| `clipH` | 0.56 | 0.50 | 0.60 | 0.56 | 0.50-0.60 | 0.555 |
+
+| Pre-registered pair (X vs Y) | 3 digits: gap, wider range, verdict | 2 digits | 1 digit | Mean X - Y (3 digits) |
+|---|---|---|---|---|
+| 1. `lag2` vs `lag0` | ranges overlap, 0.18: none | none | none | -0.150 |
+| 2. `lag8` vs `lag0` | 0.14, 0.20: none (gap too small) | none | none | -0.300 |
+| 3. `lag2m` vs `lag2` | 0.06, 0.12: none | none | none | -0.165 |
+| 4. `lag8m` vs `lag8` | ranges overlap, 0.20: none | none | none | -0.055 |
+| 5. `clipH` vs `lag0` | ranges overlap, 0.18: none | none | none | -0.015 |
+| 6. `clipH` vs `lag0`, entropy | ranges overlap, 0.0038: none | | | +0.0001 |
+
+"None" is "no measurable difference". Every verdict is none, so nothing is established. The
+direction is not noise-free: at lag 8 every seed is below its lag-0 seed in the 3-digit column
+(-0.36, -0.24, -0.26, -0.34) and the ranges do not overlap (0.16 to 0.36 against 0.50 to 0.68); the
+rule still says no, because the gap 0.14 is smaller than the wider range 0.20, which the lag-0 spread
+(0.50 to 0.68, from seed 0 at 0.68) drives. At 1 and 2 digits (ceiling and near ceiling) the
+accuracy means are 0.98 / 0.875 (lag 0), 0.935 / 0.72 (lag 2), 0.81 / 0.595 (lag 8), 0.855 / 0.615
+(lag 2 mask), 0.775 / 0.43 (lag 8 mask) and 0.975 / 0.86 (clip-higher).
+
+Descriptive, from the same runs (means over seeds; clip, masked, kl and lag over all 200 steps,
+reward and entropy over steps 100 to 199):
+
+| Cell | Reward | Clip share | Masked share | KL | Realised lag | Entropy (nats) |
+|---|---|---|---|---|---|---|
+| `lag0` | 0.611 | 0.0071 | 0 | 0.030 | 0 | 0.0424 |
+| `lag2` | 0.540 | 0.0217 | 0 | 0.032 | 1.99 | 0.0487 |
+| `lag8` | 0.406 | 0.0402 | 0 | 0.108 | 7.82 | 0.0620 |
+| `lag2m` | 0.500 | 0.0254 | 0.0086 | 0.159 | 1.99 | 0.0497 |
+| `lag8m` | 0.410 | 0.0458 | 0.0238 | 3,964.6 | 7.82 | 0.0584 |
+| `clipH` | 0.612 | 0.0064 | 0 | 0.030 | 0 | 0.0426 |
+
+- Staleness lowers the logged reward and raises the entropy: the mean reward falls from 0.611
+  (lag 0) to 0.406 (lag 8) and the mean entropy rises from 0.042 to 0.062 (the entropy seed ranges,
+  0.0417 to 0.0433 against 0.0591 to 0.0634, do not overlap; this pair was not pre-registered, so
+  it is descriptive).
+- Clip-higher at lag 0 changed nothing measurable: the clip share is 0.64% against 0.71%, entropy
+  0.0426 against 0.0424, accuracy 0.555 against 0.570. [INFERENCE] At lag 0 the ratio rarely leaves
+  `[0.8, 1.2]` (0.7% of tokens), so widening the upper bound to 1.28 has almost nothing to act on;
+  this run does not test clip-higher where the clip share is high.
+- The mask did not help at lag 2 or 8: the means are lower than the same lag without it in the
+  3-digit column (0.255 against 0.420, 0.215 against 0.270), and the realised masked share is 0.9% and
+  2.4% of tokens. It also coincides with a runaway logged KL: at lag 8 with the mask the per-seed mean
+  KL is 35.6, 6,838, 2.9 and 8,982 (maximum single-step KL 6,135, 1.3 million, 165 and 1.8 million)
+  against 0.05 to 0.23 without it, and the lag-2 mask cells have 0.07 to 0.36. [INFERENCE] A masked
+  token loses its KL term together with its policy term (section "Ratio band"), so the tokens whose
+  ratio has left the band are exactly the ones the reference no longer holds back; this run did not
+  test that explanation (no cell masks only the policy term). The mask band was not tuned.
+- Realised lag is 1.99 and 7.82, not 2 and 8, because the first steps use the oldest state
+  available (as defined above).
+
+Limits. One task and base model, four seeds, n = 50 per digit count (the accuracy resolution is
+about 0.07), 200 steps at `--mu 4`; no cell of lag 0 with a mask, no lags 1 or 4, one mask band, one
+clip-higher value. The two pairs closest to the rule at lag 8 are weak evidence of harm from stale
+rollouts, not a finding.
 
 ## Not checked
 
