@@ -21,6 +21,7 @@ changes stochastic training semantics; it must not be called exact resume.
 Use one process per selected GPU and at most one of our processes on each GPU. Record other GPU
 users and the hardware in the manifest. Compare 1 and 2 devices at an unchanged global batch;
 4-device timing waits until all four devices can be used without crowding other jobs.
+The 1 versus 2 GPU measurement is in [ddp-scaling.md](ddp-scaling.md).
 
 For each measured configuration, report training-only tokens/second, wall time, peak CUDA memory
 and the approximate FLOPs/token model. Exclude compilation from steady-state throughput and report
@@ -60,7 +61,7 @@ valid across different text hashes, boundary conventions or comparison budgets.
 The existing GPT-2-block and modern-block results remain in [chat-model.md](chat-model.md).
 They cannot become new fixed-text bits-per-byte measurements by multiplying their rounded loss
 with an approximate token/byte ratio. Seed rows added to the leaderboard must come from scoring
-retained checkpoints or an explicitly labelled new run.
+retained checkpoints or an explicitly labelled new run. The first rows are in [../leaderboard.md](../leaderboard.md).
 
 ## Data hygiene
 

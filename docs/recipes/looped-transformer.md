@@ -96,8 +96,10 @@ The server rebooted once during the run: `continued-flops` seed 13 was killed pa
 from the start; no other run was affected. Final-step models; the ledger was written by
 `minigpt score-text` and the table and verdicts by `docs/recipes/range_rule.py`.
 
-Bits per byte on the held-out text (2,463,987 bytes, sha256 `71863e59...`, 1,041,963 tokens),
-lower is better. The base alone scores 0.8316 (one model, not a seed range).
+Bits per byte on the held-out text (2,463,987 bytes, sha256 `71863e59...`, 1,041,963 tokens; not
+the text of the [leaderboard](../leaderboard.md), so these numbers do not rank against its rows),
+lower is better. The 17 rows are in [`leaderboard/ledger.jsonl`](../leaderboard/ledger.jsonl) as
+`loop73-*` arms, with their own text hash. The base alone scores 0.8316 (one model, not a seed range).
 
 | Arm | Seed 10 | Seed 11 | Seed 12 | Seed 13 | Range | Mean |
 |---|---|---|---|---|---|---|
