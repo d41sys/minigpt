@@ -67,8 +67,14 @@ def main() -> None:
             "tokens_per_second": paired_values(ledger, a, chosen[a], "tokens_per_second"),
             "cuda_peak_bytes": paired_values(ledger, a, chosen[a], "cuda_peak_bytes"),
             "flops_per_token": next(r["flops_per_token"] for r in rows if r["arm"] == a),
-            "moe_max_over_mean": paired_values(ledger, a, chosen[a], "moe_max_over_mean"),
-            "moe_starved": paired_values(ledger, a, chosen[a], "moe_starved"),
+            **(
+                {
+                    k: paired_values(ledger, a, chosen[a], k)
+                    for k in ("moe_max_over_mean", "moe_starved")
+                }
+                if a == "moe"
+                else {}
+            ),
         }
         for a in ARMS
     }
