@@ -170,6 +170,13 @@ Only these differ from attempt 7 (launcher `attempt8.sh`, scorer `boxed_gsm8k.py
 - Item 5 noise bound is unchanged (about 6 points at 256 prompts); with a starting score near
   0.7, a change smaller than that is "no measurable difference".
 
+### Attempt 9 change (written 2026-12-01, before the run; owner-approved, one bounded run)
+
+Everything as in attempt 8, plus
+`actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=1300` so the fp32
+tied embedding (1,245 MB) fits one sync bucket. Launcher `attempt9.sh`; verdict rule, scorer,
+GPU checks and the 30-minute cap are unchanged.
+
 ## Attempts (measured)
 
 Logs: `runs/logs/framework/`. Attempts 1–6 ran `verl.experimental.one_step_off_policy.main_ppo`
