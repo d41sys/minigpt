@@ -1,10 +1,10 @@
 # One GRPO run on verl (Qwen3-1.7B, GSM8K)
 
 Issue #81. Postings name verl, slime and Megatron. This page records the install of a named RL
-framework, six attempts at one short GRPO run, and why none finished. **Status: framework
-acceptance is not complete**: rollout and weight sync worked, no optimizer step ran, and the
-layout needs two CUDA processes on one GPU. It would have been a functional check, not a
-capability claim: three optimizer steps, one seed.
+framework, seven attempts at one short GRPO run, and why none finished. **Status: framework
+acceptance is not complete**: rollout and weight sync worked, no optimizer step ran (attempt 7
+crashed in the first backward pass), and the layout needs two CUDA processes on one GPU. It
+would have been a functional check, not a capability claim: three optimizer steps, one seed.
 
 Everything ran on the Korea server (RTX 4090 x4, driver 535.171.04 = CUDA 12.2, shared with other
 users), never on a laptop. Status of each section is marked: **measured** (a run happened and the
@@ -154,8 +154,8 @@ before a retry (retries are listed, not hidden).
 
 ## Attempts (measured)
 
-Logs: `runs/logs/framework/`. Every attempt ran `verl.experimental.one_step_off_policy.main_ppo`
-on GPUs 0 and 1 with the settings above except where noted.
+Logs: `runs/logs/framework/`. Attempts 1–6 ran `verl.experimental.one_step_off_policy.main_ppo`
+on GPUs 0 and 1 with the settings above except where noted; attempt 7 is described below.
 
 | # | Change from the previous attempt | What happened |
 |---|---|---|
@@ -174,18 +174,38 @@ all exited; none needed SIGKILL. A check afterwards found no remaining process o
 memory back to the other users' jobs only (12,415 MiB and 12,005 MiB on GPUs 0 and 1). No `ray
 stop`, no `pkill`.
 
+Attempt 7 (2026-12-01, the one bounded run approved under amended rule 6; launcher
+`attempt7.sh`, logs in `attempt7/`). Same config as attempt 6. The launcher waited for two GPUs
+with no `dtgssm` or minigpt job and at least 12 GB free, picked GPUs 1 and 2 and started at
+21:25:49 KST; the run exited with code 1 at 21:29:51.
+
+- Validation before training and the first rollout completed; the first actor update crashed in
+  the FSDP2 backward pass: `RuntimeError: attempting to assign a gradient with dtype
+  'c10::BFloat16' to a tensor with dtype 'float'` (`_fsdp_collectives.py`, `foreach_reduce`).
+  No optimizer step ran. [INFERENCE] `actor.fsdp_config.model_dtype=bf16` with LoRA leaves
+  bf16 reduced gradients for fp32 sharded parameters; this was not tested.
+- Process layout (8 samples, 30 s apart): trainer GPU 1 held one process of ours (`WorkerDict`,
+  up to 10,906 MiB); rollout GPU 2 held two (566 MiB and up to 7,168 MiB). No other GPU held a
+  process of this run, and none remained afterwards (`gpu_after.txt`).
+- **Rule 6 was not met.** A `dtgssm` job (pid 472228, 11.6 GB) started on GPU 1 at 21:25:46,
+  3 seconds before launch and after the launcher's last check, so the trainer GPU was shared.
+- The validation generations were dumped this time (`val_gen`, not copied to the repo). The
+  strict scorer gave 1 of 256 again. Post hoc: 151 of 256 outputs contain no `####`; the model
+  answers in `\boxed{…}`. Taking the last `\boxed{…}` with commas removed, 183 of 256 (0.715)
+  match the ground truth exactly. This lenient count was not part of the protocol.
+
 ## Results
 
 **Framework acceptance is not complete.** Verdict rule items 1 to 4 were not reached: no optimizer
 step ran in any attempt, so there is no `grad_norm`, `kl_loss`, reward curve or after-training
-score. Item 6 fails by observation (two of our processes on the rollout GPU).
+score. Item 6 fails in every attempt: before the amendment by two of our processes on the
+rollout GPU, and in attempt 7 because a `dtgssm` job shared the trainer GPU.
 
-Measured, attempt 5 only: held-out score before training `val-core/openai/gsm8k/acc/mean@1` =
-0.0039 (1 of 256 prompts, greedy, strict `####` scorer). This number is **not trusted**: it is far
-below what the model's non-thinking mode should reach on GSM8K, the generations were not dumped in
-that attempt, and the cause is not established. [INFERENCE] The strict scorer wants `#### <number>`
-after the last text, and the model may answer in another format; reading the dumped generations
-from the next attempt would settle this.
+Held-out score before training, strict `####` scorer: 0.0039 (1 of 256 prompts, greedy) in
+attempts 5 and 7. The attempt-7 generations show why: the model answers in `\boxed{…}` or in
+forms like `#### **Answer: 12 gallons**`, which the strict scorer does not accept (see attempt 7
+above). A GRPO run with this reward would start from almost no reward signal; the prompt or the
+scorer must change first.
 
 ## Can slime do trainer on GPU 0 and one SGLang worker on GPU 1 with no separate receiver?
 
@@ -221,11 +241,10 @@ Apache-2.0); nothing was installed or run.
 The framework is installed and verified to start, load Qwen3-1.7B, run real vLLM rollouts under
 verl's own trainer with a real GSM8K reward, and sync weights over NCCL. What is missing is a
 completed optimizer step, and a layout that satisfies one CUDA process per GPU does not exist for
-verl 0.7.1 or, on this hardware, for slime. Two ways forward, both needing the repo owner's
-decision:
-
-1. Allow two CUDA processes on the rollout GPU (the vLLM worker and the NCCL receiver) for one
-   bounded run, on GPUs that are not shared with the `dtgssm` jobs.
-2. Run on a machine with CUDA 13 drivers or Docker access and the unmodified slime or verl `main` images.
+verl 0.7.1 or, on this hardware, for slime. The one approved bounded run (attempt 7) crashed
+at the first backward pass. A further attempt needs the repo owner's approval and two changes:
+the bf16 gradient fix and a reward that accepts the model's answer format (or a prompt asking
+for `####`). The other way forward is a machine with CUDA 13 drivers or Docker access and the
+unmodified slime or verl `main` images.
 
 Disk: `~/mg/framework-env` 3.2 GB, model cache 3.9 GB, verl checkout 12 MB, data 8 MB.
