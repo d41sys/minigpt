@@ -943,6 +943,8 @@ class GPTModel(nn.Module):
         top_k: int | None = None,
         eos_token_id: int | None = None,
         use_cache: bool = True,
+        *,
+        generator: torch.Generator | None = None,
     ) -> torch.Tensor:
         """Autoregressively generate next tokens given a conditioning prompt.
 
@@ -981,7 +983,11 @@ class GPTModel(nn.Module):
                     v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
                     logits = logits.masked_fill(logits < v[:, [-1]], float("-inf"))
                 probs = F.softmax(logits, dim=-1)
-                next_token = torch.multinomial(probs, num_samples=1)
+                if generator is not None:
+                    probs = probs.to(generator.device)
+                next_token = torch.multinomial(probs, num_samples=1, generator=generator).to(
+                    idx.device
+                )
 
             idx = torch.cat((idx, next_token), dim=1)
             if eos_token_id is not None and (next_token == eos_token_id).all():

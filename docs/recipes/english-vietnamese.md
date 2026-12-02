@@ -78,10 +78,47 @@ mixture fractions, tokenizer metrics and artifact checksums. Every seed has a ma
 best/latest checkpoints and fixed-text EN/VI scores. `summary.json` includes all seed
 deltas and the precommitted range-rule verdict, separately per language.
 
+The best checkpoint (`ckpt.pt`) uses the same fixed validation subset for every arm and seed:
+equal numbers of nonoverlapping English and Vietnamese windows, spread across each split and
+capped at 20 batches total. If one split is shorter, both contribute the shorter count.
+
 Re-running the identical command reuses verified prepared artifacts and completed seed
 results, and resumes an interrupted seed from `last.pt`. Changed source commit, data or
 settings require a new output directory. An unrelated nonempty output directory is rejected.
 Do not inspect test scores to change the protocol or tune a follow-up on that same test.
+
+### Validate a checkpoint without retraining
+
+Every new seed result includes separate English and Vietnamese validation bits per byte
+and four fixed prompts decoded both greedily and with fixed-seed top-k sampling. The same
+report can be generated from an existing run, using its own tokenizer:
+
+```bash
+uv run python -m minigpt.bilingual_eval --run-dir runs/en-vi \
+  --checkpoint runs/en-vi/mixed.s0/last.pt --device cuda
+```
+
+The command writes JSON to stdout and never reads the test split. Each sample records the
+continuation, whether it stopped at EOS, and the fraction of generated token trigrams that
+repeat an earlier trigram. Check readability in both languages: lower repetition alone does
+not establish coherence. Use validation, not test scores, to choose training or decoding changes.
+
+### Training-budget comparison
+
+Compare 3,000 and 6,000 steps under balanced checkpoint selection. Train both data arms
+at both budgets from scratch on the same prepared corpus, with paired seeds 0–3. Keep the
+architecture, tokenizer, learning rate, batch size and precision fixed. Cosine decay spans
+the requested steps, so the comparison changes the schedule as well as total tokens.
+
+Use the final checkpoint and report validation bits per byte by arm, language and seed.
+Call the longer budget better only when its range is below the shorter range and the
+gap exceeds the wider range. Do not use the already-inspected test split to pick a budget.
+
+For each longer-budget seed, also compare the balanced validation-selected `ckpt.pt` with
+`last.pt`. Report validation bits per byte, EOS rate and mean repeated-trigram fraction
+separately by language and decoding mode. Read the fixed continuations in both languages:
+does the text sustain a topic and complete intelligible sentences, or merely avoid loops?
+These four reused prompts are qualitative diagnostics, not a held-out capability benchmark.
 
 Acquisition on 2026-11-30, before quality and contamination filtering:
 
@@ -99,6 +136,10 @@ Source commit `e24cec7`, 3000 steps, batch 32 × 256 tokens, bf16, 5,328,896 par
 0–3, one RTX 4090. Scores are test-set bits per byte of the final-step model (`last.pt`);
 lower is better. In the mixed arm's training ids, English is 84.9% of tokens (6,325,527 of
 7,454,519, excluding end-of-text).
+
+In this historical run, `ckpt.pt` selection covered only English: the first 20 batches from the
+concatenated validation stream ended before the Vietnamese split. The scores below use `last.pt`,
+not `ckpt.pt`, and are unchanged.
 
 | Seed | English arm, EN | Mixed arm, EN | Δ EN | English arm, VI | Mixed arm, VI | Δ VI |
 |---|---|---|---|---|---|---|
