@@ -103,6 +103,23 @@ continuation, whether it stopped at EOS, and the fraction of generated token tri
 repeat an earlier trigram. Check readability in both languages: lower repetition alone does
 not establish coherence. Use validation, not test scores, to choose training or decoding changes.
 
+### Training-budget comparison
+
+Compare 3,000 and 6,000 steps under balanced checkpoint selection. Train both data arms
+at both budgets from scratch on the same prepared corpus, with paired seeds 0–3. Keep the
+architecture, tokenizer, learning rate, batch size and precision fixed. Cosine decay spans
+the requested steps, so the comparison changes the schedule as well as total tokens.
+
+Use the final checkpoint and report validation bits per byte by arm, language and seed.
+Call the longer budget better only when its range is below the shorter range and the
+gap exceeds the wider range. Do not use the already-inspected test split to pick a budget.
+
+For each longer-budget seed, also compare the balanced validation-selected `ckpt.pt` with
+`last.pt`. Report validation bits per byte, EOS rate and mean repeated-trigram fraction
+separately by language and decoding mode. Read the fixed continuations in both languages:
+does the text sustain a topic and complete intelligible sentences, or merely avoid loops?
+These four reused prompts are qualitative diagnostics, not a held-out capability benchmark.
+
 Acquisition on 2026-11-30, before quality and contamination filtering:
 
 | Language | Train documents | Validation | Test | Train text, decimal MB |
