@@ -12,15 +12,19 @@ from typing import Any
 
 import numpy as np
 import torch
+from torch.utils.data import ConcatDataset, DataLoader, Subset
 
 from minigpt.bilingual import load_texts, mix_documents, tokenizer_report
+from minigpt.bilingual_eval import validate_model
 from minigpt.bpe import BPETokenizer
-from minigpt.data import create_dataloader, tokenize_cached
+from minigpt.data import SlidingWindowDataset, create_dataloader, tokenize_cached
 from minigpt.hygiene import CleanConfig, clean_jsonl
 from minigpt.leaderboard import git_commit, score_text
 from minigpt.manifest import build_manifest, file_sha256, write_manifest
 from minigpt.model import GPTConfig, GPTModel, count_parameters
 from minigpt.train import get_device, load_model, train
+
+_SELECTION_BATCHES = 20
 
 
 def _document_file(path: Path, texts: list[str]) -> None:
@@ -109,6 +113,19 @@ def prepare_training(
     return metadata
 
 
+def _selection_loader(
+    out: Path, context: int, batch_size: int
+) -> DataLoader[tuple[torch.Tensor, torch.Tensor]]:
+    datasets = [
+        SlidingWindowDataset(np.load(out / f"{lang}.val.npy"), context) for lang in ("en", "vi")
+    ]
+    count = min(_SELECTION_BATCHES * batch_size // 2, *(len(ds) for ds in datasets))
+    if not count:
+        raise ValueError(f"each validation language needs at least {context + 1} tokens")
+    subsets = [Subset(ds, [i * len(ds) // count for i in range(count)]) for ds in datasets]
+    return DataLoader(ConcatDataset(subsets), batch_size=batch_size)
+
+
 def train_bilingual(
     data_dir: str | Path,
     run_dir: str | Path,
@@ -154,6 +171,7 @@ def train_bilingual(
         "learning_rate": learning_rate,
         "dtype": dtype,
         "tokenizer_bytes": tokenizer_bytes,
+        "checkpoint_selection": "balanced-windows-v1",
         "source_commit": git_commit(),
         "source_sha256": {name: file_sha256(path) for name, path in files.items()},
     }
@@ -174,7 +192,7 @@ def train_bilingual(
         lang: (out / f"{lang}.test.txt").read_bytes().decode("utf-8") for lang in ("en", "vi")
     }
     results: dict[str, Any] = {"prepared": prepared, "runs": []}
-    validation = np.concatenate([np.load(out / f"{lang}.val.npy") for lang in ("en", "vi")])
+    validation = _selection_loader(out, context, batch_size)
     for arm in ("english", "mixed"):
         ids = np.load(out / f"{arm}.ids.npy", mmap_mode="r")
         for seed in seeds:
@@ -205,11 +223,12 @@ def train_bilingual(
             metrics = train(
                 model,
                 create_dataloader(ids, context, batch_size, seed=seed),
-                create_dataloader(validation, context, batch_size, shuffle=False),
+                validation,
                 max_steps=steps,
                 warmup_steps=min(100, max(0, steps // 10)),
                 learning_rate=learning_rate,
                 eval_interval=max(1, min(100, steps)),
+                eval_batches=_SELECTION_BATCHES,
                 checkpoint_dir=directory,
                 device=device,
                 dtype=dtype,
@@ -227,6 +246,7 @@ def train_bilingual(
                 "seed": seed,
                 "parameters": count_parameters(final),
                 "training": metrics,
+                "validation": validate_model(final, tokenizer, out, device, batch_size),
                 "test": scores,
             }
             write_manifest(result_path, record)
