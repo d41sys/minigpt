@@ -1,0 +1,3026 @@
+[
+  {
+    "steps": 3000,
+    "arm": "english",
+    "seed": 0,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.927393471382478,
+        "nll": 1236757.0791015625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.786835741815552,
+        "nll": 7039564.691650391,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city.\nThe city of the city is the city of the city of the city, the city of the city, and the city of the city of the city.\nThe city is the city of the city of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6896551724137931
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the body to the case. After the time, the story I was sunkin, in the rod of the afternoon, the walls were roded. I had the times it was tough.\nThe mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of the lot of the lots of the lots of the lots of the lots of the lots of the lots of the lots of the lots of the lots of the lots of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8448275862068966
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " power it allows you to satisfy your page to benefit your client.\nDo you can a special or benefit of your customer services available on it and your networks or",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "kes, and the main maintaintains of the maintaintaining of the maintaintaining of the maintaintaining of the maintaintaining of the maintaintaining the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6896551724137931
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " clike Schmitter to Dietherdietry’s extremely taken to begin to a special internet.\nAviate of Mont Park\nNote: Thank you!\nO",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đề, and the market is a market of the market.\nThe market is a market of the market, the market is a marketplacement of the market.\nThe market is a marketplacement of the market.\n",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5862068965517242
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " quả quảủ câu đ đó được trước�®฀ฌ��๪���甅�����络����������",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "english",
+    "seed": 1,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.9244229621706592,
+        "nll": 1234850.982421875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.7259342814822984,
+        "nll": 6926351.497558594,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city.\nThe city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city.\nThe city of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8448275862068966
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the body to the case. After the time, the stock I was ready to taken up for the market.\nExecutive cause cause of Microsoft’s city is the most passion of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of the life of the life of the life of the life of the life of the life of the life of the life.\nThey have been a life of the life of the life of the life of the l",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7068965517241379
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " use the best focus in the side of the booking of the booking site.\nBad IDCICRYESEMEMATS OID STERY ALLMSANSIT",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.051724137931034475
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "���\nThe National Management of the National Management of the National Management of the National Management of the National Management of the National Management of the National Management of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7758620689655172
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "�||The Senate To Diet To Colling a benefit in the table in the United States of Channel's school's Press campaign.\n“The title campaign, air of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đề English ---------------------------------------------------------",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " điềuạt chịu experiences in sample, influence a beneflavour of the bravest market.\nEmpirements for the line of experience of its best service in the customers, design of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "english",
+    "seed": 2,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.9245457459919968,
+        "nll": 1234929.76953125,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.527371923208561,
+        "nll": 6557232.617919922,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city.\nThe city is a city of the city, and the city is a city of the city.\nThe city is a city of the city, and the city is the city of the city. The city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boys to the case. After the time, the story I was sundled by a celebrate. The bags.\nAs the rubberry of Parkins’s couple of the center",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’ve been aware of the friends and the friends.\nI’m aware of the friends and I’m going to be aware of the friends. I’m not going to be aware of the friends",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.4482758620689655
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " please not allow us.\nThat's about this time for every day. I get readed to you.\nIf you were going afternoon singlet. Well, My Well Illinoiso.\nI wasn't",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " 2020\nThe National Center of the National Center of the National Center of the National Center of the National Center of the University of the University of the University of the University of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7068965517241379
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the February Turkey Acture, the Manager of the U.S. in the United States of Chilliefs.\nAt the Occupational Conference with Newspects Red.\nThe mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " 2, 2013\nThe Biggest Biggest Biggest Biggest Biggest Biggest Biggest Biggest Biggest Biggest Biggest Big Biggest Big Big B",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8103448275862069
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " client is an easy to build angry with a stock building in the table in the riginal afternoon.\nMy site is a great time with a few years.\nMy building is the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.051724137931034475
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "english",
+    "seed": 3,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.946462539392592,
+        "nll": 1248993.1923828125,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.923688244249188,
+        "nll": 7293967.604736328,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": ".\nThey have been a lot of the city, and the city of the city, and the city of the city.\nThey have been a lot of the city, and the city of the city, and the city of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6724137931034483
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boy and to the things. After this time, the stock, it was just about you, but I had to give a little time to go.\nAt the rubber of the legs’s crucial levels, the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’ve been aware of the publication of the publication of the publication of the publication of the publication of the publication of the publication of the publication of the publication of the publication of the public",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8103448275862069
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’ve been focused to be failed in the past a benefit in the table.\nDr. Tombilka single is about 24 percent of the Party’s customer, airp",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "",
+        "generated_tokens": 0,
+        "ended_with_eos": true,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " does not have been an easy to remove in this time. There is a reasonable to taken out that is a new particular in the school. The line is demonstripted in the case.\n\"The mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó nh chịuễ và đó thêm ngheã thêm tiếp nh trướcách qua điệnã một trước tiếp quả sốừ một ngheạc quả˖ qua câu mộtỗi và nh quaại đóạcạc từ rất điềuạiạc điều nh điềuạc số điện viết gì đó trước câu mộtã câu một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "mixed",
+    "seed": 0,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.9680860292455558,
+        "nll": 1262868.41015625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.754895043497228,
+        "nll": 3262274.3704833984,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city of the city of the city.\nThe city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the c",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8448275862068966
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the blog and to the case. After the time of the story I was ready to taken his rigor, a since I was trying to see the rug on the brief of it and I was a passion of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a bigger, and we have a bigger.\nThey are a bigger, but we are not a bigger, but we are not a bigger.\nThey are a bigger, but we are not",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " please note that to the tries. After this time, we’re exempted to taken out there. I’ve been a bit of the wife, but then there is not a little title and tough.\nTheir f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số tiền bán hàng, các nhà hàng, các nhà hàng, các nhà hàng, các nhà hàng, các nhà hàng, các công ty hàng, các công ty hàng, các công ty hàng, các công ty hàng, công ty hàng, công ty hàng, công ty hàng, công",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số người ta cũng phải được tham khá nhấn công với vũ bước đó.\nNgay Hô Thường Hội Tuấn áo bại.\nCó rất nhiều vẻ với nhau và xuyên dựng cưới của các bác nhé của",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " có thể làm việc làm việc làm việc làm việc làm việc làm việc.\n- Tôi có thể làm việc làm việc làm việc làm việc làm việc.\n- Tôi có thể làm việc làm việc làm việc làm việc làm việc.\n- Tôi có thể làm việc làm việc cho tôi có thể",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7586206896551724
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " phải chỉ cách giải đình.\nXin một người đàn ông cũng thấy cho bước tiếp tải qua tối với anh đã phút trong trường.\nSau khi đó tôi là một củ với tôi. Chẳng định là những người ta cũng không có một ngày nữa.",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "mixed",
+    "seed": 1,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.967908916649904,
+        "nll": 1262754.76171875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.7546774379173324,
+        "nll": 3261869.8510742188,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city of the city.\nThe city is a city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the c",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7758620689655172
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the blog and to the things. After the time, the stock I was sundled by in the rigan games. The illustrative is about the rug-like with times it's prediction.\n“",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are a bit of the books of the books of the books of the books of the books of the books of the books of the books of the books of the books of the books of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8448275862068966
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " please note that to the tribitation.\nMerkin’s reviewed to you. Ask your books a search in the school of the Typecial Meritary Institutions, our links to the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số người dân, ông Nguyễn Văn Hội.\nĐó là một số người dân, ông Nguyễn Văn Hội, ông Nguyễn Văn Hội, ông Nguyễn Văn Văn Văn Văn Văn Văn Văn V",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số người ta không phải được thư. Anh thấy một bộ phản biên kết quả là một tùi hỏi:\nTừ vậy, chúng tôi phải trả lời khí củ với người khác nhau, cũng là những công cộng đồng nghiệp, còn phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc làm việc làm việc làm việc làm việc.\n- Để làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc.\n- Để làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7931034482758621
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", chỉ cách viết và suy thư luận, tôi không thể có thể tham gia tăng suy cơ sư để trả lời được trong tâm lý và làm tất cả.\nCó trình là một số điều hành động của những công ty cộng đồng nghiệp, các công ty",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "mixed",
+    "seed": 2,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.9771165176903867,
+        "nll": 1268663.0341796875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.7607313511066571,
+        "nll": 3273123.815185547,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": ".\nThe city of the city of the city of the city, the city of the city of the city of the city.\nThe city of the city of the city of the city of the city of the city of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7931034482758621
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the blog and to the case. After this time, the a book was the first place for the books and I had a general traditive. Well, Monday, I can’t customize the problem",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’re going to be a few days of the facts.\nThey’s a few days of the facts, we’re going to be a few days of the facts.\nThey’ve been a few days",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " please not only come in the media.\nThe only stage to benefit in the market at the popular games. The illustration is not a small-likee title and treatment, a mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số tiền của các công ty, và các công ty, và các công ty tư vấn đề nghiên cứu, và các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp, các doanh nghiệp",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số người ta không phải được thăm. Anh thấy một bộ vũ bước đó, là một tầng, các loại thuốc và được những áo bại.\nCó rất nhiều váy chấm dắt tiện.\nMột số các loại áo",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã được một cách tham gia đình thường.\nTrong khi đó, tôi có thể hiện ra một cách tham gia đình thường, bạn có thể hiện tại sao, bạn có thể hiện nay, bạn có thể hiện nay, bạn có thể hiện nay.\nTrong khi",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.39655172413793105
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", chỉ cách viết và được được thư luận của mình.\nBạn có bước đó, bạn đã tầng, các loại thuốc thì được những gì làm tất cả.\nCó rất nhiều với những lời trưởng đến những người bạn không được.\nCái mưu",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 3000,
+    "arm": "mixed",
+    "seed": 3,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.961092046489783,
+        "nll": 1258380.5576171875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.7523977286938468,
+        "nll": 3257631.9697265625,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the body to the case. After students who were a benefit of the tremech of market awards in the school of the Treachi Montrie. The city would be achieved of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of the life.\nThe life is a lot of the life, and the life of the life.\nThe life is a lot of the life, and the life of the life.\nThe life is a l",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6551724137931034
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’re not allowing the trail. All students who were a benefit of the tremechen and grown and a benefit of line, and other opened with tissue. That’s no f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.06896551724137934
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số người Việt Nam.\nTrong khi đó, người ta đã có thể hiện đại học sinh viên, người ta đã được biết rằng, nhưng không phải là một người ta không phải là một người ta không phải là người ta không phải là người ta.\nTôi khi đó,",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.27586206896551724
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số người ta không phải được thư. Anh ngôn cũng phải có biên dòng trì tùi, nên người ta phải được những áo bại.\nCó rất là một trong chuyển về những người tai tôn. Nhà mình có",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã được biết được biết được.\nTrong khi đó, tôi đã được biết được biết được biết, tôi đã được biết được biết được, tôi đã được biết được, tôi đã được biết được, tôi đã được biết được, tôi đã được, tôi đã được, tôi đã được,",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6896551724137931
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", họp báo đình được thư luận, nhấn công nghiên cứu biên cứu.\nNgười đã đi theo thời gian được sự được những gì làm gì về.\nCó rất là một trong chuyên nghiệp với những người khác nhau một phong, còn phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 0,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8003991456850987,
+        "nll": 1155268.201171875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.255787621359503,
+        "nll": 6052369.087402344,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city, the city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8448275862068966
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the body to the city. After all, the reason body sounds of the income, the gorgeous hardware of the line of these seisms of the times it came.\n\"They had",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of the fact that we have to be able to do with the fact that we have to do with the fact that we have to do with the fact that we have to do with the fact that we have to do with the fact that we have",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6724137931034483
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " purchased these skills into Australian venue.\nThe population of the population of the iconic tritiumphy is demonstriving by itself and treatment, in the f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.06896551724137934
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "ensive and the National Planning Research Center for the National Planning Center for the National Planning Center for the National Planning Center for the National Planning Center for",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6896551724137931
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " slippers and to the case. After all, there were a bigger risk of steering on top of the world in the world.\nAt the risk of the North American case, it would be no long",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì gì một gì gì gì gì gì một một một gì một gì gì một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8620689655172413
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " nay quả chịu một và đó từ gì một đó đề nh trước một qua dụ nay một bạn tiếp quả số điều một đã điều quả đã đó qua trong một điều và đó gì và đó gì một biết một điều gì trong điềuậu điều gì số và bạn gì đó trước gì các nhãy một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 0,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8025673793998376,
+        "nll": 1156659.4990234375,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.125536768967316,
+        "nll": 5810238.357666016,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City of the City",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boyfalls were told Africa's receiving a sundamental refrigerate. The bills will be affordable from Montgomery’s city.\n\"The mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a few days to the future of the future.\nThey have been a few days of the future.\nThey have been a few days of the future.\nThey have been a few days of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " pursue these skills. After all, there’s a few sundry, we’ve got a new afternoon single article on our grinting community. The city is soft, a mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " is a member of the most popular membership.\nThe main main main maintenance of the main maintenance of the maintenance of the maintenance of the maintenance of the maintenance",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5517241379310345
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the Frances in the Fields of Collaborative Impression for the Measured Law. The Application for the Treasured School Park – The River will be available in",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " articles, and the latest news, and the latest news, and the latest news are the most important to the latest news.\nThe latest news are the most important to the latest new",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5689655172413793
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the blog posts in the media, in the USC’s exemption to turn in the rigorous partnership.\nEven though, the rigorous adripts of the customers, their media",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.051724137931034475
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 1,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8020333935074617,
+        "nll": 1156316.8544921875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.5697404374874204,
+        "nll": 6635993.862792969,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city, the city of the city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8103448275862069
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the body to the city. After the time the received a sunbled “meteen” from a sunky single city, then demonstrial times it came up.\nTheir qual",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not sure that we are not aware of the best way to be aware of the best way to be aware of the best way to be aware of the best way to be aware of the best way to be aware of the best way",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7068965517241379
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " use the best vacuum to mitigate the label to benefit from the table.\nDigital Watch Zoosing for the Table 70\nWe are looking for a great couple of new products",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó nh chịu một và đó thêm gì một thêm tiếp nh trước điện qua điện chịu một bạn tiếp quả số tiếp một đãạc quả đã đó diễn trong một bạn và nh gìại đóạcảo từ rất điềuại trong điềuậu điềuạc số điện tiếp gì đó trước câu chịu nh câu một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó nh chịu một và đó thêm gì một thêm tiếp nh trước điện qua điện chịu một bạn tiếp quả số tiếp một đãạc quả đã đó diễn trong một bạn và nh gìại đóạcảo từ rất điềuại trong điềuậu điềuạc số điện tiếp gì đó trước câu chịu nh câu một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 1,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8147249120467412,
+        "nll": 1164460.6640625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.178462647993073,
+        "nll": 5908625.289306641,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city, the city of the city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8103448275862069
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the biblical in the matter of the Cabin’s extreme tremech.\nThe afternoon single is about 24 percent of the North American cities.\nThe profit",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of money to be a lot of time to be a lot of time.\nThey have been a lot of time to be a lot of time to be a lot of time.\nThey have been a lot of time to be",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6379310344827587
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " use the best known to the training to help us in the research.\nThe example of the data is available on our website.\nAll those are demonstrial times will be able to ensure that",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đóists are allowing the training to help students with the statements.\nAll part of the popular games are extremely written for me from Montgomery’s campus.\nThe mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó trong chịu một và đó thêm một� thêm đề artists and articles with a group of excellent innovation and artists. The artists sing for a line of experience of species including a customer, design of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 2,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8024372219746132,
+        "nll": 1156575.98046875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.3452331789623453,
+        "nll": 6218644.530029297,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the Francisco Diamond, and the Majority of the 1969 in the United States of Chillenges.\nAt the history of the President’s city will lead to their mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not sure to be aware of the past, but we are not sure to be aware of the past, but we are not sure that we are not sure that we are not sure that we are not sure that we are not sure",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6724137931034483
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’ve been focused on to our life.\nBelow is I’ve just enjoyed this popular article for a big true article on our Monday Park. The city is so far as well as",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đề, and the majority of the National Awards.\nThe National Awards is a majority of the National Awards.\nThe National Awards is awarded by the National Awards.\nThe",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5172413793103448
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó quảủ một và dụary). Diamel Williamson, California, Ballopin & Organization (MEFA) forms\nFrom Partners & Contrast, Partn",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đề, and the USA.\nThe USA is a majority of the USA and the USA and the USA.\nThe USA is a majority of the USA and the USA and the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6206896551724138
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đó quảủ một và dụ gì gì� đó đềage 5 x 9/2016: 8/1/2019 at 0/2018:00. The Red: Whites Towen Towen You Postson will be able to pass the f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 2,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8081263675252552,
+        "nll": 1160226.5537109375,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.0933371811336405,
+        "nll": 5750380.709472656,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city, and the city of the city of the city, and the city of the city, and the city of the city, and the city of the city, and the city of the city, and the city of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8620689655172413
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boys were the city. After all, the reasons I was the only thing I hadn't been on the history.\nM.M. Typically, I was able to come out of it, but it was",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’ve been able to be able to be a lot of time to be a lot of time to be a lot of time.\nI’m a lot of time to be a lot of time to be a lot of time to be a lot of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6379310344827587
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’ve been focused on to our AIL and the Manager for the history of our own rigorous afternoon. Whites, the idea of how we have been in the case.\nI’ve had",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " 7:00 p.m.\nHowever, the main main main main main main main main main main main main main main main main main main main main main main main",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7241379310344828
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the Human Research Research Today for Management Center for Comport\nDr. Tornto Research.\nAvailable at Montgeryllison and Research, Prin",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.051724137931034475
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đề, and the media media, and the media, and the media, and the media, and the media, and the media, and the media, and the media, and the media, and the media, and the media, and",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8620689655172413
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " range of an event to mitigate the UK’s benefits of the table in the rigorous afternoon.\nMy biggest rate of Nov. 114 and Red.\nThe mot",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 3,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.7994242456744851,
+        "nll": 1154642.6337890625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.0987828395320007,
+        "nll": 5760503.9541015625,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": ".\nThe city of the city is the city of the city.\nThe city of the city is the city of the city.\nThe city of the city is the city of the city.\nThe city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7931034482758621
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boy and switch into the front of the street of the history of the wooden were gorn and the boy.\nAs the history of the President’s city, it’s no f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.08620689655172409
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of popularity and popularity.\nAs we have a lot of popularity, we have a lot of popularity, and we have a lot of popularity. We have a lot of pop",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5517241379310345
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " use the best known to the case. All of these stimulations are for the excellent stimulation of this article. We don’t need to cause these examples where the tests and tests, but if you",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " she was a bit of a bit of a bit of a bit of bit of bites.\nThe bites of the bites of the bites of the bites of the bites of the bites of the bites",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6896551724137931
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " her husband to the case. After all, the received a sunbox, she wasn’t as a silicitary.\nAt the time when Montrie was in the case of her, she was ab",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " nay posting Science in the Dietitian University of the ICTV in Computer University of Europe and Application for the TV projects\nFrom Nov. 114, 2015-2011, C",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.03448275862068961
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "english",
+    "seed": 3,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.7983837411349242,
+        "nll": 1153974.9697265625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 3.033867580005966,
+        "nll": 5639829.280029297,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’s city’s city’s city’s city’s city.\n“I’m going to be aware of the city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6551724137931034
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boy and to the things. After all, the reasons I saw the struggle, the book was afraid of traditions about the history of the Houston. The title, was the f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’re going to be aware of the future.\nI’m going to be aware of the future. I’m going to be aware of the future. I’m going to be aware of the future.",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6379310344827587
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’re not allowing the training to help us to do with a benefit in the table.\nDr. Tombrika singer is a cause of the opening tourism.\nMr. Today’",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " as a single-degree in the middle of the middle of the middle of the middle of the middle of the middle of the middle of the middle of the",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7068965517241379
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " received an eventually satisfied in the Minnister Davis for the Mechanica Watch and Raven.\nAt the Olympic Parkway’s campaign, a mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một một",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9827586206896551
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " nay posting Science in the Dietitian University of the ICT in 1990. As a rock of new afternoon single article, there is nothing like this, it's pretty, a mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 0,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.819164886916374,
+        "nll": 1167309.677734375,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6443403149638354,
+        "nll": 3056757.887451172,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boy comes in the mattress.\nBelow the mouth suns of the battle, where the afternoon single is to cause a rice of flowers’s cruel.\nThe mouth",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure we are not sure that we are",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8620689655172413
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " pursued the skin to our community.\nBelow the extension of the Council of America and Chenka Fisher is a cause of Minnesota’s customers, a mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số lượng lớn nhất của mình.\nĐây là một số lượng lớn nhất của mình, bạn có thể là một số lượng lớn nhất của mình.\nĐây là một số lượng lớn nhất của bạn, bạn có thể là một số lượng lớn nhất của bạn.\nĐây là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.603448275862069
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " Nẵng và tỉnh Di Anh.\nBên tảng phong thủ thuế tốc độ Thường Hội Tuấn và Thường trợ hộ Tuộc với Mũi Nữ Tá.\nMột số người ta phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc, tôi có thể làm việc",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8275862068965517
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " phải thực hiện tại Việt Nam.\nXi tôi đã thấy một bộ phim, bạn đọc báo là một bộ phim, tôi chỉ có câu hỏi những câu hỏi: “Tôi là một cuốn phim và trả lời khá nhiều cuốn phim, còn phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.10344827586206895
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 0,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8191648990915712,
+        "nll": 1167309.685546875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.644340319166461,
+        "nll": 3056757.895263672,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boy comes in the mattress.\nBelow the mouth suns of the battle, where the afternoon single is to cause a rice of flowers’s cruel.\nThe mouth",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure that we are not sure we are not sure that we are",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8620689655172413
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " pursued the skin to our community.\nBelow the extension of the Council of America and Chenka Fisher is a cause of Minnesota’s customers, a mult",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số lượng lớn nhất của mình.\nĐây là một số lượng lớn nhất của mình, bạn có thể là một số lượng lớn nhất của mình.\nĐây là một số lượng lớn nhất của bạn, bạn có thể là một số lượng lớn nhất của bạn.\nĐây là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.603448275862069
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " Nẵng và tỉnh Di Anh.\nBên tảng phong thủ thuế tốc độ Thường Hội Tuấn và Thường trợ hộ Tuộc với Mũi Nữ Tá.\nMột số người ta phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc gì, tôi có thể làm việc, tôi có thể làm việc",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.8275862068965517
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " phải thực hiện tại Việt Nam.\nXi tôi đã thấy một bộ phim, bạn đọc báo là một bộ phim, tôi chỉ có câu hỏi những câu hỏi: “Tôi là một cuốn phim và trả lời khá nhiều cuốn phim, còn phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.10344827586206895
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 1,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.818367492151526,
+        "nll": 1166798.0107421875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6451847112772222,
+        "nll": 3058327.5838623047,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city.\nThe city of the city is the city of the city of the city of the city. The city is the city of the city of the city of the city. The city is the c",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " powerful facility.\n“If you are in the reason, I am reading to turn in the rigorous afternoon, it's a lot of demonstrial times it's tough. I wasn’",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not aware of the most popularity of the world.\nThey are not aware of the most popularity of the world.\nThey are not aware of the world.\nThey are not aware of the world.\n",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6724137931034483
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’re not allowing you to satisfy your punch benefits in the table.\nDr. Tufilt is a tritoring customer. You will have taken up your networks of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn v",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số lượng tử nước. Điều này có khoảng 2020, sau khi bước đó, là một tầng, ràng có thể được những áo bại.\nCó rất nhiều váy bán hàng, tiện công cộng đồng. Nhiều này có",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc gì.\n- Các bài viết về bài viết về bài viết của tôi.\n- Các bài viết của tôi, tôi có thể làm được bài viết về bài viết của tôi.\n- Các bài viết của tôi, tôi có thể làm bài viết của",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5344827586206897
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " ra nhiều người ta có được được tham khảo của ngôn với vũ biên kết quả là sự tôn trọng là các loại thuốc trong trường hợp và làm việc trợ trừ trừ cho các loại thuốc trượt tiện.\nMột số người có thể làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 1,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8183675210676198,
+        "nll": 1166798.029296875,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6451847175811605,
+        "nll": 3058327.5955810547,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " of the city of the city.\nThe city of the city is the city of the city of the city of the city. The city is the city of the city of the city of the city. The city is the c",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " powerful facility.\n“If you are in the reason, I am reading to turn in the rigorous afternoon, it's a lot of demonstrial times it's tough. I wasn’",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " are not aware of the most popularity of the world.\nThey are not aware of the most popularity of the world.\nThey are not aware of the world.\nThey are not aware of the world.\n",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.6724137931034483
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": "’re not allowing you to satisfy your punch benefits in the table.\nDr. Tufilt is a tritoring customer. You will have taken up your networks of",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn vốn v",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một số lượng tử nước. Điều này có khoảng 2020, sau khi bước đó, là một tầng, ràng có thể được những áo bại.\nCó rất nhiều váy bán hàng, tiện công cộng đồng. Nhiều này có",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc gì.\n- Các bài viết về bài viết về bài viết của tôi.\n- Các bài viết của tôi, tôi có thể làm được bài viết về bài viết của tôi.\n- Các bài viết của tôi, tôi có thể làm bài viết của",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5344827586206897
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " ra nhiều người ta có được được tham khảo của ngôn với vũ biên kết quả là sự tôn trọng là các loại thuốc trong trường hợp và làm việc trợ trừ trừ cho các loại thuốc trượt tiện.\nMột số người có thể làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 2,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8231599587687415,
+        "nll": 1169873.208984375,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6503389220609601,
+        "nll": 3067909.039916992,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": ", and the city of the city, the city of the city, and the city of the city.\nThe city of the city, the city of the city, the city of the city, and the city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boys to the case. After all, the reason boy was the only club, in his rode, a left in the single of the city, Minnesota’s city.\n\"The mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of a lot of money.\nI have a lot of money to be a lot of money, but I have a lot of money to be a lot of money. I have a lot of m",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5862068965517242
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " pull it allow us to get to. After all, there’s a few suns of the time, we could have to know. The article.\nAt the article of the People’s customers, we are ab",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số căn cứ, có thể là một số căn cứ, và các căn cứ, và các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một trong ngày 7 tháng. Tuy nhiên, tôi đã thấy một bộ phim bước và súng mà tôi đã đi vào giờ. Tôi thấy được những câu hỏi về tôi.\nCó rất nhiều lời nói với tôi và tôi là những câu chuyện đó.\nKhông thấy",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc.\nTrong khi đó, tôi có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " phải tự do chính quyền quyền.\nXin xúc này, với một tham gia tăng tải qua tải nghiện, người dân trong trường. Theo ông trò chuyện khí hòa với ông ấy, ông Transitation, một nền kinh doanh phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 2,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8231599633344404,
+        "nll": 1169873.2119140625,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6503389304662113,
+        "nll": 3067909.055541992,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": ", and the city of the city, the city of the city, and the city of the city.\nThe city of the city, the city of the city, the city of the city, and the city of the city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": ", the boys to the case. After all, the reason boy was the only club, in his rode, a left in the single of the city, Minnesota’s city.\n\"The mom",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have a lot of a lot of money.\nI have a lot of money to be a lot of money, but I have a lot of money to be a lot of money. I have a lot of m",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.5862068965517242
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " pull it allow us to get to. After all, there’s a few suns of the time, we could have to know. The article.\nAt the article of the People’s customers, we are ab",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.017241379310344862
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số căn cứ, có thể là một số căn cứ, và các căn cứ, và các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn cứ, các căn",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một trong ngày 7 tháng. Tuy nhiên, tôi đã thấy một bộ phim bước và súng mà tôi đã đi vào giờ. Tôi thấy được những câu hỏi về tôi.\nCó rất nhiều lời nói với tôi và tôi là những câu chuyện đó.\nKhông thấy",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc.\nTrong khi đó, tôi có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.7413793103448276
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " phải tự do chính quyền quyền.\nXin xúc này, với một tham gia tăng tải qua tải nghiện, người dân trong trường. Theo ông trò chuyện khí hòa với ông ấy, ông Transitation, một nền kinh doanh phải là",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 3,
+    "checkpoint": "last",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.818598324761625,
+        "nll": 1166946.1298828125,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.643339448138685,
+        "nll": 3054897.319091797,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " powerful facility.\n“I don’t have a reasonable extremely tremendousness of this afternoon,” she said. “So there is nothing I’m a couple of years in the f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be ab",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " recommend an easy management team that will receive the extension to the Council of America.\nExpressing a critical article.\nIn the New York and Red.\nThe Coun",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9655172413793104
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một trong bây giờ. Tuy nhiên, các cạnh điện thoại cho bước tiếp tải qua tải nghiện đã phong cách của những áo bọc của mình.\nNhưng lúc đó, khi đó là những người ta cũng không thể nào?\n“",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đã chỉ cần phải nói rằng.\nXin anh đã thấy một bộ phim bước tiếp theo cách này. Cô Thường Phim Tuấn và tôi phải trả lời khí hàm trong chối và cũng là những lời khí hàm các câu hỏi",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.06896551724137934
+      }
+    ]
+  },
+  {
+    "steps": 6000,
+    "arm": "mixed",
+    "seed": 3,
+    "checkpoint": "best",
+    "source": "0296190b5a99d491818d021b93e3d9c771f3e0d8",
+    "scores": {
+      "en": {
+        "bpb": 1.8185983369368224,
+        "nll": 1166946.1376953125,
+        "tokens": 354784,
+        "bytes": 925739,
+        "text_sha256": "51073bbe50128ff2e1e2ce7c2d1ae98e15a66b53abc019800246a9d7a5e0194f",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      },
+      "vi": {
+        "bpb": 1.6433394344801522,
+        "nll": 3054897.293701172,
+        "tokens": 737635,
+        "bytes": 2681908,
+        "text_sha256": "15f58b57fafb2f38210e1e64208dfff24729ad1c792ad47b9d317026a8c49b0e",
+        "context_length": 256,
+        "boundary": "nonoverlapping-eos-first-v1"
+      }
+    },
+    "max_new_tokens": 60,
+    "samples": [
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": "’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city’s city",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9310344827586207
+      },
+      {
+        "language": "en",
+        "prompt": "The history of the city",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " powerful facility.\n“I don’t have a reasonable extremely tremendousness of this afternoon,” she said. “So there is nothing I’m a couple of years in the f",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " have to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be able to be ab",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "en",
+        "prompt": "In this article, we",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " recommend an easy management team that will receive the extension to the Council of America.\nExpressing a critical article.\nIn the New York and Red.\nThe Coun",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " một số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số số",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9655172413793104
+      },
+      {
+        "language": "vi",
+        "prompt": "Hà Nội là",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " một trong bây giờ. Tuy nhiên, các cạnh điện thoại cho bước tiếp tải qua tải nghiện đã phong cách của những áo bọc của mình.\nNhưng lúc đó, khi đó là những người ta cũng không thể nào?\n“",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.0
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "greedy",
+        "temperature": 0.0,
+        "top_k": null,
+        "seed": null,
+        "continuation": " đã có thể làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm việc làm",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.9137931034482758
+      },
+      {
+        "language": "vi",
+        "prompt": "Trong bài viết này, chúng tôi",
+        "mode": "sampled",
+        "temperature": 0.8,
+        "top_k": 40,
+        "seed": 0,
+        "continuation": " đã chỉ cần phải nói rằng.\nXin anh đã thấy một bộ phim bước tiếp theo cách này. Cô Thường Phim Tuấn và tôi phải trả lời khí hàm trong chối và cũng là những lời khí hàm các câu hỏi",
+        "generated_tokens": 60,
+        "ended_with_eos": false,
+        "repeated_trigram_fraction": 0.06896551724137934
+      }
+    ]
+  }
+]
