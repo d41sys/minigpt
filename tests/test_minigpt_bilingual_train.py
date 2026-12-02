@@ -95,6 +95,13 @@ def test_real_mixed_model_differs_and_scores_exact_test_bytes(tmp_path: Path) ->
     )
     assert validation == result["runs"][1]["validation"]
     assert torch.equal(torch.get_rng_state(), state)
+    tokenizer = BPETokenizer.load(out / "tokenizer.json")
+    short = validate_model(mixed, tokenizer, out, torch.device("cpu"), 2, max_new_tokens=1)
+    assert any(not row["ended_with_eos"] for row in short["samples"])
+    for row in short["samples"]:
+        assert row["generated_tokens"] == int(not row["ended_with_eos"])
+    with pytest.raises(ValueError, match="max_new_tokens must be positive"):
+        validate_model(mixed, tokenizer, out, torch.device("cpu"), 2, max_new_tokens=0)
 
 
 @pytest.mark.parametrize(

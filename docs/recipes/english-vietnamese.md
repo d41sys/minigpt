@@ -102,6 +102,9 @@ The command writes JSON to stdout and never reads the test split. Each sample re
 continuation, whether it stopped at EOS, and the fraction of generated token trigrams that
 repeat an earlier trigram. Check readability in both languages: lower repetition alone does
 not establish coherence. Use validation, not test scores, to choose training or decoding changes.
+Use `--max-new-tokens 160` to inspect longer continuations (default: 60). If a sample
+reaches the token limit without EOS, generation was capped; whether it ends mid-sentence
+must be checked in the text.
 
 ### Training-budget comparison
 
