@@ -120,6 +120,49 @@ separately by language and decoding mode. Read the fixed continuations in both l
 does the text sustain a topic and complete intelligible sentences, or merely avoid loops?
 These four reused prompts are qualitative diagnostics, not a held-out capability benchmark.
 
+#### Results on Korea
+
+All 16 runs completed from `0296190`; protocol `b17432f` preceded training. The tokenizer
+and both arms' training-token arrays had identical hashes across budgets. The table shows
+the four final-checkpoint validation scores in seed order (0–3); lower is better.
+
+| Training arm / validation language | 3,000 steps (bits/byte) | 6,000 steps (bits/byte) | Gap / wider range | Verdict |
+|---|---|---|---|---|
+| English-only / EN | 1.9274, 1.9244, 1.9245, 1.9465 | 1.8004, 1.8020, 1.8024, 1.7994 | 0.1220 / 0.0220 | Longer is better |
+| English-only / VI | 3.7868, 3.7259, 3.5274, 3.9237 | 3.2558, 3.5697, 3.3452, 3.0988 | −0.0424 / 0.4710 | No measurable difference |
+| Mixed / EN | 1.9681, 1.9679, 1.9771, 1.9611 | 1.8192, 1.8184, 1.8232, 1.8186 | 0.1379 / 0.0160 | Longer is better |
+| Mixed / VI | 1.7549, 1.7547, 1.7607, 1.7524 | 1.6443, 1.6452, 1.6503, 1.6433 | 0.1021 / 0.0083 | Longer is better |
+
+Negative gap means the score ranges overlap. These are validation findings, not new held-out
+test claims.
+
+Repetition and mean validation bits per byte at 6,000 steps (eight continuations per
+language and decoding mode: two prompts × four seeds):
+
+| Training arm / validation language | Mean bits/byte best / final | Greedy repetition best / final | Sampled repetition best / final |
+|---|---|---|---|
+| English-only / EN | 1.8060 / 1.8011 | 72.4% / 74.8% | 0.9% / 3.0% |
+| English-only / VI | 3.1078 / 3.3174 | 79.5% / 79.1% | 1.5% / 1.9% |
+| Mixed / EN | 1.8198 / 1.8198 | 79.7% / 79.7% | 0.2% / 0.2% |
+| Mixed / VI | 1.6458 / 1.6458 | 78.0% / 78.0% | 2.6% / 2.6% |
+
+EOS rate was 0/8 in every 6,000-step group. The mixed arm selected the final checkpoint
+on all four seeds and generated identical best/final continuations. The English-only arm
+selected earlier checkpoints on all four seeds, but its sampled outputs still lost the
+topic and its Vietnamese prompts sometimes led into English.
+
+**Better prediction did not make the models reliable writers.** Mixed-model greedy
+Vietnamese repetition rose from 61.2% to 78.0% at the longer budget. Sampling broke most
+loops but did not make the text consistently intelligible. For example, at 6,000 steps
+seed 0 continued “Hà Nội là” with “Nẵng và tỉnh Di Anh.”, then switched to unrelated
+phrases. English outputs also drifted: the continuation of “The history of the city”
+included “the boy comes in the mattress.” The four prompts are not a fluency
+benchmark. A larger or cleaner corpus and a held-out prompt review would test a different
+hypothesis from repeating the same corpus for more steps.
+
+[Raw validation scores and continuations](samples/en-vi-budget-validation.json) contain all
+24 checkpoint reports.
+
 Acquisition on 2026-11-30, before quality and contamination filtering:
 
 | Language | Train documents | Validation | Test | Train text, decimal MB |
