@@ -36,8 +36,12 @@ def validate_model(
     run_dir: Path,
     device: torch.device,
     batch_size: int,
+    *,
+    max_new_tokens: int = _MAX_NEW_TOKENS,
 ) -> dict[str, Any]:
     """Score each validation language and diagnose free-running repetition on fixed prompts."""
+    if max_new_tokens < 1:
+        raise ValueError("max_new_tokens must be positive")
     if model.config.vocab_size != tokenizer.vocab_size:
         raise ValueError("checkpoint and tokenizer vocabulary sizes differ")
     scores = {}
@@ -58,7 +62,7 @@ def validate_model(
                 )
                 output = model.generate(
                     prefix,
-                    _MAX_NEW_TOKENS,
+                    max_new_tokens,
                     temperature=temperature,
                     top_k=top_k,
                     eos_token_id=tokenizer.eos_token_id,
@@ -82,7 +86,7 @@ def validate_model(
                         "repeated_trigram_fraction": _repeated_trigram_fraction(ids),
                     }
                 )
-    return {"scores": scores, "max_new_tokens": _MAX_NEW_TOKENS, "samples": samples}
+    return {"scores": scores, "max_new_tokens": max_new_tokens, "samples": samples}
 
 
 def main() -> None:
@@ -93,11 +97,14 @@ def main() -> None:
     parser.add_argument("--checkpoint", type=Path, required=True, help="checkpoint from that run")
     parser.add_argument("--device", choices=("cpu", "cuda", "mps"), default="cpu")
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--max-new-tokens", type=int, default=_MAX_NEW_TOKENS)
     args = parser.parse_args()
     device = torch.device(args.device)
     tokenizer = BPETokenizer.load(args.run_dir / "tokenizer.json")
     model = load_model(args.checkpoint, device=device)
-    report = validate_model(model, tokenizer, args.run_dir, device, args.batch_size)
+    report = validate_model(
+        model, tokenizer, args.run_dir, device, args.batch_size, max_new_tokens=args.max_new_tokens
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
