@@ -1,0 +1,18 @@
+{
+  "learning_rate": 0.001,
+  "weight_decay": 0.1,
+  "grad_clip": 1.0,
+  "warmup_frac": 0.05,
+  "min_lr_ratio": 0.1,
+  "optim": "adamw",
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "context_length": 256,
+  "d_model": 256,
+  "num_layers": 6,
+  "num_heads": 8,
+  "dropout": 0.1,
+  "pos_encoding": "rope",
+  "norm": "rmsnorm",
+  "mlp_type": "swiglu"
+}

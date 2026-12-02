@@ -1,0 +1,53 @@
+{
+ "spec_sha256": "0f20f92c85d99fae92b1350ac8049084821a664dae95de39f42740404ab7fe21",
+ "device": "cuda",
+ "pairs": [
+  [
+   10000,
+   10001
+  ],
+  [
+   10002,
+   10003
+  ],
+  [
+   10004,
+   10005
+  ],
+  [
+   10006,
+   10007
+  ]
+ ],
+ "a_bpb": [
+  1.2629434677633702,
+  1.2581290713021995,
+  1.267026626723886,
+  1.2592177147742973
+ ],
+ "b_bpb": [
+  1.2631976535942173,
+  1.2580385077752765,
+  1.258653267528729,
+  1.2605408154319346
+ ],
+ "aa_delta_mean": -0.0017216590583989388,
+ "aa_delta_mean_se": 0.002237560280322196,
+ "aa_delta_sd": 0.004475120560644392,
+ "adoption_seeds": 4,
+ "adoption_se_null": 0.002237560280322196,
+ "mde_adoption_bpb": 0.00626871531794646,
+ "same_seed_repeat_abs_delta": 2.531828968699301e-09,
+ "baseline_bpb": [
+  1.2701093349977535,
+  1.2599298850699965,
+  1.262004237653806,
+  1.2572939012675357
+ ],
+ "method": "A/A: baseline config at disjoint seed pairs; null SE of an S-seed mean delta is sd(pair differences) / sqrt(S); MDE = (1.96 + 0.84) * that, normal approximation",
+ "limits": [
+  "sd estimated from 4 pairs (3 degrees of freedom)",
+  "A/A pairs differ in seed, so this likely overstates same-seed paired noise [INFERENCE]",
+  "a zero same-seed repeat delta shows determinism, not an uncertainty estimate"
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "formal": true,
+ "created_at": "2026-12-01T23:08:22+00:00",
+ "source": {
+  "commit": "6289126467dbaad852e17cd73f64c4a3734ce151",
+  "dirty": false,
+  "code_sha256": "b5a6320284c05846bac4fc94a3f76e7a924c75ae8c6d1fb3f3a9213bb88d220a"
+ },
+ "files": {
+  "tokenizer": {
+   "path": "/home/tiendat/mg/measurejobskills/runs/tokenizer.json",
+   "sha256": "46d9a31a7dc5baad6194b9036e16dbc2d34f306902fccb207366fee70788c78f",
+   "bytes": 100779
+  },
+  "train_corpus": {
+   "path": "/home/tiendat/mg/loop83/data/train.txt",
+   "sha256": "d4a5a69f1f56b6764f7397a116a09526ca01d8beb984e40f7701d42f3534f318",
+   "bytes": 4005700
+  },
+  "validation": {
+   "path": "/home/tiendat/mg/loop83/data/validation.jsonl",
+   "sha256": "b4f83bda172f6e32bbd68f88c35f91fa3bea0dc01b9b3f708071fb64fd47e37c",
+   "bytes": 146753
+  },
+  "program": {
+   "path": "/home/tiendat/mg/loop83/root/program.md",
+   "sha256": "96fdb642e1e8637cbb4eed2e7cf7df12caaf018d73217cdf7a47bc736130a858",
+   "bytes": 2349
+  }
+ },
+ "baseline_config_sha256": "a3c67f47aa55ae74103db0c36501aeab2be83c7c9e462da31133b5d3cff9c966",
+ "budget": {
+  "tokens": 4096000,
+  "timeout_seconds": 600.0,
+  "eval_context_length": 256,
+  "eval_batch_size": 8,
+  "device": "auto",
+  "max_docs": 256,
+  "max_doc_bytes": 16384
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "calibration_pairs": 4,
+ "search_space": {
+  "learning_rate": [
+   0.0003,
+   0.0006,
+   0.001,
+   0.002,
+   0.004
+  ],
+  "weight_decay": [
+   0.0,
+   0.01,
+   0.1,
+   0.3
+  ],
+  "grad_clip": [
+   0.3,
+   0.5,
+   1.0,
+   2.0
+  ],
+  "warmup_frac": [
+   0.0,
+   0.02,
+   0.05,
+   0.1,
+   0.2
+  ],
+  "min_lr_ratio": [
+   0.0,
+   0.1,
+   0.3
+  ],
+  "optim": [
+   "adamw",
+   "muon"
+  ],
+  "batch_size": [
+   16,
+   32,
+   64
+  ],
+  "grad_accum_steps": [
+   1,
+   2
+  ],
+  "dropout": [
+   0.0,
+   0.05,
+   0.1,
+   0.2
+  ],
+  "pos_encoding": [
+   "learned",
+   "rope"
+  ],
+  "norm": [
+   "layernorm",
+   "rmsnorm"
+  ],
+  "mlp_type": [
+   "gelu",
+   "swiglu"
+  ],
+  "d_model": [
+   192,
+   256,
+   320
+  ],
+  "num_layers": [
+   4,
+   6,
+   8
+  ],
+  "num_heads": [
+   4,
+   8
+  ]
+ },
+ "n_trials": 6,
+ "alpha": 0.05,
+ "practical_margin_bpb": 0.01,
+ "spec_sha256": "0f20f92c85d99fae92b1350ac8049084821a664dae95de39f42740404ab7fe21"
+}
