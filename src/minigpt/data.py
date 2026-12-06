@@ -179,9 +179,51 @@ def create_dataloader(
     )
 
 
+class RandomWindowLoader:
+    """Fast random-offset batch loader: O(1) startup with vectorized slicing (no randperm).
+
+    Draws `batch_size` uniform offsets in `[0, len(ids) - context_length)` per yielded batch,
+    keeping `ids` in compact integer storage on CPU and casting only each batch to int64.
+    """
+
+    def __init__(
+        self,
+        ids: Sequence[int] | torch.Tensor,
+        context_length: int,
+        batch_size: int,
+        pin_memory: bool = False,
+    ) -> None:
+        if context_length < 1:
+            raise ValueError(f"context_length must be positive, got {context_length}")
+        if isinstance(ids, torch.Tensor):
+            self.ids = ids.cpu()
+        else:
+            self.ids = torch.tensor(ids, dtype=torch.long)
+        self.context_length = context_length
+        self.batch_size = batch_size
+        self.pin_memory = pin_memory
+        self.max_start = len(self.ids) - context_length
+        if self.max_start <= 0:
+            raise ValueError(
+                f"need more than context_length ({context_length}) tokens, got {len(self.ids)}"
+            )
+        self._offsets = torch.arange(context_length, dtype=torch.long)
+
+    def __iter__(self) -> Iterator[tuple[torch.Tensor, torch.Tensor]]:
+        while True:
+            starts = torch.randint(0, self.max_start, (self.batch_size,))
+            idx = starts[:, None] + self._offsets
+            x = self.ids[idx].to(dtype=torch.long)
+            y = self.ids[idx + 1].to(dtype=torch.long)
+            if self.pin_memory:
+                x = x.pin_memory()
+                y = y.pin_memory()
+            yield x, y
+
+
 class MixedLoader:
     """Training batches with `round(frac * batch_size)` windows from `replay_ids`, the rest from
-    `ids`. One pass over `ids` is one epoch.
+    `ids`. One pass over `ids` is one epoch (or infinite when `stride == 1`).
 
     shortcut: an epoch ends when the shorter source runs out, so `replay_ids` should be the larger
     corpus; upgrade if replay is ever smaller than the domain data.
@@ -189,18 +231,23 @@ class MixedLoader:
 
     def __init__(
         self,
-        ids: Sequence[int],
-        replay_ids: Sequence[int],
+        ids: Sequence[int] | torch.Tensor,
+        replay_ids: Sequence[int] | torch.Tensor,
         context_length: int,
         batch_size: int,
         frac: float,
         stride: int | None = None,
+        pin_memory: bool = False,
     ) -> None:
         if not 0.0 <= frac <= 1.0:
             raise ValueError(f"replay fraction must be in [0, 1], got {frac}")
         n_replay = round(frac * batch_size)
-        self.loaders = [
-            create_dataloader(src, context_length, n, stride=stride)
+        self.loaders: list[Any] = [
+            (
+                RandomWindowLoader(src, context_length, n, pin_memory=pin_memory)
+                if stride == 1
+                else create_dataloader(src, context_length, n, stride=stride)
+            )
             for src, n in ((ids, batch_size - n_replay), (replay_ids, n_replay))
             if n > 0
         ]

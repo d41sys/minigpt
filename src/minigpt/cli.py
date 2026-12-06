@@ -48,7 +48,14 @@ from minigpt.coding import (
     train_coding_grpo,
     train_coding_sft,
 )
-from minigpt.data import MixedLoader, create_dataloader, hf_rows, split_val_test, tokenize_cached
+from minigpt.data import (
+    MixedLoader,
+    RandomWindowLoader,
+    create_dataloader,
+    hf_rows,
+    split_val_test,
+    tokenize_cached,
+)
 from minigpt.dpo import (
     PreferenceDataset,
     PreferenceSample,
@@ -250,20 +257,27 @@ def shakespeare_splits(tokenizer: BPETokenizer) -> tuple[list[int], list[int]]:
     return ids[:n], ids[n:]
 
 
-def tinystories_splits(tokenizer: BPETokenizer) -> tuple[list[int], list[int]]:
+def tinystories_splits(tokenizer: BPETokenizer) -> tuple[Any, list[int]]:
     """Same 90/10 cut as tiny-Shakespeare; `<|endoftext|>` between stories is one token."""
-    ids = tokenizer.encode(download_tinystories().read_text(encoding="utf-8"), allow_special=True)
+    path = download_tinystories()
+    if path.stat().st_size > 1_000_000:
+        ids_arr = tokenize_cached(
+            tokenizer, path, path.with_suffix(f".v{tokenizer.vocab_size}.npy")
+        )
+        n = int(len(ids_arr) * 0.9)
+        return torch.from_numpy(ids_arr[:n].astype(np.int32)), ids_arr[n:].tolist()
+    ids = tokenizer.encode(path.read_text(encoding="utf-8"), allow_special=True)
     n = int(len(ids) * 0.9)
     return ids[:n], ids[n:]
 
 
 def chatmix_splits(tokenizer: BPETokenizer) -> tuple[torch.Tensor, list[int]]:
-    """90/10 cut of the cached chatmix tokens; training tokens stay a tensor (~10^8 ints)."""
+    """90/10 cut of the cached chatmix tokens; training tokens stay compact int32 (~10^8 ints)."""
     ids = tokenize_cached(
         tokenizer, RAW_DIR / "chatmix.txt", RAW_DIR / f"chatmix.v{tokenizer.vocab_size}.npy"
     )
     n = int(len(ids) * 0.9)
-    return torch.from_numpy(ids[:n].astype(np.int64)), ids[n:].tolist()
+    return torch.from_numpy(ids[:n].astype(np.int32)), ids[n:].tolist()
 
 
 CORPUS_NAMES = ("tinyshakespeare", "tinystories", "chatmix")
@@ -360,10 +374,16 @@ def cmd_train_tokenizer(args: argparse.Namespace) -> None:
 
 
 def half_losses(
-    model: GPTModel, halves: dict[str, Any], batch_size: int, device: torch.device
+    model: GPTModel,
+    halves: dict[str, Any],
+    batch_size: int,
+    device: torch.device,
+    bf16: bool = False,
+    max_batches: dict[str, int | None] | None = None,
 ) -> dict[str, list[float]]:
     """Per-window loss of every non-overlapping window of each token half (dropout off)."""
     model.to(device)
+    limits = max_batches or {}
     return {
         name: window_losses(
             model,
@@ -371,6 +391,8 @@ def half_losses(
                 ids, model.config.context_length, batch_size, shuffle=False, drop_last=False
             ),
             device,
+            max_batches=limits.get(name),
+            bf16=bf16,
         )
         for name, ids in halves.items()
     }
@@ -384,11 +406,13 @@ def format_half_losses(losses: dict[str, list[float]]) -> str:
     return "  ".join(parts)
 
 
-# GPTConfig fields exposed as `--kebab-case` flags (DeepSeek-V4 options, all off by default).
+# GPTConfig fields exposed as `--kebab-case` flags (modern + DeepSeek-V4 options, off by default).
 ARCH_FIELDS = (
     "norm",
     "mlp_type",
     "num_kv_heads",
+    "logit_cap",
+    "rope_theta",
     "n_experts",
     "n_shared_experts",
     "moe_top_k",
@@ -402,6 +426,8 @@ ARCH_FIELDS = (
     "moe_bias_rate",
     "moe_balance_alpha",
     "qk_norm",
+    "value_residual",
+    "x0_residual",
     "value_embeddings",
     "residual_scalars",
     "logit_softcap",
@@ -417,6 +443,8 @@ ARCH_FIELDS = (
     "ngram_buckets",
     "ngram_layer",
 )
+
+ARCH_BOOL_FLAGS = ("moe_dense_first",)
 
 
 class _Unset(int):
@@ -434,6 +462,7 @@ def add_arch_args(s: argparse.ArgumentParser) -> None:
             s.add_argument(flag, action=argparse.BooleanOptionalAction, default=default)
         else:
             s.add_argument(flag, type=type(default), default=default)
+    s.add_argument("--no-bias", action="store_false", dest="bias", default=True)
     s.add_argument("--d-ff", type=int, default=0, help="FFN width; 0 = 4 d_model (8/3 for swiglu)")
     s.add_argument("--moe-dense-first", action="store_true", help="keep layer 0 dense")
     s.add_argument(
@@ -471,8 +500,9 @@ def arch_kwargs(args: argparse.Namespace, bidirectional: bool = False) -> dict[s
         sys.exit("--no-causal builds a bidirectional model: only masked-diffusion training uses it")
     return {
         **{f: getattr(args, f) for f in ARCH_FIELDS},
+        **{f: getattr(args, f) for f in ARCH_BOOL_FLAGS},
+        "bias": args.bias,
         "d_ff": args.d_ff,
-        "moe_dense_first": args.moe_dense_first,
     }
 
 
@@ -540,6 +570,7 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         if cfg.n_experts:
             print(f"active params={count_parameters(model, active=True):,}")
     stride = 1 if args.sampling == "random" else None
+    pin = device.type == "cuda"
     replay_halves: dict[str, list[int]] = {}  # scored at the end; mixed into batches if frac > 0
     if args.replay_corpus:
         replay_train, replay_held = corpus_splits(args.replay_corpus, tok)
@@ -572,7 +603,17 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         write_manifest(Path("runs") / args.name / manifest_name, manifest)
     if args.replay_frac > 0:
         train_loader: Iterable[tuple[torch.Tensor, torch.Tensor]] = MixedLoader(
-            train_ids, replay_train, cfg.context_length, args.batch_size, args.replay_frac, stride
+            train_ids,
+            replay_train,
+            cfg.context_length,
+            args.batch_size,
+            args.replay_frac,
+            stride,
+            pin_memory=pin,
+        )
+    elif args.sampling == "random" and distributed.world_size() == 1 and resume is None:
+        train_loader = RandomWindowLoader(
+            train_ids, cfg.context_length, args.batch_size, pin_memory=pin
         )
     else:
         train_loader = create_dataloader(
@@ -588,27 +629,39 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
     val_loader = create_dataloader(
         val_ids, cfg.context_length, args.batch_size, shuffle=False, drop_last=False
     )
+    lr_schedule = "constant" if args.constant_lr else args.lr_schedule
+    warmup = (
+        args.warmup_steps
+        if args.warmup_steps >= 0
+        else (0 if lr_schedule == "constant" else max(1, args.steps // 20))
+    )
     t0 = time.perf_counter()
     res = train(
         model,
         train_loader,
         val_loader,
         max_steps=args.steps,
-        warmup_steps=0 if args.constant_lr else max(1, args.steps // 20),
+        warmup_steps=warmup,
         learning_rate=args.lr,
+        weight_decay=args.weight_decay,
+        grad_clip=args.grad_clip,
         eval_interval=args.eval_interval,
         checkpoint_dir=Path("runs") / args.name,
         device=device,
         grad_accum_steps=args.grad_accum,
         bf16=args.bf16,
         optim=args.optim,
-        min_lr_ratio=1.0 if args.constant_lr else 0.1,
+        min_lr_ratio=1.0 if lr_schedule == "constant" else args.min_lr_ratio,
         dtype=args.dtype,
         compile_model=args.compile,
         peak_flops=args.peak_tflops * 1e12 if args.peak_tflops else None,
         profile_trace=args.profile_trace,
         resume=resume,
         stop_after=args.stop_after,
+        lr_schedule=lr_schedule,
+        decay_frac=args.decay_frac,
+        z_loss=args.z_loss,
+        save_final=args.final,
     )
     seconds = time.perf_counter() - t0
     if not distributed.is_main():
@@ -644,7 +697,8 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
         ckpt = Path(res["checkpoint_path"])
         payload, label = load_checkpoint(ckpt, model, device=device), "val-selected checkpoint"
         halves = {"val": val_ids, "test": test_ids} | replay_halves
-    losses = half_losses(model, halves, args.batch_size, device)
+    limits = {"train": args.max_train_eval_batches} if args.max_train_eval_batches > 0 else None
+    losses = half_losses(model, halves, args.batch_size, device, bf16=args.bf16, max_batches=limits)
     print(f"{label} (step {payload['step']}): {format_half_losses(losses)}")
     if args.results_out:
         out = Path(args.results_out)
@@ -771,8 +825,10 @@ def cmd_sft(args: argparse.Namespace) -> None:
     model = load_model(require(Path(args.base), "pretrain"))
     rows = load_sft_rows(args.dataset)
     train_rows = rows[:-SFT_HELDOUT]
+    held_rows = rows[-SFT_HELDOUT:]
     ds = SFTDataset(train_rows, tok, max_length=model.config.context_length)
-    print(f"device={device} sft_examples={len(ds)} heldout={SFT_HELDOUT}")
+    val_ds = SFTDataset(held_rows, tok, max_length=model.config.context_length)
+    print(f"device={device} sft_examples={len(ds)} heldout={len(val_ds)}")
     t0 = time.perf_counter()
     res = train_sft(
         model,
@@ -782,16 +838,26 @@ def cmd_sft(args: argparse.Namespace) -> None:
         learning_rate=args.lr,
         optim=args.optim,
         device=device,
+        val_dataset=val_ds,
+        weight_decay=args.weight_decay,
+        grad_accum_steps=args.grad_accum,
+        bf16=args.bf16,
+        lr_schedule=args.lr_schedule,
+        select_best=args.select_best,
+        compile_model=args.compile,
     )
     seconds = time.perf_counter() - t0
     for row in res["history"]:
-        print(f"epoch {row['epoch']} loss {row['loss']:.4f}")
+        val_s = f" val_loss {row['val_loss']:.4f}" if "val_loss" in row else ""
+        print(f"epoch {row['epoch']} loss {row['loss']:.4f}{val_s}")
     tokens = args.epochs * sum(len(x) for x, _ in ds.examples)
     print(f"trained in {seconds:.0f}s: {tokens / seconds:,.0f} tokens/s (padding not counted)")
     out = Path(args.out)
-    save_checkpoint(out, model, None, step=args.epochs, val_loss=res["final_loss"])
-    held = rows[-SFT_HELDOUT]
-    print(f"checkpoint -> {out}\n\n### Instruction: {held['instruction']}")
+    best_ep = int(res.get("best_epoch", args.epochs))
+    saved_val = float(res.get("best_val_loss", res["final_loss"]))
+    save_checkpoint(out, model, None, step=best_ep, val_loss=saved_val)
+    held = held_rows[0]
+    print(f"checkpoint -> {out} (epoch {best_ep})\n\n### Instruction: {held['instruction']}")
     print(f"### Model: {sample_response(model, tok, held, device)[0]}")
     print(f"### Reference: {held['output'][:200]}")
 
@@ -2104,7 +2170,13 @@ def cmd_generate(args: argparse.Namespace) -> None:
         ids = result.sequence
     else:
         out = model.generate(
-            x, args.max_tokens, temperature=args.temperature, top_k=args.top_k, eos_token_id=eos
+            x,
+            args.max_tokens,
+            temperature=args.temperature,
+            top_k=args.top_k,
+            eos_token_id=eos,
+            top_p=args.top_p,
+            repetition_penalty=args.repetition_penalty,
         )
         ids = out[0].tolist()
     if args.chat:  # the reply only, up to <|endoftext|>
@@ -2418,6 +2490,26 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="constant --lr from step 0: no warm-up, no decay",
     )
+    s.add_argument(
+        "--lr-schedule",
+        choices=["cosine", "wsd", "constant"],
+        default="cosine",
+        help="LR schedule after warmup: cosine (default), wsd (warmup-stable-decay), or constant",
+    )
+    s.add_argument("--decay-frac", type=float, default=0.2, help="WSD final decay fraction")
+    s.add_argument("--min-lr-ratio", type=float, default=0.1, help="minimum LR / peak LR")
+    s.add_argument(
+        "--warmup-steps", type=int, default=-1, help="warmup steps (-1 = max(1, steps // 20))"
+    )
+    s.add_argument("--weight-decay", type=float, default=0.1)
+    s.add_argument("--grad-clip", type=float, default=1.0)
+    s.add_argument("--z-loss", type=float, default=0.0, help="auxiliary logit z-loss weight")
+    s.add_argument(
+        "--max-train-eval-batches",
+        type=int,
+        default=0,
+        help="cap train-split eval batches under --final (0 = all)",
+    )
     add_arch_args(s)
     add_optim_arg(s)
     s.set_defaults(func=cmd_pretrain)
@@ -2448,6 +2540,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--epochs", type=int, default=3)
     s.add_argument("--lr", type=float, default=3e-4)
     s.add_argument("--batch-size", type=int, default=8)
+    s.add_argument("--grad-accum", type=int, default=1)
+    s.add_argument("--weight-decay", type=float, default=0.01)
+    s.add_argument("--lr-schedule", choices=["constant", "cosine", "wsd"], default="constant")
+    s.add_argument("--bf16", action="store_true")
+    s.add_argument("--select-best", action="store_true", help="keep lowest held-out val epoch")
+    s.add_argument("--compile", action="store_true")
     s.add_argument("--seed", type=int, default=0)
     add_optim_arg(s)
     s.set_defaults(func=cmd_sft)
@@ -2833,6 +2931,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-tokens", type=int, default=80)
     s.add_argument("--temperature", type=float, default=0.8)
     s.add_argument("--top-k", type=int, default=40)
+    s.add_argument("--top-p", type=float, default=None, help="nucleus sampling probability")
+    s.add_argument(
+        "--repetition-penalty", type=float, default=1.0, help="CTRL repetition penalty (> 1.0)"
+    )
     s.add_argument("--seed", type=int, default=0)
     s.add_argument(
         "--chat",

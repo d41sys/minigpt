@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import json
+import math
 import urllib.request
 from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import Any
 
 import torch
+import torch.nn as nn
+import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
 from minigpt.bpe import BPETokenizer
 from minigpt.model import GPTModel
-from minigpt.train import configure_optimizers, get_device
+from minigpt.train import configure_optimizers, get_device, get_lr_multiplier
 
 ALPACA_TEMPLATE_WITH_INPUT = (
     "Below is an instruction that describes a task, paired with an input that provides "
@@ -150,6 +154,44 @@ def download_alpaca_data(
     return target
 
 
+@torch.no_grad()
+def evaluate_sft_loss(
+    model: nn.Module,
+    dataset: SFTDataset,
+    batch_size: int = 16,
+    device: torch.device | None = None,
+    bf16: bool = False,
+) -> float:
+    """Token-weighted mean cross-entropy over unmasked response tokens."""
+    if device is None:
+        device = get_device()
+    model.eval()
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, collate_fn=sft_collate_fn)
+    amp: AbstractContextManager[Any] = (
+        torch.autocast(device_type=device.type, dtype=torch.bfloat16) if bf16 else nullcontext()
+    )
+    total_loss = 0.0
+    total_tokens = 0
+    for x, y in loader:
+        x, y = x.to(device), y.to(device)
+        with amp:
+            logits, _ = model(x)
+        targets = y.view(-1)
+        n_tok = int((targets != -100).sum().item())
+        if n_tok == 0:
+            continue
+        loss = F.cross_entropy(
+            logits.float().view(-1, logits.size(-1)),
+            targets,
+            ignore_index=-100,
+            reduction="sum",
+        )
+        total_loss += float(loss.item())
+        total_tokens += n_tok
+    model.train()
+    return total_loss / total_tokens if total_tokens > 0 else float("nan")
+
+
 def train_sft(
     model: GPTModel,
     dataset: SFTDataset,
@@ -158,35 +200,102 @@ def train_sft(
     learning_rate: float = 2e-5,
     device: torch.device | None = None,
     optim: str = "adamw",
+    val_dataset: SFTDataset | None = None,
+    weight_decay: float = 0.01,
+    grad_accum_steps: int = 1,
+    bf16: bool = False,
+    lr_schedule: str = "constant",
+    warmup_frac: float = 0.05,
+    min_lr_ratio: float = 0.1,
+    select_best: bool = False,
+    compile_model: bool = False,
 ) -> dict[str, Any]:
     """Train SFT model on instruction-response dataset."""
     if device is None:
         device = get_device()
+    if device.type == "cuda":
+        torch.set_float32_matmul_precision("high")
 
     model.to(device)
     model.train()
 
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, collate_fn=sft_collate_fn)
     optimizer = configure_optimizers(
-        model, learning_rate=learning_rate, weight_decay=0.01, optim=optim
+        model, learning_rate=learning_rate, weight_decay=weight_decay, optim=optim
     )
+    run_model: nn.Module = torch.compile(model) if compile_model else model  # type: ignore[assignment]
 
-    history = []
+    steps_per_epoch = max(1, math.ceil(len(loader) / max(1, grad_accum_steps)))
+    total_opt_steps = max(1, epochs * steps_per_epoch)
+    warmup_steps = 0 if lr_schedule == "constant" else max(1, round(total_opt_steps * warmup_frac))
+    opt_step = 0
+    non_blocking = device.type == "cuda"
+
+    history: list[dict[str, Any]] = []
+    best_val = float("inf")
+    best_epoch = epochs
+    best_state: dict[str, torch.Tensor] | None = None
+
     for epoch in range(epochs):
         total_loss = 0.0
-        steps = 0
-        for x, y in loader:
-            x, y = x.to(device), y.to(device)
-            optimizer.zero_grad()
-            _, loss = model(x, targets=y)
+        micro_count = 0
+        optimizer.zero_grad(set_to_none=True)
+        for i, (x, y) in enumerate(loader):
+            is_boundary = (i + 1) % grad_accum_steps == 0 or (i + 1) == len(loader)
+            if i % grad_accum_steps == 0:
+                lr_mult = get_lr_multiplier(
+                    opt_step,
+                    warmup_steps=warmup_steps,
+                    total_steps=total_opt_steps,
+                    min_ratio=min_lr_ratio,
+                    schedule=lr_schedule,
+                )
+                for pg in optimizer.param_groups:
+                    pg["lr"] = learning_rate * lr_mult
+
+            x = x.to(device, non_blocking=non_blocking)
+            y = y.to(device, non_blocking=non_blocking)
+            amp: AbstractContextManager[Any] = (
+                torch.autocast(device_type=device.type, dtype=torch.bfloat16)
+                if bf16
+                else nullcontext()
+            )
+            with amp:
+                _, loss = run_model(x, targets=y)
             if loss is not None:
-                loss.backward()
+                rem = len(loader) - (i // grad_accum_steps) * grad_accum_steps
+                denom = min(grad_accum_steps, rem)
+                (loss / denom).backward()
+                total_loss += float(loss.item())
+                micro_count += 1
+
+            if is_boundary:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
                 optimizer.step()
-                total_loss += loss.item()
-                steps += 1
+                optimizer.zero_grad(set_to_none=True)
+                opt_step += 1
 
-        avg_loss = total_loss / max(1, steps)
-        history.append({"epoch": epoch + 1, "loss": avg_loss})
+        avg_loss = total_loss / max(1, micro_count)
+        rec: dict[str, Any] = {"epoch": epoch + 1, "loss": avg_loss}
+        if val_dataset is not None and len(val_dataset) > 0:
+            vloss = evaluate_sft_loss(
+                run_model, val_dataset, batch_size=max(batch_size, 16), device=device, bf16=bf16
+            )
+            rec["val_loss"] = vloss
+            if select_best and vloss < best_val:
+                best_val = vloss
+                best_epoch = epoch + 1
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        history.append(rec)
 
-    return {"history": history, "final_loss": history[-1]["loss"] if history else 0.0}
+    if best_state is not None:
+        model.load_state_dict({k: v.to(device) for k, v in best_state.items()})
+
+    out: dict[str, Any] = {
+        "history": history,
+        "final_loss": history[-1]["loss"] if history else 0.0,
+    }
+    if val_dataset is not None and len(val_dataset) > 0:
+        out["best_val_loss"] = best_val if best_state is not None else history[-1]["val_loss"]
+        out["best_epoch"] = best_epoch
+    return out

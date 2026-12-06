@@ -43,6 +43,10 @@ class GPTConfig:
     norm: str = "layernorm"  # "layernorm" or "rmsnorm" (scale only: no mean-centring, no bias)
     mlp_type: str = "gelu"  # "gelu" (GPT-2), "swiglu" (d_ff = width of each) or "relu2" (relu^2)
     num_kv_heads: int = 0  # key/value heads of grouped-query attention; 0 = num_heads (plain MHA)
+    value_residual: bool = False  # ResFormer: mix layer-0 V into deeper layers via learned gate
+    x0_residual: bool = False  # modded-nanogpt: learned per-layer skip from token embeddings x0
+    logit_cap: float = 0.0  # Gemma 2 soft-capping: cap * tanh(logits / cap); 0 = off
+    rope_theta: float = 10000.0  # RoPE base frequency
 
     # DeepSeek-V4 options (toy versions), all off by default so old checkpoints load unchanged.
     n_experts: int = 0  # routed experts per MoE FFN; 0 = dense FFN (report section 2.1)
@@ -108,6 +112,14 @@ class GPTConfig:
             raise ValueError(
                 f"attn_type must be dense, csa, gdn or differential, got {self.attn_type!r}"
             )
+        if self.attn_type != "dense" and self.value_residual:
+            raise ValueError(f"{self.attn_type} attention does not support value_residual")
+        if self.x0_residual and self.hc_streams > 1:
+            raise ValueError("x0_residual cannot be combined with hc_streams > 1")
+        if self.logit_cap < 0.0:
+            raise ValueError(f"logit_cap must be >= 0, got {self.logit_cap}")
+        if self.rope_theta <= 0.0:
+            raise ValueError(f"rope_theta must be positive, got {self.rope_theta}")
         if self.hc_streams < 1 or self.mtp_depth < 0 or self.csa_block < 1:
             raise ValueError("need hc_streams >= 1, mtp_depth >= 0, csa_block >= 1")
         if self.n_experts:
@@ -180,7 +192,9 @@ def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.T
 class CausalSelfAttention(nn.Module):
     """Causal Multi-Head Self-Attention."""
 
-    def __init__(self, config: GPTConfig, value_embed: bool = False) -> None:
+    def __init__(
+        self, config: GPTConfig, value_embed: bool = False, has_v_residual: bool = False
+    ) -> None:
         super().__init__()
         self.d_model = config.d_model
         self.num_heads = config.num_heads
@@ -194,6 +208,11 @@ class CausalSelfAttention(nn.Module):
         self.c_attn = nn.Linear(config.d_model, config.d_model + 2 * self.kv_dim, bias=config.bias)
         # Output projection
         self.c_proj = nn.Linear(config.d_model, config.d_model, bias=config.bias)
+
+        # 1-D per-KV-head gate so optimizer puts it in no-decay AdamW (not Muon, not decayed).
+        self.v_lambda: nn.Parameter | None = (
+            nn.Parameter(torch.zeros(self.kv_heads)) if has_v_residual else None
+        )
 
         self.attn_dropout = nn.Dropout(config.dropout)
         self.resid_dropout = nn.Dropout(config.dropout)
@@ -210,8 +229,10 @@ class CausalSelfAttention(nn.Module):
 
         self.rope = config.pos_encoding == "rope"
         if self.rope:
-            # Angle table for absolute positions 0..context_length-1 (theta = 10000).
-            inv_freq = 10000.0 ** (-torch.arange(0, self.head_dim, 2).float() / self.head_dim)
+            # Angle table for absolute positions 0..context_length-1.
+            inv_freq = config.rope_theta ** (
+                -torch.arange(0, self.head_dim, 2).float() / self.head_dim
+            )
             angles = torch.outer(torch.arange(config.context_length).float(), inv_freq)
             self.register_buffer("rope_cos", angles.cos(), persistent=False)
             self.register_buffer("rope_sin", angles.sin(), persistent=False)
@@ -229,17 +250,15 @@ class CausalSelfAttention(nn.Module):
         peak = scores.amax(dim=(0, 2, 3)).float()
         self.max_logit = peak if self.max_logit is None else torch.maximum(self.max_logit, peak)
 
-    def forward(
+    def _forward_with_v(
         self,
         x: torch.Tensor,
         cache: LayerCache | None = None,
         ve: torch.Tensor | None = None,
         attention_mask: torch.Tensor | None = None,
         position_ids: torch.Tensor | None = None,
-    ) -> torch.Tensor:
-        """`attention_mask` (B, cached + T) bool, True = real key; `position_ids` (B, T) long,
-        the position of each new token (RoPE angle / learned row). Both default to the unpadded
-        path. A fully masked query row still sees itself, so padded rows stay finite."""
+        v0: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         b, t, c = x.size()
         if (ve is None) != (self.v_mix is None):
             raise ValueError("value embeddings must be passed to exactly the layers owning v_mix")
@@ -254,11 +273,15 @@ class CausalSelfAttention(nn.Module):
         q = q.view(b, t, self.num_heads, self.head_dim).transpose(1, 2)
         k = k.view(b, t, self.kv_heads, self.head_dim).transpose(1, 2)
         v = v.view(b, t, self.kv_heads, self.head_dim).transpose(1, 2)
+        raw_v = v
         if self.qk_norm:
             q, k = F.rms_norm(q, (self.head_dim,)), F.rms_norm(k, (self.head_dim,))
         if self.v_mix is not None and ve is not None:  # mixed before caching: the cache holds it
             ve = ve.view(b, t, self.kv_heads, self.head_dim).transpose(1, 2)
             v = self.v_mix[0] * v + self.v_mix[1] * ve
+        if self.v_lambda is not None and v0 is not None:
+            gate = torch.sigmoid(self.v_lambda).view(1, self.kv_heads, 1, 1).to(v.dtype)
+            v = (1.0 - gate) * v + gate * v0
 
         # The new tokens sit at absolute positions start .. start+t-1.
         start = cache["k"].size(2) if cache else 0
@@ -278,7 +301,9 @@ class CausalSelfAttention(nn.Module):
                 cos, sin = rope_cos[start : start + t], rope_sin[start : start + t]
             else:  # per-row angles (B, 1, T, head_dim/2) broadcast over heads
                 cos, sin = rope_cos[position_ids][:, None], rope_sin[position_ids][:, None]
-            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)  # k is cached rotated
+            # Keep q/k in v's dtype after fp32 RoPE so bf16 Flash/CuDNN SDPA kernels stay active.
+            q = apply_rope(q, cos, sin).to(v.dtype)
+            k = apply_rope(k, cos, sin).to(v.dtype)  # k is cached rotated
         if cache is not None:
             if start:
                 k = torch.cat((cache["k"], k), dim=2)
@@ -326,7 +351,21 @@ class CausalSelfAttention(nn.Module):
         # Re-assemble head dimensions: (B, T, C)
         out = out.transpose(1, 2).contiguous().view(b, t, c)
         result: torch.Tensor = self.resid_dropout(self.c_proj(out))
-        return result
+        return result, raw_v
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        cache: LayerCache | None = None,
+        ve: torch.Tensor | None = None,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.Tensor | None = None,
+        v0: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """`attention_mask` (B, cached + T) bool, True = real key; `position_ids` (B, T) long,
+        the position of each new token (RoPE angle / learned row). Both default to the unpadded
+        path. A fully masked query row still sees itself, so padded rows stay finite."""
+        return self._forward_with_v(x, cache, ve, attention_mask, position_ids, v0)[0]
 
 
 class Compressor(nn.Module):
@@ -398,7 +437,10 @@ class CompressedSparseAttention(CausalSelfAttention):
                 cache[name] = torch.cat((cache[name], new), dim=1) if name in cache else new
 
     def forward(  # type: ignore[override]
-        self, x: torch.Tensor, cache: LayerCache | None = None
+        self,
+        x: torch.Tensor,
+        cache: LayerCache | None = None,
+        v0: torch.Tensor | None = None,
     ) -> torch.Tensor:
         cache = {} if cache is None else cache
         b, t, c = x.size()
@@ -584,7 +626,9 @@ class HyperConnection(nn.Module):
         return b.to(x.dtype) @ x + c.unsqueeze(-1) * y.unsqueeze(2)
 
 
-def make_attention(config: GPTConfig, layer: int, value_embed: bool = False) -> nn.Module:
+def make_attention(
+    config: GPTConfig, layer: int, value_embed: bool = False, has_v_residual: bool = False
+) -> nn.Module:
     """Attention of physical layer `layer`; the `gdn` hybrid keeps every fourth layer dense."""
     if config.attn_type == "csa":
         return CompressedSparseAttention(config)
@@ -592,7 +636,7 @@ def make_attention(config: GPTConfig, layer: int, value_embed: bool = False) -> 
         return DifferentialAttention(config, layer)
     if config.attn_type == "gdn" and layer % 4 != 3:
         return GatedDeltaAttention(config)
-    return CausalSelfAttention(config, value_embed)
+    return CausalSelfAttention(config, value_embed, has_v_residual=has_v_residual)
 
 
 def make_residual(config: GPTConfig) -> nn.Module:
@@ -612,10 +656,11 @@ class TransformerBlock(nn.Module):
         hc: bool = False,
         layer: int = 0,
         value_embed: bool = False,
+        has_v_residual: bool = False,
     ) -> None:
         super().__init__()
         self.ln_1 = make_norm(config)
-        self.attn = make_attention(config, layer, value_embed)
+        self.attn = make_attention(config, layer, value_embed, has_v_residual=has_v_residual)
         self.ln_2 = make_norm(config)
         self.mlp = MoEFeedForward(config) if moe else FeedForward(config)
         self.hc_attn: nn.Module | None = None
@@ -623,6 +668,16 @@ class TransformerBlock(nn.Module):
         if hc:  # one multi-stream residual per sublayer (attention, FFN)
             self.hc_attn = make_residual(config)
             self.hc_mlp = make_residual(config)
+        self.resid_lambda: nn.Parameter | None = None
+        self.x0_lambda: nn.Parameter | None = None
+        if config.x0_residual:
+            self.resid_lambda = nn.Parameter(torch.ones(()))
+            self.x0_lambda = nn.Parameter(torch.full((), 0.1))
+
+    def _mix_x0(self, x: torch.Tensor, x0: torch.Tensor | None) -> torch.Tensor:
+        if self.resid_lambda is not None and self.x0_lambda is not None and x0 is not None:
+            return self.resid_lambda * x + self.x0_lambda * x0
+        return x
 
     def _attend(
         self,
@@ -631,17 +686,37 @@ class TransformerBlock(nn.Module):
         ve: torch.Tensor | None,
         attention_mask: torch.Tensor | None = None,
         position_ids: torch.Tensor | None = None,
+        v0: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        if attention_mask is None and position_ids is None:
+        if attention_mask is None and position_ids is None and v0 is None:
             out: torch.Tensor = self.attn(h, cache) if ve is None else self.attn(h, cache, ve)
             return out
         if type(self.attn) is not CausalSelfAttention:  # csa, gdn, differential: not implemented
             raise ValueError(
-                "attention_mask and position_ids need dense attention, "
+                "attention_mask, position_ids and value_residual need dense attention, "
                 f"got {type(self.attn).__name__}"
             )
-        padded: torch.Tensor = self.attn(h, cache, ve, attention_mask, position_ids)
+        padded: torch.Tensor = self.attn(h, cache, ve, attention_mask, position_ids, v0)
         return padded
+
+    def forward_with_v(
+        self,
+        x: torch.Tensor,
+        cache: LayerCache | None = None,
+        ve: torch.Tensor | None = None,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.Tensor | None = None,
+        x0: torch.Tensor | None = None,
+        v0: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        assert isinstance(self.attn, CausalSelfAttention)
+        x = self._mix_x0(x, x0)
+        attn_out, raw_v = self.attn._forward_with_v(
+            self.ln_1(x), cache, ve, attention_mask, position_ids, v0
+        )
+        x = x + attn_out
+        x = x + self.mlp(self.ln_2(x))
+        return x, raw_v
 
     def forward(
         self,
@@ -650,15 +725,18 @@ class TransformerBlock(nn.Module):
         ve: torch.Tensor | None = None,
         attention_mask: torch.Tensor | None = None,
         position_ids: torch.Tensor | None = None,
+        x0: torch.Tensor | None = None,
+        v0: torch.Tensor | None = None,
     ) -> torch.Tensor:
         if self.hc_attn is not None and self.hc_mlp is not None:
             x = self.hc_attn(
                 x,
-                lambda h: self._attend(self.ln_1(h), cache, ve, attention_mask, position_ids),
+                lambda h: self._attend(self.ln_1(h), cache, ve, attention_mask, position_ids, v0),
             )
             out: torch.Tensor = self.hc_mlp(x, lambda h: self.mlp(self.ln_2(h)))
             return out
-        x = x + self._attend(self.ln_1(x), cache, ve, attention_mask, position_ids)
+        x = self._mix_x0(x, x0)
+        x = x + self._attend(self.ln_1(x), cache, ve, attention_mask, position_ids, v0)
         x = x + self.mlp(self.ln_2(x))
         return x
 
@@ -709,6 +787,7 @@ class GPTModel(nn.Module):
                 hc=config.hc_streams > 1,
                 layer=i,
                 value_embed=i in self.ve_table,
+                has_v_residual=config.value_residual and i > 0,
             )
             for i in range(config.num_layers)
         )
@@ -777,7 +856,7 @@ class GPTModel(nn.Module):
     def output_logits(self, h: torch.Tensor) -> torch.Tensor:
         """Tied LM head (with the optional tanh softcap) on final hidden states."""
         logits: torch.Tensor = self.lm_head(h)
-        cap = self.config.logit_softcap
+        cap = self.config.logit_softcap or self.config.logit_cap
         return cap * torch.tanh(logits / cap) if cap > 0 else logits
 
     def hidden_states(
@@ -824,6 +903,7 @@ class GPTModel(nn.Module):
             x = x + self.wpe(pos)
         x = self.drop(x)
         x0 = x
+        x0_v2 = x if cfg.x0_residual else None
         history = [x]  # AttnRes reads: the embedding, then each layer's update
         if cfg.hc_streams > 1:
             x = x.unsqueeze(2).expand(-1, -1, cfg.hc_streams, -1)
@@ -831,6 +911,7 @@ class GPTModel(nn.Module):
         last_in_loop = (cfg.loop_end or cfg.num_layers) - 1
         gate_in = x
         ngram_pending = self.ngram is not None
+        v0: torch.Tensor | None = None
 
         for step, (phys, loop_pass) in enumerate(self.schedule):
             layer_cache = cache[step] if cache is not None else None
@@ -849,12 +930,24 @@ class GPTModel(nn.Module):
                 else:
                     x = x + (emb.unsqueeze(2) if x.dim() == 4 else emb)
             ve = tables[self.ve_table[phys]] if phys in self.ve_table else None
+            block = self.blocks[phys]
             if self.attn_res:
                 h = self.attn_res[step](history)
-                update = self.blocks[phys](h, layer_cache, ve, attention_mask, position_ids)
+                if cfg.value_residual and step == 0 and isinstance(block, TransformerBlock):
+                    update, v0 = block.forward_with_v(
+                        h, layer_cache, ve, attention_mask, position_ids, x0=x0_v2
+                    )
+                else:
+                    update = block(
+                        h, layer_cache, ve, attention_mask, position_ids, x0=x0_v2, v0=v0
+                    )
                 history.append(update - h)
+            elif cfg.value_residual and step == 0 and isinstance(block, TransformerBlock):
+                x, v0 = block.forward_with_v(
+                    x, layer_cache, ve, attention_mask, position_ids, x0=x0_v2
+                )
             else:
-                x = self.blocks[phys](x, layer_cache, ve, attention_mask, position_ids)
+                x = block(x, layer_cache, ve, attention_mask, position_ids, x0=x0_v2, v0=v0)
             if use_ngram and layer_cache is not None:  # the last two ids, for the next call
                 seen = idx if prefix is None else torch.cat((prefix, idx), dim=1)
                 layer_cache["ngram_prefix"] = seen[:, -2:]
@@ -943,6 +1036,8 @@ class GPTModel(nn.Module):
         top_k: int | None = None,
         eos_token_id: int | None = None,
         use_cache: bool = True,
+        top_p: float | None = None,
+        repetition_penalty: float = 1.0,
         *,
         generator: torch.Generator | None = None,
     ) -> torch.Tensor:
@@ -956,7 +1051,8 @@ class GPTModel(nn.Module):
         prefix incrementally. Once the sequence outgrows `context_length` the window slides,
         every token's position (and every CSA block boundary) changes, and the cache is stale:
         those steps crop to the last context_length tokens and recompute, exactly like
-        `use_cache=False`. MoE and mHC act per token and cache fine; MTP is training-only.
+        `use_cache=False`. MoE, mHC, QK-Norm, value residual and x0 residual act per token and
+        cache identically to uncached forward; MTP is training-only.
         """
         self.eval()
         if not self.config.causal:
@@ -974,6 +1070,18 @@ class GPTModel(nn.Module):
             # Pick logits at the last position
             logits = logits[:, -1, :]
 
+            if repetition_penalty != 1.0:
+                # CTRL repetition penalty (Keskar et al. 2019): shrink positive, amplify negative
+                logits = logits.clone()
+                for b_i in range(idx.size(0)):
+                    seen = torch.tensor(
+                        list(set(idx[b_i].tolist())), device=idx.device, dtype=torch.long
+                    )
+                    scores = logits[b_i, seen]
+                    logits[b_i, seen] = torch.where(
+                        scores > 0, scores / repetition_penalty, scores * repetition_penalty
+                    )
+
             if temperature <= 0.0:
                 # Greedy decoding
                 next_token = torch.argmax(logits, dim=-1, keepdim=True)
@@ -982,6 +1090,13 @@ class GPTModel(nn.Module):
                 if top_k is not None and top_k > 0:
                     v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
                     logits = logits.masked_fill(logits < v[:, [-1]], float("-inf"))
+                if top_p is not None and 0.0 < top_p < 1.0:
+                    sorted_logits, sorted_idx = torch.sort(logits, descending=True, dim=-1)
+                    sorted_probs = F.softmax(sorted_logits, dim=-1)
+                    drop = (sorted_probs.cumsum(dim=-1) - sorted_probs) > top_p
+                    drop[:, 0] = False  # always keep the top token
+                    sorted_logits = sorted_logits.masked_fill(drop, float("-inf"))
+                    logits = torch.empty_like(logits).scatter(-1, sorted_idx, sorted_logits)
                 probs = F.softmax(logits, dim=-1)
                 if generator is not None:
                     probs = probs.to(generator.device)

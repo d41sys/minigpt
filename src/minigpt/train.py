@@ -56,16 +56,23 @@ def newton_schulz(m: torch.Tensor, fast_steps: int = 8, final_steps: int = 2) ->
 
     Hybrid Newton-Schulz of DeepSeek-V4 report section 2.4: Frobenius-normalise, then iterate
     M <- a M + b (M M^T) M + c (M M^T)^2 M with `NS_FAST` coefficients, then `NS_FINAL` ones.
-    Runs on the short side (transposed if tall) so M M^T is the small Gram matrix.
+    Runs on the short side (transposed if tall) so M M^T is the small Gram matrix. On bf16-capable
+    CUDA devices, the inner matmuls run in bfloat16 on Tensor Cores (Jordan et al. 2024 / V4).
     """
-    x: torch.Tensor = m / (m.norm(dim=(-2, -1), keepdim=True) + 1e-7)
+    orig_dtype = m.dtype
+    x: torch.Tensor = m.float()
+    x = x / (x.norm(dim=(-2, -1), keepdim=True) + 1e-7)
+    if x.is_cuda and torch.cuda.is_bf16_supported():
+        x = x.to(torch.bfloat16)
     tall = x.shape[-2] > x.shape[-1]
     if tall:
         x = x.transpose(-2, -1)
     for a, b, c in [NS_FAST] * fast_steps + [NS_FINAL] * final_steps:
         gram = x @ x.transpose(-2, -1)
         x = a * x + (b * gram + c * gram @ gram) @ x
-    return x.transpose(-2, -1) if tall else x
+    if tall:
+        x = x.transpose(-2, -1)
+    return x.to(orig_dtype)
 
 
 class Muon(Optimizer):
@@ -198,7 +205,11 @@ def configure_optimizers(
         {"params": decay_params, "weight_decay": weight_decay},
         {"params": no_decay_params, "weight_decay": 0.0},
     ]
-    adamw = AdamW(optim_groups, lr=learning_rate, betas=betas, eps=eps)
+    adamw_params = [*decay_params, *no_decay_params]
+    use_fused = bool(adamw_params) and all(
+        p.is_cuda and p.is_floating_point() for p in adamw_params
+    )
+    adamw = AdamW(optim_groups, lr=learning_rate, betas=betas, eps=eps, fused=use_fused)
     if optim == "adamw":
         return adamw
     groups: list[dict[str, Any]] = [{"params": muon_params}] if muon_params else []
@@ -256,13 +267,30 @@ def apply_qk_clip(model: nn.Module, tau: float) -> torch.Tensor:
 
 
 def get_lr_multiplier(
-    step: int, warmup_steps: int, total_steps: int, min_ratio: float = 0.1
+    step: int,
+    warmup_steps: int,
+    total_steps: int,
+    min_ratio: float = 0.1,
+    schedule: str = "cosine",
+    decay_frac: float = 0.2,
 ) -> float:
-    """Compute cosine learning rate schedule multiplier with linear warmup."""
+    """Compute learning rate schedule multiplier (`cosine`, `wsd`, or `constant`) with warmup."""
+    if schedule not in ("cosine", "wsd", "constant"):
+        raise ValueError(f"unknown lr schedule {schedule!r}: expected cosine, wsd, or constant")
     if step < warmup_steps:
         return float(step + 1) / float(max(1, warmup_steps))
+    if schedule == "constant":
+        return 1.0
     if step >= total_steps:
         return min_ratio
+    if schedule == "wsd":
+        post = max(1, total_steps - warmup_steps)
+        decay_steps = max(1, round(post * decay_frac))
+        decay_start = max(warmup_steps, total_steps - decay_steps)
+        if step < decay_start:
+            return 1.0
+        progress = float(step - decay_start) / float(max(1, total_steps - decay_start))
+        return min_ratio + 0.5 * (1.0 - min_ratio) * (1.0 + math.cos(math.pi * progress))
     progress = float(step - warmup_steps) / float(max(1, total_steps - warmup_steps))
     return min_ratio + 0.5 * (1.0 - min_ratio) * (1.0 + math.cos(math.pi * progress))
 
@@ -273,9 +301,10 @@ def evaluate_loss(
     data_loader: DataLoader[tuple[torch.Tensor, torch.Tensor]],
     device: torch.device,
     max_batches: int = 20,
+    bf16: bool = False,
 ) -> float:
     """Average cross-entropy per window over the first `max_batches` batches."""
-    losses = window_losses(model, data_loader, device, max_batches=max_batches)
+    losses = window_losses(model, data_loader, device, max_batches=max_batches, bf16=bf16)
     return sum(losses) / max(1, len(losses))
 
 
@@ -285,16 +314,23 @@ def window_losses(
     data_loader: DataLoader[tuple[torch.Tensor, torch.Tensor]],
     device: torch.device,
     max_batches: int | None = None,
+    bf16: bool = False,
 ) -> list[float]:
     """Mean cross-entropy of each window (dropout off), in loader order; first batches only."""
     model.eval()
     out: list[float] = []
+    non_blocking = device.type == "cuda"
+    amp: AbstractContextManager[Any] = (
+        torch.autocast(device_type=device.type, dtype=torch.bfloat16) if bf16 else nullcontext()
+    )
     for i, (x, y) in enumerate(data_loader):
         if max_batches is not None and i >= max_batches:
             break
-        x, y = x.to(device), y.to(device)
-        logits, _ = model(x)
-        ce = F.cross_entropy(logits.transpose(1, 2), y, reduction="none")
+        x = x.to(device, non_blocking=non_blocking)
+        y = y.to(device, non_blocking=non_blocking)
+        with amp:
+            logits, _ = model(x)
+        ce = F.cross_entropy(logits.float().transpose(1, 2), y, reduction="none")
         out.extend(ce.mean(dim=1).tolist())
     model.train()
     return out
@@ -324,12 +360,13 @@ def save_checkpoint(
     val_loss: float,
     extra: dict[str, Any] | None = None,
 ) -> None:
-    """Save training checkpoint (atomically)."""
+    """Save training checkpoint (atomically, unwrapping torch.compile wrappers)."""
+    raw: GPTModel = getattr(model, "_orig_mod", model)
     payload: dict[str, Any] = {
         "step": step,
         "val_loss": val_loss,
-        "config": asdict(model.config),
-        "model_state_dict": model.state_dict(),
+        "config": asdict(raw.config),
+        "model_state_dict": raw.state_dict(),
     }
     if optimizer is not None:
         payload["optimizer_state_dict"] = optimizer.state_dict()
@@ -554,6 +591,11 @@ def train(
     resume: str | Path | None = None,
     stop_after: int | None = None,
     log_max_logit: bool = False,
+    lr_schedule: str = "cosine",
+    decay_frac: float = 0.2,
+    z_loss: float = 0.0,
+    save_final: bool = False,
+    resume_from: str | Path | None = None,
 ) -> dict[str, Any]:
     """Execute pretraining loop.
 
@@ -600,6 +642,8 @@ def train(
     precision = _resolve_dtype(dtype, bf16)
     if device is None:
         device = get_device()
+    if device.type == "cuda":
+        torch.set_float32_matmul_precision("high")
     world, rank = dd.world_size(), dd.rank()
     distributed = world > 1
     if distributed and device.type == "mps":
@@ -632,6 +676,8 @@ def train(
     )
     scaler = GradScaler(device.type, enabled=precision == "fp16")
 
+    best_val_loss = float("inf")
+
     ckpt_dir = Path(checkpoint_dir)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     best_ckpt_path = ckpt_dir / "ckpt.pt"
@@ -653,8 +699,8 @@ def train(
     data = _data_descriptor(train_loader)
 
     history: list[dict[str, float]] = []
-    best_val_loss = float("inf")
     saved = False
+    non_blocking = device.type == "cuda"
     initial_val_loss: float | None = None
     start = 0
     state: dict[str, Any] | None = None
@@ -678,6 +724,12 @@ def train(
         start, history = state["next_step"], list(state["history"])
         best_val_loss, saved = state["best_val_loss"], state["saved"]
         initial_val_loss = state["initial_val_loss"]
+    elif resume_from is not None:
+        ckpt_payload = load_checkpoint(resume_from, model, optimizer, device=device)
+        start = int(ckpt_payload.get("step", -1)) + 1
+        prev_val = ckpt_payload.get("val_loss")
+        if isinstance(prev_val, (int, float)) and math.isfinite(prev_val):
+            best_val_loss = float(prev_val)
 
     # Compile first, then DDP, so DDP's hooks sit on the outer module. The optimizer and
     # checkpoints keep the raw `model`, which shares its parameters.
@@ -710,7 +762,9 @@ def train(
     if state is not None:
         restore_rng(state["rng"][rank], device)  # after iter(): creating it draws from the RNG
     elif val_loader is not None:
-        initial_val_loss = evaluate_loss(model, val_loader, device=device, max_batches=eval_batches)
+        initial_val_loss = evaluate_loss(
+            model, val_loader, device=device, max_batches=eval_batches, bf16=precision == "bf16"
+        )
 
     def save_last(step: int) -> None:
         rng = dd.gather_objects(capture_rng(device))  # collective: every rank takes part
@@ -760,7 +814,12 @@ def train(
         for step in range(start, end):
             # Update learning rate
             lr_mult = get_lr_multiplier(
-                step, warmup_steps=warmup_steps, total_steps=max_steps, min_ratio=min_lr_ratio
+                step,
+                warmup_steps=warmup_steps,
+                total_steps=max_steps,
+                min_ratio=min_lr_ratio,
+                schedule=lr_schedule,
+                decay_frac=decay_frac,
             )
             current_lr = learning_rate * lr_mult
             for param_group in optimizer.param_groups:
@@ -770,7 +829,8 @@ def train(
             loss = torch.zeros((), device=device)
             for micro in range(grad_accum_steps):
                 x, y = stream.next()
-                x, y = x.to(device), y.to(device)
+                x = x.to(device, non_blocking=non_blocking)
+                y = y.to(device, non_blocking=non_blocking)
                 local_tokens += x.numel()
                 seq_len = x.size(1)
                 # DDP all-reduces during backward, so only the last micro-batch may sync.
@@ -780,11 +840,16 @@ def train(
                 with sync_ctx:
                     # bf16 keeps fp32's exponent range, so unlike fp16 it needs no GradScaler.
                     with _autocast(device, precision):
-                        _, micro_loss = train_module(x, targets=y)
-                    if micro_loss is None:
-                        raise RuntimeError(
-                            "Model forward did not return loss when targets were provided"
-                        )
+                        logits, micro_loss = train_module(x, targets=y)
+                        if micro_loss is None:
+                            raise RuntimeError(
+                                "Model forward did not return loss when targets were provided"
+                            )
+                        if z_loss > 0.0:
+                            micro_loss = (
+                                micro_loss
+                                + z_loss * torch.logsumexp(logits.float(), dim=-1).pow(2).mean()
+                            )
                     micro_loss = micro_loss / grad_accum_steps
                     scaler.scale(micro_loss).backward()
                 loss += micro_loss.detach()
@@ -818,7 +883,13 @@ def train(
                 if report:
                     mean_loss = dd.all_reduce(loss.clone())
                     val_loss = (
-                        evaluate_loss(model, val_loader, device=device, max_batches=eval_batches)
+                        evaluate_loss(
+                            model,
+                            val_loader,
+                            device=device,
+                            max_batches=eval_batches,
+                            bf16=precision == "bf16",
+                        )
                         if val_loader is not None
                         else mean_loss.item()
                     )
@@ -832,7 +903,7 @@ def train(
                         row["max_logit"] = float(peak)
                     history.append(row)
                     # Selecting on one noisy train batch is meaningless, so only val can pick best.
-                    if val_loader is not None and val_loss < best_val_loss:
+                    if val_loader is not None and not save_final and val_loss < best_val_loss:
                         best_val_loss = val_loss
                         if rank == 0:
                             save_checkpoint(best_ckpt_path, model, optimizer, step, val_loss)
@@ -840,9 +911,10 @@ def train(
                 save_last(step)
                 t_seg = time.perf_counter()
 
-    if not saved:  # no val_loader, or val never improved on inf (NaN): keep the final model
+    if save_final or not saved:
         final_loss = history[-1]["val_loss"] if history else float("nan")
-        best_val_loss = final_loss
+        if not math.isfinite(best_val_loss) or save_final:
+            best_val_loss = final_loss
         if rank == 0:
             save_checkpoint(best_ckpt_path, model, optimizer, max(start, end) - 1, final_loss)
 
